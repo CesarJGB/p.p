@@ -24,6 +24,8 @@ de referencia de MaaPetit, los modelos ONNX ni las grabaciones masivas.
    replay offline del run `live_auto_03`, manifiesto y criterios V00.
 7. [`docs/e01-captura-reloj-cuadros.md`](docs/e01-captura-reloj-cuadros.md) —
    E01: PTS H.264 con PyAV, contrato de cuadro, geometría/sesión y V01.
+8. [`docs/e02-diagnostico-asinc.md`](docs/e02-diagnostico-asinc.md) —
+   E02: grabador asíncrono, colas acotadas, presupuesto de UP y V02.
 
 ## Estado en una frase
 
@@ -71,6 +73,22 @@ PYTHONPATH=src .venv/bin/python scripts/e01_verify.py
 
 Evidencia en `artifacts/e01/v01_report.json`; diseño y límites en
 [`docs/e01-captura-reloj-cuadros.md`](docs/e01-captura-reloj-cuadros.md).
+
+## E02 — diagnóstico fuera del plazo táctil (offline)
+
+El grabador de diagnóstico (`JSONL`, overlay, JPEG y disco) corre en un único
+hilo escritor con colas acotadas. La detección y la liberación solo encolan
+marcas y referencias de cuadro; `--no-record` elimina todo el trabajo de imagen.
+La validación V02 reproduce la misma traza con escritor normal, lento, saturado,
+con errores, desconectado y sin grabación:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/e02_verify.py --keep-trace
+```
+
+Evidencia en `artifacts/e02/`; diseño, métricas y límites en
+[`docs/e02-diagnostico-asinc.md`](docs/e02-diagnostico-asinc.md). La compuerta
+física de E01 sigue pendiente y E02 no la cierra.
 
 ## Ejecución (requiere tablet, ADB y modelos)
 

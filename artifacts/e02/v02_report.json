@@ -1,0 +1,1780 @@
+{
+  "branch": "e02/diagnostico-asinc",
+  "budgets_offline_ms": {
+    "detect_end_to_intent_enqueued": 5.0,
+    "detect_end_to_wait_bite_return": 20.0,
+    "note": "host-side offline budgets; they are not a physical Android/network measurement",
+    "scheduled_up_to_sent_up": 25.0,
+    "single_enqueue_call": 20.0
+  },
+  "checks": [
+    {
+      "detail": {
+        "normal_events": 29,
+        "slow_events": 29
+      },
+      "id": "trace/normal_slow_identical",
+      "pass": true
+    },
+    {
+      "detail": {
+        "error_events": 43
+      },
+      "id": "trace/normal_error_events_identical",
+      "pass": true
+    },
+    {
+      "detail": {
+        "no_record_events": 29
+      },
+      "id": "trace/no_record_events_identical",
+      "pass": true
+    },
+    {
+      "detail": {
+        "normal": 12,
+        "saturated": 12
+      },
+      "id": "trace/saturated_terminal_identical",
+      "pass": true
+    },
+    {
+      "detail": {
+        "disconnected": 12,
+        "normal": 12
+      },
+      "id": "trace/disconnected_terminal_recovered",
+      "pass": true
+    },
+    {
+      "detail": [
+        {
+          "data": {
+            "blind_releases": 0,
+            "elapsed_s": 4.0,
+            "evidence": "idle_hud",
+            "frames": 12,
+            "holds": 4,
+            "idle": true,
+            "max_hold_ms": 449.0,
+            "outcome": "caught",
+            "red_events": 2,
+            "releases": 3,
+            "toast_score": 0.0
+          },
+          "event": "reel_result"
+        },
+        {
+          "data": {
+            "aborts": 0,
+            "attempts": 1,
+            "bites": 1,
+            "casts": 1,
+            "catches": 1,
+            "idle_returns": 0
+          },
+          "event": "run_end"
+        }
+      ],
+      "id": "trace/terminal_results_preserved",
+      "pass": true
+    },
+    {
+      "detail": {
+        "dropped": 0,
+        "saved": 14
+      },
+      "id": "writer/normal_complete",
+      "pass": true
+    },
+    {
+      "detail": {
+        "enqueue_to_written_ms": {
+          "max": 293.434,
+          "min": 23.217,
+          "n": 14,
+          "p50": 158.422,
+          "p90": 266.559
+        },
+        "saved": 14
+      },
+      "id": "writer/slow_complete",
+      "pass": true
+    },
+    {
+      "detail": {
+        "normal_max_ms": 5.984,
+        "slow_max_ms": 293.434
+      },
+      "id": "writer/slow_writer_is_slower",
+      "pass": true
+    },
+    {
+      "detail": {
+        "by_priority": {
+          "1": 1,
+          "2": 5,
+          "3": 5
+        },
+        "dropped": 11,
+        "reasons": [
+          "image_dropped",
+          "event_dropped"
+        ]
+      },
+      "id": "writer/saturated_drops_visible",
+      "pass": true
+    },
+    {
+      "detail": [
+        "006_bite.jpg",
+        "013_red_2.jpg",
+        "014_result_caught.jpg"
+      ],
+      "id": "writer/saturated_preserves_terminal_images",
+      "pass": true
+    },
+    {
+      "detail": {
+        "failed": 14,
+        "io_errors": 14
+      },
+      "id": "writer/error_visible_and_actuator_safe",
+      "pass": true
+    },
+    {
+      "detail": {
+        "dropped": 14,
+        "recovered": 12
+      },
+      "id": "writer/disconnected_fallback",
+      "pass": true
+    },
+    {
+      "detail": {
+        "frames_dir": false,
+        "images": {
+          "capacity_bytes": 8388608,
+          "capacity_items": 32,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 0,
+          "enqueued": 0,
+          "failed": 0,
+          "peak_bytes": 0,
+          "peak_items": 0,
+          "pressure_events": 0,
+          "saved": 0
+        }
+      },
+      "id": "writer/no_record_zero_images",
+      "pass": true
+    },
+    {
+      "detail": {
+        "max": 5.984,
+        "min": 3.225,
+        "n": 14,
+        "p50": 4.818,
+        "p90": 5.846
+      },
+      "id": "writer/enqueue_to_written_instrumented",
+      "pass": true
+    },
+    {
+      "detail": [
+        {
+          "event_capacity": 4096,
+          "event_peak": 29,
+          "image_capacity_bytes": 8388608,
+          "image_capacity_items": 32,
+          "image_peak_bytes": 258048,
+          "image_peak_items": 14,
+          "scenario": "normal"
+        },
+        {
+          "event_capacity": 4096,
+          "event_peak": 29,
+          "image_capacity_bytes": 8388608,
+          "image_capacity_items": 32,
+          "image_peak_bytes": 258048,
+          "image_peak_items": 14,
+          "scenario": "slow"
+        },
+        {
+          "event_capacity": 20,
+          "event_peak": 20,
+          "image_capacity_bytes": 8388608,
+          "image_capacity_items": 3,
+          "image_peak_bytes": 55296,
+          "image_peak_items": 3,
+          "scenario": "saturated"
+        },
+        {
+          "event_capacity": 4096,
+          "event_peak": 29,
+          "image_capacity_bytes": 8388608,
+          "image_capacity_items": 32,
+          "image_peak_bytes": 258048,
+          "image_peak_items": 14,
+          "scenario": "writer_error"
+        },
+        {
+          "event_capacity": 8,
+          "event_peak": 8,
+          "image_capacity_bytes": 8388608,
+          "image_capacity_items": 3,
+          "image_peak_bytes": 55296,
+          "image_peak_items": 3,
+          "scenario": "disconnected"
+        },
+        {
+          "event_capacity": 4096,
+          "event_peak": 29,
+          "image_capacity_bytes": 8388608,
+          "image_capacity_items": 32,
+          "image_peak_bytes": 0,
+          "image_peak_items": 0,
+          "scenario": "no_record"
+        }
+      ],
+      "id": "writer/queues_bounded",
+      "pass": true
+    },
+    {
+      "detail": {
+        "budget_ms": 5.0,
+        "detect_to_enqueue_ms": 0.016
+      },
+      "id": "timing/detect_end_to_intent",
+      "pass": true
+    },
+    {
+      "detail": {
+        "bite_before_frame": true,
+        "budget_ms": 20.0,
+        "post_detect_ms": 0.101
+      },
+      "id": "timing/no_image_work_after_detect",
+      "pass": true
+    },
+    {
+      "detail": {
+        "enqueued": 0
+      },
+      "id": "timing/no_record_no_image_work",
+      "pass": true
+    },
+    {
+      "detail": {
+        "budget_ms": 25.0,
+        "max_ms": 0.006,
+        "p50_ms": 0.001
+      },
+      "id": "up/normal_within_budget",
+      "pass": true
+    },
+    {
+      "detail": {
+        "budget_ms": 25.0,
+        "max_ms": 0.002,
+        "p50_ms": 0.0
+      },
+      "id": "up/slow_within_budget",
+      "pass": true
+    },
+    {
+      "detail": {
+        "budget_ms": 25.0,
+        "max_ms": 0.002,
+        "p50_ms": 0.0
+      },
+      "id": "up/saturated_within_budget",
+      "pass": true
+    },
+    {
+      "detail": {
+        "budget_ms": 25.0,
+        "max_ms": 0.002,
+        "p50_ms": 0.0
+      },
+      "id": "up/writer_error_within_budget",
+      "pass": true
+    },
+    {
+      "detail": {
+        "budget_ms": 25.0,
+        "max_ms": 0.001,
+        "p50_ms": 0.0
+      },
+      "id": "up/disconnected_within_budget",
+      "pass": true
+    },
+    {
+      "detail": {
+        "budget_ms": 25.0,
+        "max_ms": 0.001,
+        "p50_ms": 0.001
+      },
+      "id": "up/no_record_within_budget",
+      "pass": true
+    },
+    {
+      "detail": {
+        "normal_max_ms": 0.006,
+        "slow_max_ms": 0.002
+      },
+      "id": "up/slow_writer_does_not_shift_up",
+      "pass": true
+    },
+    {
+      "detail": {
+        "last": {
+          "action": "up",
+          "frame_age_rel_ms": null,
+          "held_ms": 500.0,
+          "reason": "red_flush",
+          "scheduled_to_sent_ms": 0.001,
+          "scheduled_up_mono": 6408183.665959,
+          "sent_up_mono": 6408183.66596,
+          "seq": -1,
+          "x": 100.0,
+          "y": 200.0
+        },
+        "up_events": 8
+      },
+      "id": "up/contract_in_jsonl",
+      "pass": true
+    },
+    {
+      "detail": {
+        "events": 45,
+        "file_order_matches_clock": true,
+        "missing_mono_lines": []
+      },
+      "id": "offline/analyzer_reads_async_run",
+      "pass": true
+    },
+    {
+      "detail": {
+        "summary_saved": 14,
+        "total_files": 14,
+        "writer_saved": 14
+      },
+      "id": "offline/analyzer_frame_catalog",
+      "pass": true
+    },
+    {
+      "detail": "no JPEG encoder or overlay painter in the session module",
+      "id": "static/semiauto_has_no_image_io",
+      "pass": true
+    },
+    {
+      "detail": "SemiAutoFisher._save delegates to the bounded recorder",
+      "id": "static/save_only_enqueues",
+      "pass": true
+    },
+    {
+      "detail": "ring stores immutable frame references only",
+      "id": "static/push_ring_has_no_encoder",
+      "pass": true
+    },
+    {
+      "detail": {
+        "image_line": 613,
+        "intent_line": 602,
+        "ring_line": 612
+      },
+      "id": "static/bite_intent_before_images",
+      "pass": true
+    },
+    {
+      "detail": "sent time is sampled before the event is queued",
+      "id": "static/up_contract_recorded",
+      "pass": true
+    },
+    {
+      "detail": "red flush and heartbeat pass their policy deadline",
+      "id": "static/red_due_uses_policy_clock",
+      "pass": true
+    },
+    {
+      "detail": "--no-record disables frames at the recorder boundary",
+      "id": "static/no_record_flag",
+      "pass": true
+    },
+    {
+      "detail": "event, image and ring queues are bounded",
+      "id": "static/bounded_queues",
+      "pass": true
+    },
+    {
+      "detail": "one diagnostics writer (and one console writer)",
+      "id": "static/single_writer_thread",
+      "pass": true
+    },
+    {
+      "detail": "the shutdown release is emitted before the recorder flush",
+      "id": "static/release_before_close",
+      "pass": true
+    },
+    {
+      "detail": "the default console sink is the bounded writer thread",
+      "id": "static/default_console_async",
+      "pass": true
+    },
+    {
+      "detail": {
+        "requirements_diff": ""
+      },
+      "id": "static/no_new_dependencies",
+      "pass": true
+    },
+    {
+      "detail": {
+        "clock_at_close": 554.321,
+        "recorded_mono": 500.0
+      },
+      "id": "unit/occurrence_timestamp_preserved",
+      "pass": true
+    },
+    {
+      "detail": {
+        "budget_ms": 20.0,
+        "dropped": 28,
+        "max_ms": 0.033
+      },
+      "id": "unit/producer_nonblocking",
+      "pass": true
+    },
+    {
+      "detail": {
+        "drops_at_close": {
+          "0": 1,
+          "3": 3
+        },
+        "drops_before_close": {
+          "3": 1
+        }
+      },
+      "id": "unit/terminal_image_priority",
+      "pass": true
+    },
+    {
+      "detail": {
+        "critical_dropped": 0,
+        "critical_evicted": 0,
+        "dropped": 13,
+        "records": 9
+      },
+      "id": "unit/terminal_event_priority",
+      "pass": true
+    },
+    {
+      "detail": {
+        "frames_dir": false,
+        "stats": {
+          "overlays_drawn": 0
+        }
+      },
+      "id": "unit/no_record_zero_image_work",
+      "pass": true
+    },
+    {
+      "detail": {
+        "checks": 26,
+        "passed": true,
+        "returncode": 0
+      },
+      "id": "regression/e00_26",
+      "pass": true
+    },
+    {
+      "detail": {
+        "checks": 54,
+        "returncode": 0,
+        "verdict": "PASS"
+      },
+      "id": "regression/e01_54",
+      "pass": true
+    }
+  ],
+  "environment": {
+    "numpy": "2.5.5",
+    "python": "3.12.3"
+  },
+  "generated_at": "2026-12-08T17:21:06-0600",
+  "head_at_generation": "d284ef444f3a441467fa90799c8a0126bdfb6df1",
+  "initial_sha": "08cdce76992f485bec9b4cfcb8dc04e619a31d77",
+  "limitations": [
+    "Offline host measurements only; Android scheduling and USB/TCP touch delivery are not measured.",
+    "The trace is synthetic and exercises event ordering, queue pressure and writer faults, not game detections.",
+    "The 25 ms UP budget is an offline contract guard, not a physical reaction-window measurement.",
+    "No detector, threshold or reel policy was changed."
+  ],
+  "metrics": {
+    "regression": {
+      "e00": true,
+      "e01": "PASS",
+      "e01_checks": 54
+    },
+    "static": {
+      "cli_lines": 211,
+      "recording_lines": 884,
+      "semiauto_lines": 1012
+    },
+    "unit": {
+      "event_drops": 0,
+      "nonblocking_max_ms": 0.033,
+      "priority_drops": {
+        "3": 1
+      }
+    },
+    "wait_bite_no_record": {
+      "bite_before_frame": true,
+      "detect_to_enqueue_ms": 0.022,
+      "hit": true,
+      "post_detect_ms": 0.069,
+      "return_ms": 2.356
+    },
+    "wait_bite_slow": {
+      "bite_before_frame": true,
+      "detect_to_enqueue_ms": 0.016,
+      "hit": true,
+      "post_detect_ms": 0.101,
+      "return_ms": 2.439
+    }
+  },
+  "passed": true,
+  "physical_validation": {
+    "e01_gate": {
+      "executed": false,
+      "reason": "E01 physical smoke on the tablet was not authorised or executed in E02.",
+      "status": "pending"
+    },
+    "e02_gate": {
+      "executed": false,
+      "reason": "E02 was verified offline with a virtual trace, a fake actuator and a fake frame source; no tablet or game session was used.",
+      "status": "pending"
+    }
+  },
+  "release_probes": {
+    "disconnected": {
+      "after_trials_ms": 0.007,
+      "hold_end_calls": 8,
+      "max_ms": 0.001,
+      "p50_ms": 0.0,
+      "samples_ms": [
+        0.001,
+        0.001,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stats": {
+        "diagnostic_complete": false,
+        "diagnostic_incomplete_reasons": [
+          "event_dropped",
+          "writer_not_started"
+        ],
+        "enqueue_to_written_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_queue": {
+          "capacity": 8,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 20,
+          "enqueued": 28,
+          "peak": 8,
+          "pressure_events": 20,
+          "written": 9
+        },
+        "event_write_ms": {
+          "max": 0.12,
+          "min": 0.013,
+          "n": 2,
+          "p50": 0.067,
+          "p90": 0.11
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 100663296,
+          "capacity_items": 2,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 0,
+          "enqueued": 0,
+          "failed": 0,
+          "peak_bytes": 0,
+          "peak_items": 0,
+          "pressure_events": 0,
+          "saved": 0
+        },
+        "image_write_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 0,
+          "stored": 0
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 8,
+        "terminal_events_recovered": 8,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": false
+      }
+    },
+    "no_record": {
+      "after_trials_ms": 0.007,
+      "hold_end_calls": 8,
+      "max_ms": 0.001,
+      "p50_ms": 0.001,
+      "samples_ms": [
+        0.001,
+        0.001,
+        0.001,
+        0.001,
+        0.001,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stats": {
+        "diagnostic_complete": true,
+        "diagnostic_incomplete_reasons": [],
+        "enqueue_to_written_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_queue": {
+          "capacity": 4096,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 0,
+          "enqueued": 8,
+          "peak": 7,
+          "pressure_events": 0,
+          "written": 9
+        },
+        "event_write_ms": {
+          "max": 0.091,
+          "min": 0.037,
+          "n": 2,
+          "p50": 0.064,
+          "p90": 0.086
+        },
+        "flush_timeout": false,
+        "frames_enabled": false,
+        "image_queue": {
+          "capacity_bytes": 100663296,
+          "capacity_items": 32,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 0,
+          "enqueued": 0,
+          "failed": 0,
+          "peak_bytes": 0,
+          "peak_items": 0,
+          "pressure_events": 0,
+          "saved": 0
+        },
+        "image_write_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 0,
+          "stored": 0
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 8,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      }
+    },
+    "normal": {
+      "after_trials_ms": 0.022,
+      "hold_end_calls": 8,
+      "max_ms": 0.006,
+      "p50_ms": 0.001,
+      "samples_ms": [
+        0.006,
+        0.002,
+        0.001,
+        0.002,
+        0.001,
+        0.001,
+        0.001,
+        0.001
+      ],
+      "stats": {
+        "diagnostic_complete": true,
+        "diagnostic_incomplete_reasons": [],
+        "enqueue_to_written_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_queue": {
+          "capacity": 4096,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 0,
+          "enqueued": 8,
+          "peak": 7,
+          "pressure_events": 0,
+          "written": 9
+        },
+        "event_write_ms": {
+          "max": 0.118,
+          "min": 0.026,
+          "n": 2,
+          "p50": 0.072,
+          "p90": 0.109
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 100663296,
+          "capacity_items": 32,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 0,
+          "enqueued": 0,
+          "failed": 0,
+          "peak_bytes": 0,
+          "peak_items": 0,
+          "pressure_events": 0,
+          "saved": 0
+        },
+        "image_write_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 0,
+          "stored": 0
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 8,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      }
+    },
+    "saturated": {
+      "after_trials_ms": 0.006,
+      "hold_end_calls": 8,
+      "max_ms": 0.002,
+      "p50_ms": 0.0,
+      "samples_ms": [
+        0.002,
+        0.001,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stats": {
+        "diagnostic_complete": false,
+        "diagnostic_incomplete_reasons": [
+          "image_dropped",
+          "event_dropped"
+        ],
+        "enqueue_to_written_ms": {
+          "max": 101.724,
+          "min": 51.126,
+          "n": 2,
+          "p50": 76.425,
+          "p90": 96.664
+        },
+        "event_queue": {
+          "capacity": 8,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 30,
+          "enqueued": 40,
+          "peak": 8,
+          "pressure_events": 30,
+          "written": 11
+        },
+        "event_write_ms": {
+          "max": 0.112,
+          "min": 0.03,
+          "n": 4,
+          "p50": 0.074,
+          "p90": 0.101
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 100663296,
+          "capacity_items": 2,
+          "dropped": 8,
+          "dropped_samples": [
+            {
+              "enqueue_mono": 6408184.074985,
+              "path": "frames/003_prefill_2.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_2"
+            },
+            {
+              "enqueue_mono": 6408184.075017,
+              "path": "frames/004_prefill_3.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_3"
+            },
+            {
+              "enqueue_mono": 6408184.075029,
+              "path": "frames/005_prefill_4.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_4"
+            },
+            {
+              "enqueue_mono": 6408184.07504,
+              "path": "frames/006_prefill_5.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_5"
+            },
+            {
+              "enqueue_mono": 6408184.07505,
+              "path": "frames/007_prefill_6.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_6"
+            },
+            {
+              "enqueue_mono": 6408184.075061,
+              "path": "frames/008_prefill_7.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_7"
+            },
+            {
+              "enqueue_mono": 6408184.075071,
+              "path": "frames/009_prefill_8.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_8"
+            },
+            {
+              "enqueue_mono": 6408184.075085,
+              "path": "frames/010_prefill_9.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_9"
+            }
+          ],
+          "drops_by_priority": {
+            "3": 8
+          },
+          "encoded": 2,
+          "enqueued": 10,
+          "failed": 0,
+          "peak_bytes": 36864,
+          "peak_items": 2,
+          "pressure_events": 8,
+          "saved": 2
+        },
+        "image_write_ms": {
+          "max": 50.632,
+          "min": 50.471,
+          "n": 2,
+          "p50": 50.551,
+          "p90": 50.615
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 0,
+          "stored": 0
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 8,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      }
+    },
+    "slow": {
+      "after_trials_ms": 0.007,
+      "hold_end_calls": 8,
+      "max_ms": 0.002,
+      "p50_ms": 0.0,
+      "samples_ms": [
+        0.002,
+        0.001,
+        0.0,
+        0.001,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stats": {
+        "diagnostic_complete": false,
+        "diagnostic_incomplete_reasons": [
+          "image_dropped"
+        ],
+        "enqueue_to_written_ms": {
+          "max": 405.437,
+          "min": 51.128,
+          "n": 8,
+          "p50": 228.28,
+          "p90": 370.036
+        },
+        "event_queue": {
+          "capacity": 4096,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 0,
+          "enqueued": 26,
+          "peak": 17,
+          "pressure_events": 0,
+          "written": 27
+        },
+        "event_write_ms": {
+          "max": 0.191,
+          "min": 0.052,
+          "n": 10,
+          "p50": 0.076,
+          "p90": 0.11
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 100663296,
+          "capacity_items": 8,
+          "dropped": 2,
+          "dropped_samples": [
+            {
+              "enqueue_mono": 6408183.667426,
+              "path": "frames/009_prefill_8.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_8"
+            },
+            {
+              "enqueue_mono": 6408183.667441,
+              "path": "frames/010_prefill_9.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "prefill_9"
+            }
+          ],
+          "drops_by_priority": {
+            "3": 2
+          },
+          "encoded": 8,
+          "enqueued": 10,
+          "failed": 0,
+          "peak_bytes": 147456,
+          "peak_items": 8,
+          "pressure_events": 2,
+          "saved": 8
+        },
+        "image_write_ms": {
+          "max": 50.538,
+          "min": 50.421,
+          "n": 8,
+          "p50": 50.461,
+          "p90": 50.522
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 0,
+          "stored": 0
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 8,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      }
+    },
+    "writer_error": {
+      "after_trials_ms": 0.006,
+      "hold_end_calls": 8,
+      "max_ms": 0.002,
+      "p50_ms": 0.0,
+      "samples_ms": [
+        0.002,
+        0.001,
+        0.001,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stats": {
+        "diagnostic_complete": true,
+        "diagnostic_incomplete_reasons": [],
+        "enqueue_to_written_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_queue": {
+          "capacity": 4096,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 0,
+          "enqueued": 8,
+          "peak": 7,
+          "pressure_events": 0,
+          "written": 9
+        },
+        "event_write_ms": {
+          "max": 0.133,
+          "min": 0.024,
+          "n": 2,
+          "p50": 0.079,
+          "p90": 0.123
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 100663296,
+          "capacity_items": 32,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 0,
+          "enqueued": 0,
+          "failed": 0,
+          "peak_bytes": 0,
+          "peak_items": 0,
+          "pressure_events": 0,
+          "saved": 0
+        },
+        "image_write_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 0,
+          "stored": 0
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 8,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      }
+    }
+  },
+  "scenarios": {
+    "disconnected": {
+      "events": 13,
+      "stats": {
+        "diagnostic_complete": false,
+        "diagnostic_incomplete_reasons": [
+          "image_dropped",
+          "event_dropped",
+          "writer_not_started"
+        ],
+        "enqueue_to_written_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_queue": {
+          "capacity": 8,
+          "critical_dropped": 0,
+          "critical_evicted": 4,
+          "dropped": 18,
+          "enqueued": 30,
+          "peak": 8,
+          "pressure_events": 22,
+          "written": 13
+        },
+        "event_write_ms": {
+          "max": 0.125,
+          "min": 0.013,
+          "n": 2,
+          "p50": 0.069,
+          "p90": 0.114
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 8388608,
+          "capacity_items": 3,
+          "dropped": 14,
+          "dropped_samples": [
+            {
+              "enqueue_mono": 1002.0,
+              "path": "frames/004_waiting_2.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "waiting_2"
+            },
+            {
+              "enqueue_mono": 1004.0,
+              "path": "frames/005_waiting_3.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "waiting_3"
+            },
+            {
+              "enqueue_mono": 1000.02,
+              "path": "frames/001_preflight.jpg",
+              "priority": 3,
+              "reason": "evicted_for_priority",
+              "tag": "preflight"
+            },
+            {
+              "enqueue_mono": 1001.15,
+              "path": "frames/002_cast_landed.jpg",
+              "priority": 3,
+              "reason": "evicted_for_priority",
+              "tag": "cast_landed"
+            },
+            {
+              "enqueue_mono": 1001.3,
+              "path": "frames/003_waiting_1.jpg",
+              "priority": 3,
+              "reason": "evicted_for_priority",
+              "tag": "waiting_1"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/009_pre_bite_pre02_s112.jpg",
+              "priority": 2,
+              "reason": "queue_full",
+              "tag": "pre_bite_pre02_s112"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/010_pre_bite_pre03_s113.jpg",
+              "priority": 2,
+              "reason": "queue_full",
+              "tag": "pre_bite_pre03_s113"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/011_pre_bite_pre04_s114.jpg",
+              "priority": 2,
+              "reason": "queue_full",
+              "tag": "pre_bite_pre04_s114"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/007_pre_bite_pre00_s110.jpg",
+              "priority": 2,
+              "reason": "evicted_for_priority",
+              "tag": "pre_bite_pre00_s110"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/008_pre_bite_pre01_s111.jpg",
+              "priority": 2,
+              "reason": "evicted_for_priority",
+              "tag": "pre_bite_pre01_s111"
+            },
+            {
+              "enqueue_mono": 1006.2,
+              "path": "frames/012_red_1.jpg",
+              "priority": 1,
+              "reason": "evicted_for_priority",
+              "tag": "red_1"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/006_bite.jpg",
+              "priority": 0,
+              "reason": "abandoned_at_close",
+              "tag": "bite"
+            },
+            {
+              "enqueue_mono": 1006.9,
+              "path": "frames/013_red_2.jpg",
+              "priority": 1,
+              "reason": "abandoned_at_close",
+              "tag": "red_2"
+            },
+            {
+              "enqueue_mono": 1010.001,
+              "path": "frames/014_result_caught.jpg",
+              "priority": 0,
+              "reason": "abandoned_at_close",
+              "tag": "result_caught"
+            }
+          ],
+          "drops_by_priority": {
+            "0": 2,
+            "1": 2,
+            "2": 5,
+            "3": 5
+          },
+          "encoded": 0,
+          "enqueued": 14,
+          "failed": 0,
+          "peak_bytes": 55296,
+          "peak_items": 3,
+          "pressure_events": 11,
+          "saved": 0
+        },
+        "image_write_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 92160,
+          "stored": 5
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 12,
+        "terminal_events_recovered": 12,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": false
+      },
+      "summary": {
+        "diagnostic_complete": false,
+        "frames_queued": 14,
+        "frames_saved": 0
+      },
+      "trace_sha256": "dfee45b695f10738f844fce66710d14b10ceaf77a68e157652058affaaa2bece"
+    },
+    "no_record": {
+      "events": 31,
+      "stats": {
+        "diagnostic_complete": true,
+        "diagnostic_incomplete_reasons": [],
+        "enqueue_to_written_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_queue": {
+          "capacity": 4096,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 0,
+          "enqueued": 30,
+          "peak": 29,
+          "pressure_events": 0,
+          "written": 31
+        },
+        "event_write_ms": {
+          "max": 0.292,
+          "min": 0.027,
+          "n": 2,
+          "p50": 0.159,
+          "p90": 0.265
+        },
+        "flush_timeout": false,
+        "frames_enabled": false,
+        "image_queue": {
+          "capacity_bytes": 8388608,
+          "capacity_items": 32,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 0,
+          "enqueued": 0,
+          "failed": 0,
+          "peak_bytes": 0,
+          "peak_items": 0,
+          "pressure_events": 0,
+          "saved": 0
+        },
+        "image_write_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 0,
+          "stored": 0
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 12,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      },
+      "summary": {
+        "diagnostic_complete": true,
+        "frames_queued": 0,
+        "frames_saved": 0
+      },
+      "trace_sha256": "5392e07a43ea2e50f88f16ca6eb653409679512db7209213205b3368102ae57b"
+    },
+    "normal": {
+      "events": 45,
+      "stats": {
+        "diagnostic_complete": true,
+        "diagnostic_incomplete_reasons": [],
+        "enqueue_to_written_ms": {
+          "max": 5.984,
+          "min": 3.225,
+          "n": 14,
+          "p50": 4.818,
+          "p90": 5.846
+        },
+        "event_queue": {
+          "capacity": 4096,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 0,
+          "enqueued": 44,
+          "peak": 29,
+          "pressure_events": 0,
+          "written": 45
+        },
+        "event_write_ms": {
+          "max": 0.282,
+          "min": 0.014,
+          "n": 16,
+          "p50": 0.02,
+          "p90": 0.039
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 8388608,
+          "capacity_items": 32,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 14,
+          "enqueued": 14,
+          "failed": 0,
+          "peak_bytes": 258048,
+          "peak_items": 14,
+          "pressure_events": 0,
+          "saved": 14
+        },
+        "image_write_ms": {
+          "max": 2.691,
+          "min": 0.087,
+          "n": 14,
+          "p50": 0.114,
+          "p90": 0.375
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 5,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 92160,
+          "stored": 5
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 12,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      },
+      "summary": {
+        "diagnostic_complete": true,
+        "frames_queued": 14,
+        "frames_saved": 14
+      },
+      "trace_sha256": "239ddf5d5a603d35cec2e12ad6f9787f1aa10d7b48718326839d59f3dc077198"
+    },
+    "saturated": {
+      "events": 24,
+      "stats": {
+        "diagnostic_complete": false,
+        "diagnostic_incomplete_reasons": [
+          "image_dropped",
+          "event_dropped"
+        ],
+        "enqueue_to_written_ms": {
+          "max": 65.394,
+          "min": 23.053,
+          "n": 3,
+          "p50": 44.099,
+          "p90": 61.135
+        },
+        "event_queue": {
+          "capacity": 20,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 10,
+          "enqueued": 33,
+          "peak": 20,
+          "pressure_events": 10,
+          "written": 24
+        },
+        "event_write_ms": {
+          "max": 0.296,
+          "min": 0.072,
+          "n": 5,
+          "p50": 0.093,
+          "p90": 0.218
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 8388608,
+          "capacity_items": 3,
+          "dropped": 11,
+          "dropped_samples": [
+            {
+              "enqueue_mono": 1002.0,
+              "path": "frames/004_waiting_2.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "waiting_2"
+            },
+            {
+              "enqueue_mono": 1004.0,
+              "path": "frames/005_waiting_3.jpg",
+              "priority": 3,
+              "reason": "queue_full",
+              "tag": "waiting_3"
+            },
+            {
+              "enqueue_mono": 1000.02,
+              "path": "frames/001_preflight.jpg",
+              "priority": 3,
+              "reason": "evicted_for_priority",
+              "tag": "preflight"
+            },
+            {
+              "enqueue_mono": 1001.15,
+              "path": "frames/002_cast_landed.jpg",
+              "priority": 3,
+              "reason": "evicted_for_priority",
+              "tag": "cast_landed"
+            },
+            {
+              "enqueue_mono": 1001.3,
+              "path": "frames/003_waiting_1.jpg",
+              "priority": 3,
+              "reason": "evicted_for_priority",
+              "tag": "waiting_1"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/009_pre_bite_pre02_s112.jpg",
+              "priority": 2,
+              "reason": "queue_full",
+              "tag": "pre_bite_pre02_s112"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/010_pre_bite_pre03_s113.jpg",
+              "priority": 2,
+              "reason": "queue_full",
+              "tag": "pre_bite_pre03_s113"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/011_pre_bite_pre04_s114.jpg",
+              "priority": 2,
+              "reason": "queue_full",
+              "tag": "pre_bite_pre04_s114"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/007_pre_bite_pre00_s110.jpg",
+              "priority": 2,
+              "reason": "evicted_for_priority",
+              "tag": "pre_bite_pre00_s110"
+            },
+            {
+              "enqueue_mono": 1006.0,
+              "path": "frames/008_pre_bite_pre01_s111.jpg",
+              "priority": 2,
+              "reason": "evicted_for_priority",
+              "tag": "pre_bite_pre01_s111"
+            },
+            {
+              "enqueue_mono": 1006.2,
+              "path": "frames/012_red_1.jpg",
+              "priority": 1,
+              "reason": "evicted_for_priority",
+              "tag": "red_1"
+            }
+          ],
+          "drops_by_priority": {
+            "1": 1,
+            "2": 5,
+            "3": 5
+          },
+          "encoded": 3,
+          "enqueued": 14,
+          "failed": 0,
+          "peak_bytes": 55296,
+          "peak_items": 3,
+          "pressure_events": 11,
+          "saved": 3
+        },
+        "image_write_ms": {
+          "max": 22.508,
+          "min": 20.879,
+          "n": 3,
+          "p50": 21.045,
+          "p90": 22.215
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 3,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 92160,
+          "stored": 5
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 12,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      },
+      "summary": {
+        "diagnostic_complete": false,
+        "frames_queued": 14,
+        "frames_saved": 3
+      },
+      "trace_sha256": "8705586345b878a72b7f86336a2141f3fa4bc037ddf34df7c27c4f76898b55b9"
+    },
+    "slow": {
+      "events": 45,
+      "stats": {
+        "diagnostic_complete": true,
+        "diagnostic_incomplete_reasons": [],
+        "enqueue_to_written_ms": {
+          "max": 293.434,
+          "min": 23.217,
+          "n": 14,
+          "p50": 158.422,
+          "p90": 266.559
+        },
+        "event_queue": {
+          "capacity": 4096,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 0,
+          "enqueued": 44,
+          "peak": 29,
+          "pressure_events": 0,
+          "written": 45
+        },
+        "event_write_ms": {
+          "max": 0.278,
+          "min": 0.045,
+          "n": 16,
+          "p50": 0.069,
+          "p90": 0.08
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 8388608,
+          "capacity_items": 32,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 14,
+          "enqueued": 14,
+          "failed": 0,
+          "peak_bytes": 258048,
+          "peak_items": 14,
+          "pressure_events": 0,
+          "saved": 14
+        },
+        "image_write_ms": {
+          "max": 22.741,
+          "min": 20.399,
+          "n": 14,
+          "p50": 20.562,
+          "p90": 20.981
+        },
+        "io_errors": 0,
+        "last_error": null,
+        "overlays_drawn": 5,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 92160,
+          "stored": 5
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 12,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      },
+      "summary": {
+        "diagnostic_complete": true,
+        "frames_queued": 14,
+        "frames_saved": 14
+      },
+      "trace_sha256": "0a95360ca220885bb55b6b17f488968363e5fab54c4b4c10af635eb85d466c7b"
+    },
+    "writer_error": {
+      "events": 45,
+      "stats": {
+        "diagnostic_complete": false,
+        "diagnostic_incomplete_reasons": [
+          "image_write_failed",
+          "io_error"
+        ],
+        "enqueue_to_written_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_queue": {
+          "capacity": 4096,
+          "critical_dropped": 0,
+          "critical_evicted": 0,
+          "dropped": 0,
+          "enqueued": 44,
+          "peak": 29,
+          "pressure_events": 0,
+          "written": 45
+        },
+        "event_write_ms": {
+          "max": 0.391,
+          "min": 0.007,
+          "n": 16,
+          "p50": 0.011,
+          "p90": 0.048
+        },
+        "flush_timeout": false,
+        "frames_enabled": true,
+        "image_queue": {
+          "capacity_bytes": 8388608,
+          "capacity_items": 32,
+          "dropped": 0,
+          "dropped_samples": [],
+          "drops_by_priority": {},
+          "encoded": 0,
+          "enqueued": 14,
+          "failed": 14,
+          "peak_bytes": 258048,
+          "peak_items": 14,
+          "pressure_events": 0,
+          "saved": 0
+        },
+        "image_write_ms": {
+          "max": null,
+          "min": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "io_errors": 14,
+        "last_error": "image frames/005_waiting_3.jpg: injected image writer failure",
+        "overlays_drawn": 0,
+        "ring": {
+          "dropped": 0,
+          "peak_bytes": 92160,
+          "stored": 5
+        },
+        "schema": "petit.e02.recorder.v1",
+        "terminal_events_cached": 26,
+        "terminal_events_recovered": 0,
+        "writer_alive": false,
+        "writer_error": null,
+        "writer_started": true
+      },
+      "summary": {
+        "diagnostic_complete": false,
+        "frames_queued": 14,
+        "frames_saved": 0
+      },
+      "trace_sha256": "c73aa1a5d17f07a8609be6df5a117463789263987171a2adf852cd716c9e1b31"
+    }
+  },
+  "schema": "petit.e02.v02.v1",
+  "scope": "offline V02; no tablet, ADB, scrcpy-server, network or physical game",
+  "trace_artifact": "artifacts/e02/v02_trace",
+  "verdict": "PASS"
+}

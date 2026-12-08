@@ -1,0 +1,86 @@
+{
+  "mode": "manual",
+  "attempts": [
+    {
+      "n": 1,
+      "result": "caught"
+    }
+  ],
+  "totals": {
+    "attempts": 1,
+    "casts": 1,
+    "bites": 1,
+    "catches": 1,
+    "idle_returns": 0,
+    "aborts": 0
+  },
+  "latency": {},
+  "frames_saved": 14,
+  "frames_queued": 14,
+  "diagnostics": {
+    "schema": "petit.e02.recorder.v1",
+    "frames_enabled": true,
+    "writer_started": true,
+    "writer_alive": false,
+    "writer_error": null,
+    "event_queue": {
+      "capacity": 4096,
+      "peak": 29,
+      "pressure_events": 0,
+      "enqueued": 44,
+      "written": 44,
+      "dropped": 0,
+      "critical_evicted": 0,
+      "critical_dropped": 0
+    },
+    "image_queue": {
+      "capacity_items": 32,
+      "capacity_bytes": 8388608,
+      "peak_items": 14,
+      "peak_bytes": 258048,
+      "pressure_events": 0,
+      "enqueued": 14,
+      "saved": 14,
+      "encoded": 14,
+      "dropped": 0,
+      "failed": 0,
+      "drops_by_priority": {},
+      "dropped_samples": []
+    },
+    "ring": {
+      "stored": 5,
+      "dropped": 0,
+      "peak_bytes": 92160
+    },
+    "overlays_drawn": 5,
+    "enqueue_to_written_ms": {
+      "n": 14,
+      "min": 3.225,
+      "p50": 4.818,
+      "p90": 5.846,
+      "max": 5.984
+    },
+    "image_write_ms": {
+      "n": 14,
+      "min": 0.087,
+      "p50": 0.114,
+      "p90": 0.375,
+      "max": 2.691
+    },
+    "event_write_ms": {
+      "n": 15,
+      "min": 0.014,
+      "p50": 0.019,
+      "p90": 0.039,
+      "max": 0.282
+    },
+    "io_errors": 0,
+    "last_error": null,
+    "flush_timeout": false,
+    "terminal_events_cached": 12,
+    "terminal_events_recovered": 0,
+    "diagnostic_incomplete_reasons": [],
+    "diagnostic_complete": true
+  },
+  "diagnostic_complete": true
+}

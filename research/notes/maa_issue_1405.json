@@ -1,0 +1,93 @@
+{
+  "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405",
+  "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+  "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/labels{/name}",
+  "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/comments",
+  "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/events",
+  "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1405",
+  "id": 4910308008,
+  "node_id": "I_kwDOJavsOs8AAAABJK1aqA",
+  "number": 1405,
+  "title": "自动扫描adb设备问题",
+  "user": {
+    "login": "Windsland52",
+    "id": 86581225,
+    "node_id": "MDQ6VXNlcjg2NTgxMjI1",
+    "avatar_url": "https://avatars.githubusercontent.com/u/86581225?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Windsland52",
+    "html_url": "https://github.com/Windsland52",
+    "followers_url": "https://api.github.com/users/Windsland52/followers",
+    "following_url": "https://api.github.com/users/Windsland52/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Windsland52/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Windsland52/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Windsland52/subscriptions",
+    "organizations_url": "https://api.github.com/users/Windsland52/orgs",
+    "repos_url": "https://api.github.com/users/Windsland52/repos",
+    "events_url": "https://api.github.com/users/Windsland52/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Windsland52/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+    {
+      "id": 5426759732,
+      "node_id": "LA_kwDOJavsOs8AAAABQ3XINA",
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/labels/bug",
+      "name": "bug",
+      "color": "d73a4a",
+      "default": true,
+      "description": "Something isn't working",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 0,
+  "created_at": "2026-07-17T10:08:43Z",
+  "updated_at": "2026-07-17T10:08:43Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "MEMBER",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": null,
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\n把 WSABuilds 判断成 腾讯应用宝 了\n\n```json\n{\n    \"resource\": \"官服\",\n    \"controller\": \"ADB\",\n    \"adb\": {\n        \"adb_path\": \"C:/Users/21153/AppData/Local/Microsoft/WinGet/Packages/Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe/platform-tools/adb.exe\",\n        \"address\": \"127.0.0.1:58526\",\n        \"screencap\": \"64\",\n        \"input\": \"8\",\n        \"config\": {\n            \"extras\": {\n                \"androws\": {\n                    \"enable\": true\n                }\n            }\n        }\n    },\n    \"task\": [\n        {\n            \"name\": \"活动代币刷取\",\n            \"option\": {\n                \"复刻模式\": \"Yes\"\n            },\n            \"__key\": \"83d53252-bcfd-4900-b1ac-c4b194022b19\"\n        }\n    ]\n}\n```\n\n还有之前mumu连接出问题的时候config也是这样\n\n### MaaFramework 版本 / Version\n\nv5.12.1\n\n### 日志文件 / Log Files\n\n[maafw.log](https://github.com/user-attachments/files/30120134/maafw.log)\n\n### Pipeline JSON\n\n```json\n\n```\n\n### 崩溃 Dump 文件 / Crash Dump (仅崩溃问题 / Crash only)\n\n_No response_\n\n### Draw 调试图片 / Draw Debug Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 模板图片 / Template Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 其他信息 / Additional Information\n\n_No response_",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

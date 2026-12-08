@@ -1,0 +1,103 @@
+{
+  "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521",
+  "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+  "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/labels{/name}",
+  "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/comments",
+  "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/events",
+  "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1521",
+  "id": 5618925254,
+  "node_id": "I_kwDOJavsOs8AAAABTun-xg",
+  "number": 1521,
+  "title": "ScreencapRawWithGzip: an empty screencap output makes gzip::decompress loop forever, and the controller can then never be destroyed",
+  "user": {
+    "login": "aviz",
+    "id": 2520726,
+    "node_id": "MDQ6VXNlcjI1MjA3MjY=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/2520726?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/aviz",
+    "html_url": "https://github.com/aviz",
+    "followers_url": "https://api.github.com/users/aviz/followers",
+    "following_url": "https://api.github.com/users/aviz/following{/other_user}",
+    "gists_url": "https://api.github.com/users/aviz/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/aviz/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/aviz/subscriptions",
+    "organizations_url": "https://api.github.com/users/aviz/orgs",
+    "repos_url": "https://api.github.com/users/aviz/repos",
+    "events_url": "https://api.github.com/users/aviz/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/aviz/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+
+  ],
+  "state": "closed",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 1,
+  "created_at": "2026-09-28T17:53:12Z",
+  "updated_at": "2026-11-04T09:31:16Z",
+  "closed_at": "2026-11-04T09:31:16Z",
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": null,
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\n**Expected:** when a screencap command produces no output, `ScreencapRawWithGzip::screencap()` fails that screencap, and the controller carries on or retries.\n\n**Actual:** the empty output goes to `ScreencapHelper::process_data` → `decode_gzip` → `gzip::decompress(buffer.c_str(), 0)`, and that call never returns. With `size == 0`:\n\n```cpp\n// 3rdparty/include/gzip/decompress.hpp\ninflate_s.avail_in = static_cast<unsigned int>(size);          // 0\nstd::size_t size_uncompressed = 0;\ndo {\n    std::size_t resize_to = size_uncompressed + 2 * size;       // 0\n    output.resize(resize_to);\n    inflate_s.avail_out = static_cast<unsigned int>(2 * size);  // 0\n    ...\n    int ret = inflate(&inflate_s, Z_FINISH);                    // Z_BUF_ERROR, no progress\n    ...\n    size_uncompressed += (2 * size - inflate_s.avail_out);      // += 0\n} while (inflate_s.avail_out == 0);                             // always true\n```\n\n`avail_out` is 0 on every pass, so the loop spins at 100% of one core forever. What follows from it:\n- The controller's action thread never finishes the screencap, so every task waiting on it hangs.\n- `post_stop` does not free it.\n- `MaaControllerDestroy` joins that action thread (`~ControllerAgent` → `~AsyncRunner` → `std::thread::join`), so the thread that destroys the controller is blocked forever as well. Only restarting the process recovers.\n\n**Minimal repro, no device needed.** It uses the vendored header unchanged, compiled against both v5.13.0 and v5.14.1 (`decompress.hpp` is identical in the two):\n\n```cpp\n// repro.cpp\n#include <gzip/decompress.hpp>\n#include <string>\nint main() { std::string s; gzip::decompress(s.data(), s.size()); }  // never returns\n```\n\n```sh\nclang++ -std=c++17 -I<MaaFramework>/3rdparty/include repro.cpp -lz -o repro\ntimeout 3 ./repro; echo $?   # 124: killed by the timeout\n```\n\n**Suggested fix.** In `gzip::Decompressor::decompress`, before `inflateInit2`:\n\n```cpp\nif (size == 0) {\n    return false;\n}\n```\n\nWith this guard the repro returns at once. An `if (buffer.empty()) return std::nullopt;` at the top of `ScreencapHelper::decode_gzip` would also cover it.\n\nA smaller issue in the same file: `gzip::decompress()` ignores the `bool` that `Decompressor::decompress` returns. On invalid input it hands back a zero-filled string of `2 * size` bytes (16 bytes for an 8-byte input) instead of an empty one. `decode_raw` rejects that afterwards, but an empty result on failure would be safer.\n\n**How we hit it in practice:** macOS arm64, BlueStacks over `adb` TCP, `AdbController` with the RawWithGzip screencap. The emulator had stalled: the previous screencap took 236 s and exited with an error (maybe related to #1364). The retry exited cleanly with zero bytes.\n\n### MaaFramework 版本 / Version\n\nv5.13.0 (Python `maafw` 5.13.0), where we hit it. Reproduced with v5.14.1's `decompress.hpp`, and the same code is on `main`.\n\n### 日志文件 / Log Files\n\nExcerpt of `maafw.log` for the affected controller. The full log isn't attached because it holds our whole pipeline. The repro above needs no log.\n\n```\n[2026-09-28 18:48:28.682][WRN] ChildPipeIOStream::release() child exit with 383 [args_=[\"-s\",\"127.0.0.1:5665\",\"exec-out\",\"screencap | gzip -1\"]]\n[2026-09-28 18:48:28.682][DBG] UnitBase::startup_and_read_pipe [output.size()=262144] [duration=235755ms]\n[2026-09-28 18:48:28.682][ERR] UnitBase::startup_and_read_pipe child return error\n[2026-09-28 18:48:28.683][ERR] AdbControlUnitMgr::_screencap failed to screencap\n[2026-09-28 18:48:28.683][WRN] AdbControlUnitMgr::screencap re-screencap [j=0]\n[2026-09-28 18:48:53.788][DBG] UnitBase::startup_and_read_pipe [output.size()=0] [duration=25123ms]\n```\n\nAfter the last line, that controller's thread logged nothing more. A macOS `sample` of the process showed two threads stuck in every sample:\n- the action thread, in `ScreencapRawWithGzip::screencap` → `ScreencapHelper::process_data` → `decode_gzip` → `inflate`;\n- the thread that later destroyed the controller, in `MaaControllerDestroy` → `~ControllerAgent` → `~AsyncRunner` → `std::thread::join`.\n\n### Pipeline JSON\n\nNot related to any pipeline node.\n\n### 崩溃 Dump 文件 / Crash Dump\n\nNot a crash: a hang, with one core spinning.\n",
+  "closed_by": {
+    "login": "MistEO",
+    "id": 18511905,
+    "node_id": "MDQ6VXNlcjE4NTExOTA1",
+    "avatar_url": "https://avatars.githubusercontent.com/u/18511905?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/MistEO",
+    "html_url": "https://github.com/MistEO",
+    "followers_url": "https://api.github.com/users/MistEO/followers",
+    "following_url": "https://api.github.com/users/MistEO/following{/other_user}",
+    "gists_url": "https://api.github.com/users/MistEO/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/MistEO/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/MistEO/subscriptions",
+    "organizations_url": "https://api.github.com/users/MistEO/orgs",
+    "repos_url": "https://api.github.com/users/MistEO/repos",
+    "events_url": "https://api.github.com/users/MistEO/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/MistEO/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "reactions": {
+    "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/reactions",
+    "total_count": 1,
+    "+1": 1,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/timeline",
+  "performed_via_github_app": null,
+  "state_reason": "completed",
+  "pinned_comment": null
+}

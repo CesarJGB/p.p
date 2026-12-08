@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.DS_Store
+
+# Runtime / evidencia no versionada
+logs/
+*.mp4
+pantalla.png
+artifacts/STOP
+artifacts/burst/
+artifacts/capture/
+artifacts/runs/
+artifacts/latency/
+artifacts/vision/
+
+# Referencia externa (AGPL, no redistribuir)
+research/MaaPetit/
+research/repos/

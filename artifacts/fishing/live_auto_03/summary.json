@@ -1,0 +1,62 @@
+{
+  "started_at": "2026-12-08T15:09:02",
+  "mode": "auto",
+  "capture": {
+    "width": 1024,
+    "height": 640,
+    "video": "VideoInfo(codec_id=1748121140, width=1024, height=640)",
+    "max_fps": 12,
+    "bitrate": 900000
+  },
+  "attempts": [
+    {
+      "n": 1,
+      "started_at": 1796764142.694,
+      "result": "caught",
+      "reel": {
+        "outcome": "caught",
+        "red_events": 2,
+        "frames": 52,
+        "elapsed_s": 10.54,
+        "max_hold_ms": 459.2,
+        "holds": 23,
+        "releases": 22,
+        "blind_releases": 1
+      },
+      "outcome": {
+        "outcome": "caught",
+        "idle": false,
+        "toast_score": 0.0,
+        "evidence": "none",
+        "red_events": 2,
+        "frames": 52,
+        "elapsed_s": 10.54,
+        "max_hold_ms": 459.2,
+        "holds": 23,
+        "releases": 22,
+        "blind_releases": 1
+      },
+      "ended_at": 1796764170.221
+    }
+  ],
+  "totals": {
+    "attempts": 1,
+    "casts": 1,
+    "bites": 1,
+    "catches": 0,
+    "idle_returns": 1,
+    "aborts": 0
+  },
+  "latency": {
+    "frames": 164,
+    "gap_ms_p50": 171.8,
+    "gap_ms_p90": 352.5,
+    "gap_ms_max": 829.9,
+    "age_above_best_ms_p50": 90.2,
+    "age_above_best_ms_p90": 363.4
+  },
+  "ended_at": "2026-12-08T15:09:30",
+  "duration_s": 27.5,
+  "touch_events": 48,
+  "frames_saved": 24
+}

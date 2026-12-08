@@ -1,0 +1,83 @@
+{
+  "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635",
+  "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+  "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/labels{/name}",
+  "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/comments",
+  "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/events",
+  "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1635",
+  "id": 6483761066,
+  "node_id": "I_kwDOJavsOs8AAAABgnZXqg",
+  "number": 1635,
+  "title": "[Bug] MuMuPlayerExtras：运行中画面方向翻转后控制器静默卡死，wait_freezes 的 timeout 不生效",
+  "user": {
+    "login": "kanxingyv",
+    "id": 40993148,
+    "node_id": "MDQ6VXNlcjQwOTkzMTQ4",
+    "avatar_url": "https://avatars.githubusercontent.com/u/40993148?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/kanxingyv",
+    "html_url": "https://github.com/kanxingyv",
+    "followers_url": "https://api.github.com/users/kanxingyv/followers",
+    "following_url": "https://api.github.com/users/kanxingyv/following{/other_user}",
+    "gists_url": "https://api.github.com/users/kanxingyv/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/kanxingyv/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/kanxingyv/subscriptions",
+    "organizations_url": "https://api.github.com/users/kanxingyv/orgs",
+    "repos_url": "https://api.github.com/users/kanxingyv/repos",
+    "events_url": "https://api.github.com/users/kanxingyv/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/kanxingyv/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 2,
+  "created_at": "2026-11-19T06:23:04Z",
+  "updated_at": "2026-11-20T05:27:49Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": null,
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n---\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\n#### 预期行为 / Expected\n\n1. 运行中设备画面方向/分辨率发生变化（本次是从横屏 1600×900 短暂变成竖屏 900×1600）时，控制器要么正常适配，要么明确报错失败；\n2. `wait_freezes` 的 `timeout`（本次为 20000ms）必须生效 —— 最坏情况 20 秒后节点应失败退出；\n3. 任务卡住时，`post_stop` 应当能停下来。\n\n#### 实际行为 / Actual\n\n任务在 `12:57:09` 之后**完全静默卡死 42 分钟**，直到用户手动结束进程：\n\n- 42 分钟内 pipeline **一个节点事件都没有**；\n- `Node.WaitFreezes.Starting` 之后**再也没有出现过 `Succeeded` 或 `Failed`**，`timeout=20000ms` 从未触发；\n- 宿主界面不报错、不超时、不退出，看起来就是\"卡住了\"；\n- 用户手动停止无效（宿主侧重试 10 次全部拿不到有效状态）；\n- 只有**重启整个 MAA 进程**（宿主 kill 后重新 `MaaTaskerCreate`）才恢复，且恢复后立即正常，4 分钟跑完同一个任务。\n\n#### 复现步骤 / Reproduction Steps\n\n1. MuMu Player 12，开启 EmulatorExtras（日志确认实际走 `MuMuPlayerExtras`），横屏游戏，管线 ROI 基于 1280×720；\n2. 正常跑任务，中途让游戏打开一个**游戏内嵌的竖屏 H5 页面**（本次是游戏内\"金币助手\"页面），模拟器渲染面随之转为 900×1600；\n3. 后续任务继续执行，在第 N 次 `post_wait_freezes` 期间触发截图失败 → 卡死，不再有任何日志输出，无法停止。\n\n> 第 2 步也可以用别的方式改变方向（例如旋转模拟器窗口）来触发，关键条件是**运行中画面尺寸的方向发生变化**。\n\n---\n\n### 时间线 / Timeline（全部来自 `debug/maafw.log`，时间戳原样保留）\n\n| 时间 | 事件 |\n| --- | --- |\n| 12:56:46.988 | `AdbControlUnitMgr::_screencap  Image size changed [width=1600] [height=900] [image.cols=900] [image.rows=1600]` — 帧变成竖屏 900×1600 |\n| 12:56:47.255 | 同上，仍为竖屏 |\n| 12:57:03.025 | `Image size changed [width=900] [height=1600] [image.cols=1600] [image.rows=900]` — 回到横屏 |\n| **12:57:09.407** | `ActionHelper::wait_freezes  Wait freezes: [param.time=300ms] [param.rate_limit=1000ms] [param.timeout=20000ms]`，`Node.WaitFreezes.Starting` 发出 |\n| 12:57:09.708 | 最后一次比较：`get_liveness_award_box_2_wait_freezes [all_results_=[...score=0.137648]] [filtered_results_=[]]` |\n| **12:57:09.792** | `AdbControlUnitMgr::screencap  screencap failed after retries, force re-connect [i=0]` |\n| 12:57:09.792 | `connection_.kill_server()` → `adb kill-server` |\n| 12:57:09.892 | 重新 `adb connect 127.0.0.1:16448` |\n| **12:57:14.914** | 最后一次 `Image size changed [width=900] [height=1600] [image.cols=1600] [image.rows=900]` |\n| 12:57:14.915 | `ControllerAgent::postproc_screenshot  Resolution changed [raw.cols=1600] [raw.rows=900] [image_raw_width_=900] [image_raw_height_=1600]`，随后 `calc_target_image_size` 重算为 `[image_target_width_=1280] [image_target_height_=720]` |\n| **12:57:15.032 → 13:38:59.998** | **70135 行日志，100% 是 `MuMuPlayerExtras::get_display_id [display_id=0]`**，约 30 次/秒，除此之外**没有任何一行其他日志**（无 Error、无 Warn、无节点事件） |\n| 13:39:06 | 用户手动停止，宿主重试 10 次均未取到有效状态 |\n| 13:39:11 | 宿主重启 MAA 进程 → 立刻恢复正常，同一任务 4 分 01 秒跑完 |\n\n卡死区间的日志分布（可复核）：\n\n```\n12:57:15 之后总行数: 70135\n  其中 get_display_id: 70135\n  其中 其他:              0\n```\n\n正常对照：同一份配置、同一实例，重启后那一轮 `Image size changed` / `Resolution changed` 出现次数为 **0**，任务全程正常。所以这是**运行期状态被破坏**，不是配置或版本回归。\n\n---\n\n### 直接相关的代码（v5.15.0）\n\n1. **`Task/Component/ActionHelper.cpp` L117-L132** —— `wait_freezes` 的 `timeout` 只在两次 `screencap()` 之间检查：\n\n   ```cpp\n   while (true) {\n       interruptible_sleep::sleep_until(screencap_clock + rate_limit, context_);\n       if (context_ && context_->need_to_stop()) { ... return finish(false); }\n       if (param.timeout >= 0ms && duration_since(start_clock) > param.timeout) {\n           LogWarn << \"Wait freezes timeout\"; return finish(false);\n       }\n       screencap_clock = std::chrono::steady_clock::now();\n       cv::Mat cur_image = controller()->screencap();   // ← 无超时，卡在这里就再也回不到上面的 timeout 判断\n       ...\n   }\n   ```\n\n2. **`Controller/ControllerAgent.cpp` L359-L366** —— `screencap()` 是 `post()` + `wait(id)` 的无限等待，没有 deadline：\n\n   ```cpp\n   cv::Mat ControllerAgent::screencap()\n   {\n       auto id = post({ .type = Action::Type::screencap });\n       if (wait(id) != MaaStatus_Succeeded) { return { }; }   // ← wait 无超时\n       return cached_image();\n   }\n   ```\n\n3. **`MaaAdbControlUnit/EmulatorExtras/MuMuPlayerExtras.cpp` L71-L100** —— `screencap()` 直接调 `capture_display_func_`，没有 deadline：\n\n   ```cpp\n   std::optional<cv::Mat> MuMuPlayerExtras::screencap()\n   {\n       int display_id = get_display_id();        // ← 卡死期间 30 次/秒刷的就是这里\n       int ret = capture_display_func_(mumu_handle_, display_id, display_buffer_.size(),\n                                       &display_width_, &display_height_, display_buffer_.data());\n       ...\n   }\n   ```\n\n4. **`MuMuPlayerExtras.cpp` L62-L69** —— 分辨率变化时**在控制线程内**直接断开重连截图通道：\n\n   ```cpp\n   void MuMuPlayerExtras::on_image_resolution_changed(const std::pair<int,int>& pre, const std::pair<int,int>& cur)\n   {\n       std::ignore = pre;\n       std::ignore = cur;\n       disconnect_mumu();\n       connect_mumu() && init_screencap();\n   }\n   ```\n\n   这里有两个可疑点：\n   - 它在截图路径（`postproc_screenshot`）中被调用，而 `screencap()` 正持有并使用 `mumu_handle_` / `display_buffer_` / `display_width_`，存在**重入与竞态**；\n   - `display_width_` / `display_height_` 由 `capture_display_func_` 通过指针**写回成员**，同时又被上层读取，方向翻转时这两个值会短暂处于\"实际尺寸\"和\"记录尺寸\"不一致的状态。\n\n5. `AdbControlUnitMgr::screencap()` 的重试是**有界**的（`kMaxReconnectTimes=3` × `kMaxRescreencapTimes=10`），所以 42 分钟的静默卡死不可能来自这一层 —— 它只留下了开头那一条 `screencap failed after retries, force re-connect [i=0]`，之后再没有任何 `re-screencap` 日志。\n\n也就是说：**卡死点在第 2/3 层（或第 4 层的重入），而第 1 层的 timeout 因为被阻塞在 `controller()->screencap()` 里而永远无法生效。**\n\n---\n\n### 请求 / Ask\n\n1. 给截图链路一个 deadline（或让 `wait_freezes` 的 timeout 覆盖 `screencap()` 的阻塞时间），保证最坏情况有界 —— 现在任何一个截图 tick 卡住就能让整个 task 永久静默；\n2. 分辨率/方向变化后如果无法恢复，请明确让任务 fail，而不是静默挂在 capture 里；\n3. `MuMuPlayerExtras::on_image_resolution_changed` 的重连是否应该推迟到控制线程的截图调用之外（或加锁）？\n\n---\n\n### 其他信息 / Additional Information\n\n- **与 #1562 的关系**：同属\"EmulatorExtras 抓帧方向异常\"这一类。#1562 是 LDPlayer 抓帧转 180° 后识别全废；这里是 MuMu 抓帧转 90°、且控制器之后**永久卡死**。如果 #1562 的方向问题在底层是同一处，可能两个 issue 一起处理更划算。\n- **触发场景说明**：游戏（火影忍者）内部有竖屏 H5 页面（如\"金币助手\"），打开时安卓显示面会真的转成竖屏，截图尺寸从 1280×720 变成 720×1280 —— 这不是模拟器窗口问题，而是应用真的切了方向。\n- **已对比版本**：`v5.15.0 → v5.16.1 → v6.0.0-beta.3` 中 `ActionHelper.cpp` / `ControllerAgent.cpp` / `MuMuPlayerExtras.cpp` 的改动都**没有改变截图阻塞的语义**（5.16.1 的 `ControllerAgent` 改动是 `focus_id` → `post_notified`；6.0.0-beta.3 的 `ActionHelper` 改动是 `OperationScope` 与 `Cancelled` 事件），所以本问题应当仍然存在。若已在更新的版本修复，请指出。\n- **日志**：上面引用的都是 `debug/maafw.log` 原文。完整文件约 17.7 MB / 84065 行，其中 42 分钟卡死区间只有重复的 `get_display_id`，如需完整文件或更多片段我可以补充。\n- 宿主程序：Narutomobile v2.16.4（本 issue 只针对 MaaFramework 侧，宿主无特殊行为）。\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

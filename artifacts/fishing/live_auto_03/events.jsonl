@@ -1,0 +1,71 @@
+{"t": 1796764142.6915, "mono": 6400261.0415, "event": "run_start", "state": null, "data": {"mode": "auto", "max_attempts": 1, "once": true}}
+{"t": 1796764142.6919, "mono": 6400261.0419, "event": "preflight", "state": "preflight", "data": {"tool_panel_score": 0.454, "idle": true, "frames": 1}, "frame": "frames/001_preflight.jpg"}
+{"t": 1796764142.6944, "mono": 6400261.0444, "event": "phase", "state": "idle", "data": {"note": ""}}
+{"t": 1796764142.7843, "mono": 6400261.1343, "event": "phase", "state": "casting", "data": {"note": "auto_cast"}}
+{"t": 1796764142.7874, "mono": 6400261.1374, "event": "frame", "state": "casting", "data": {"tag": "cast_before", "path": "frames/002_cast_before.jpg"}, "seq": 5}
+{"t": 1796764142.7875, "mono": 6400261.1375, "event": "cast_start", "state": "casting", "data": {"source": "auto", "x": 895.0, "y": 490.2}}
+{"t": 1796764142.7878, "mono": 6400261.1378, "event": "touch", "state": "casting", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "auto_cast", "seq": 5, "frame_age_rel_ms": 0.0}}
+{"t": 1796764143.2382, "mono": 6400261.5882, "event": "touch", "state": "casting", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "auto_cast", "held_ms": 450.4, "seq": 5, "frame_age_rel_ms": 0.0}}
+{"t": 1796764144.0066, "mono": 6400262.3566, "event": "phase", "state": "wait_bite", "data": {"note": "bobber_found"}}
+{"t": 1796764144.0118, "mono": 6400262.3618, "event": "frame", "state": "wait_bite", "data": {"tag": "cast_landed", "path": "frames/003_cast_landed.jpg"}, "seq": 19}
+{"t": 1796764144.0119, "mono": 6400262.3618, "event": "bobber", "state": "wait_bite", "data": {"x": 479.0, "y": 320.4, "area": 197.0}, "seq": 19}
+{"t": 1796764149.1275, "mono": 6400267.4775, "event": "waiting", "state": "wait_bite", "data": {"elapsed_s": 5.1, "detect_ms_max": 26.3, "bobber": [479, 320]}, "frame": "frames/004_waiting.jpg"}
+{"t": 1796764149.4937, "mono": 6400267.8437, "event": "frame", "state": "wait_bite", "data": {"tag": "bite", "path": "frames/021_bite.jpg"}, "seq": 81}
+{"t": 1796764149.4937, "mono": 6400267.8437, "event": "bite", "state": "reel", "data": {"cc": 0.928, "sq": 0.986, "scale": 0.9, "x": 548, "y": 220, "frames_waited": 35, "wait_s": 5.48, "detect_ms_max": 26.3}, "seq": 81}
+{"t": 1796764149.4938, "mono": 6400267.8438, "event": "phase", "state": "reel", "data": {"note": ""}}
+{"t": 1796764149.4939, "mono": 6400267.8439, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "bite_hookset", "seq": 81, "frame_age_rel_ms": 181.5}}
+{"t": 1796764149.9444, "mono": 6400268.2944, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 450.5, "seq": 87, "frame_age_rel_ms": 312.1}}
+{"t": 1796764150.0252, "mono": 6400268.3752, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 87, "frame_age_rel_ms": 312.1}}
+{"t": 1796764150.4777, "mono": 6400268.8277, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 452.5, "seq": 88, "frame_age_rel_ms": 443.8}}
+{"t": 1796764150.5584, "mono": 6400268.9084, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 92, "frame_age_rel_ms": 456.3}}
+{"t": 1796764151.0188, "mono": 6400269.3688, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 460.4, "seq": 99, "frame_age_rel_ms": 374.0}}
+{"t": 1796764151.0995, "mono": 6400269.4495, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 99, "frame_age_rel_ms": 374.0}}
+{"t": 1796764151.5526, "mono": 6400269.9025, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 453.1, "seq": 105, "frame_age_rel_ms": 222.8}}
+{"t": 1796764151.6332, "mono": 6400269.9832, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 105, "frame_age_rel_ms": 222.8}}
+{"t": 1796764152.0853, "mono": 6400270.4352, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 452.0, "seq": 109, "frame_age_rel_ms": 230.1}}
+{"t": 1796764152.1659, "mono": 6400270.5159, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 109, "frame_age_rel_ms": 230.1}}
+{"t": 1796764152.6186, "mono": 6400270.9686, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 452.7, "seq": 113, "frame_age_rel_ms": 404.5}}
+{"t": 1796764152.7, "mono": 6400271.05, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 113, "frame_age_rel_ms": 404.5}}
+{"t": 1796764153.1244, "mono": 6400271.4744, "event": "frame", "state": "reel", "data": {"tag": "red_1", "path": "frames/022_red_1.jpg"}, "seq": 126}
+{"t": 1796764153.1245, "mono": 6400271.4745, "event": "red", "state": "reel", "data": {"event": 1, "held_ms": 400.8, "segment": [334, 249, 636, 313]}, "seq": 126}
+{"t": 1796764153.1246, "mono": 6400271.4746, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "red_flush", "held_ms": 424.7, "seq": 126, "frame_age_rel_ms": 224.0}}
+{"t": 1796764153.1953, "mono": 6400271.5452, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "red_rehold", "seq": 126, "frame_age_rel_ms": 224.0}}
+{"t": 1796764153.6072, "mono": 6400271.9571, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "red_flush", "held_ms": 411.9, "seq": 130, "frame_age_rel_ms": 260.3}}
+{"t": 1796764153.6778, "mono": 6400272.0277, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "red_rehold", "seq": 130, "frame_age_rel_ms": 260.3}}
+{"t": 1796764153.9499, "mono": 6400272.2999, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "red_flush", "held_ms": 272.1, "seq": 134, "frame_age_rel_ms": 269.9}}
+{"t": 1796764154.0205, "mono": 6400272.3705, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "red_rehold", "seq": 134, "frame_age_rel_ms": 269.9}}
+{"t": 1796764154.2986, "mono": 6400272.6486, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "red_flush", "held_ms": 278.1, "seq": 138, "frame_age_rel_ms": 270.8}}
+{"t": 1796764154.3693, "mono": 6400272.7193, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "red_rehold", "seq": 138, "frame_age_rel_ms": 270.8}}
+{"t": 1796764154.8268, "mono": 6400273.1768, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 457.6, "seq": 143, "frame_age_rel_ms": 204.5}}
+{"t": 1796764154.9077, "mono": 6400273.2577, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 147, "frame_age_rel_ms": 223.2}}
+{"t": 1796764155.37, "mono": 6400273.72, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 462.3, "seq": 155, "frame_age_rel_ms": 79.1}}
+{"t": 1796764155.4511, "mono": 6400273.8011, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 155, "frame_age_rel_ms": 79.1}}
+{"t": 1796764155.9092, "mono": 6400274.2592, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 458.2, "seq": 161, "frame_age_rel_ms": 97.2}}
+{"t": 1796764155.9898, "mono": 6400274.3398, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 161, "frame_age_rel_ms": 97.2}}
+{"t": 1796764156.4467, "mono": 6400274.7966, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 456.9, "seq": 166, "frame_age_rel_ms": 179.3}}
+{"t": 1796764156.5273, "mono": 6400274.8773, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 166, "frame_age_rel_ms": 179.3}}
+{"t": 1796764156.751, "mono": 6400275.101, "event": "frame", "state": "reel", "data": {"tag": "red_2", "path": "frames/023_red_2.jpg"}, "seq": 168}
+{"t": 1796764156.7511, "mono": 6400275.1011, "event": "red", "state": "reel", "data": {"event": 2, "held_ms": 212.6, "segment": [283, 205, 852, 315]}, "seq": 168}
+{"t": 1796764156.7513, "mono": 6400275.1012, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "red_flush", "held_ms": 223.9, "seq": 168, "frame_age_rel_ms": 193.6}}
+{"t": 1796764156.8219, "mono": 6400275.1719, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "red_rehold", "seq": 170, "frame_age_rel_ms": 200.7}}
+{"t": 1796764156.9644, "mono": 6400275.3144, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "red_flush", "held_ms": 142.6, "seq": 170, "frame_age_rel_ms": 200.7}}
+{"t": 1796764157.0352, "mono": 6400275.3852, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "red_rehold", "seq": 170, "frame_age_rel_ms": 200.7}}
+{"t": 1796764157.2196, "mono": 6400275.5696, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "red_flush", "held_ms": 184.4, "seq": 174, "frame_age_rel_ms": 195.2}}
+{"t": 1796764157.2903, "mono": 6400275.6403, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "red_rehold", "seq": 174, "frame_age_rel_ms": 195.2}}
+{"t": 1796764157.5763, "mono": 6400275.9263, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "red_flush", "held_ms": 286.0, "seq": 178, "frame_age_rel_ms": 215.5}}
+{"t": 1796764157.6469, "mono": 6400275.9969, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "red_rehold", "seq": 178, "frame_age_rel_ms": 215.5}}
+{"t": 1796764158.0494, "mono": 6400276.3994, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "stale_probe", "held_ms": 402.5, "seq": 178, "frame_age_rel_ms": 215.5}}
+{"t": 1796764158.1304, "mono": 6400276.4803, "event": "stream_resumed", "state": "reel", "data": {"gap_s": 0.68}, "seq": 183}
+{"t": 1796764158.1327, "mono": 6400276.4827, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "rehold", "seq": 183, "frame_age_rel_ms": 508.0}}
+{"t": 1796764158.5906, "mono": 6400276.9406, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 457.9, "seq": 183, "frame_age_rel_ms": 508.0}}
+{"t": 1796764158.6712, "mono": 6400277.0212, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 190, "frame_age_rel_ms": 431.7}}
+{"t": 1796764159.1278, "mono": 6400277.4777, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 456.5, "seq": 196, "frame_age_rel_ms": 269.2}}
+{"t": 1796764159.2084, "mono": 6400277.5584, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 196, "frame_age_rel_ms": 269.2}}
+{"t": 1796764159.6655, "mono": 6400278.0155, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "heartbeat", "held_ms": 457.1, "seq": 200, "frame_age_rel_ms": 280.9}}
+{"t": 1796764159.7462, "mono": 6400278.0962, "event": "touch", "state": "reel", "data": {"action": "down", "x": 895.0, "y": 490.2, "reason": "heartbeat_rehold", "seq": 205, "frame_age_rel_ms": 203.1}}
+{"t": 1796764160.0321, "mono": 6400278.3821, "event": "touch", "state": "reel", "data": {"action": "up", "x": 895.0, "y": 490.2, "reason": "reel_end", "held_ms": 285.9, "seq": 209, "frame_age_rel_ms": 239.2}}
+{"t": 1796764160.0322, "mono": 6400278.3822, "event": "phase", "state": "result", "data": {"note": "caught"}}
+{"t": 1796764170.2208, "mono": 6400288.5708, "event": "frame", "state": "result", "data": {"tag": "result_caught", "path": "frames/024_result_caught.jpg"}, "seq": 325}
+{"t": 1796764170.2209, "mono": 6400288.5709, "event": "reel_result", "state": "result", "data": {"outcome": "caught", "idle": false, "toast_score": 0.0, "evidence": "none", "red_events": 2, "frames": 52, "elapsed_s": 10.54, "max_hold_ms": 459.2, "holds": 23, "releases": 22, "blind_releases": 1}, "seq": 325}
+{"t": 1796764170.2225, "mono": 6400288.5725, "event": "phase", "state": "safe", "data": {"note": "run_end"}}
+{"t": 1796764170.2236, "mono": 6400288.5736, "event": "run_end", "state": null, "data": {"attempts": 1, "casts": 1, "bites": 1, "catches": 0, "idle_returns": 1, "aborts": 0}}

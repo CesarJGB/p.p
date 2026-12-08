@@ -1,0 +1,93 @@
+{
+  "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271",
+  "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+  "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/labels{/name}",
+  "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/comments",
+  "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/events",
+  "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1271",
+  "id": 4267330473,
+  "node_id": "I_kwDOJavsOs7-Wkup",
+  "number": 1271,
+  "title": "完善 Custom Controller 支持",
+  "user": {
+    "login": "Zwlin98",
+    "id": 25346046,
+    "node_id": "MDQ6VXNlcjI1MzQ2MDQ2",
+    "avatar_url": "https://avatars.githubusercontent.com/u/25346046?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Zwlin98",
+    "html_url": "https://github.com/Zwlin98",
+    "followers_url": "https://api.github.com/users/Zwlin98/followers",
+    "following_url": "https://api.github.com/users/Zwlin98/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Zwlin98/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Zwlin98/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Zwlin98/subscriptions",
+    "organizations_url": "https://api.github.com/users/Zwlin98/orgs",
+    "repos_url": "https://api.github.com/users/Zwlin98/repos",
+    "events_url": "https://api.github.com/users/Zwlin98/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Zwlin98/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+    {
+      "id": 5426759752,
+      "node_id": "LA_kwDOJavsOs8AAAABQ3XISA",
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/labels/enhancement",
+      "name": "enhancement",
+      "color": "a2eeef",
+      "default": true,
+      "description": "New feature or request",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 2,
+  "created_at": "2026-04-15T08:15:29Z",
+  "updated_at": "2026-04-15T14:32:18Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": null,
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### 功能描述 / Feature Description\n\n# Feature Request: 完善 Custom Controller 支持\n\n## 问题\n\nMaaFramework 通过 `MaaCustomControllerCreate` C API 和各语言 binding 的 `CustomController` 基类，支持在同一进程内实现自定义控制器。但这个能力无法跨进程使用：\n\n- **Agent 子进程**（通过 `AgentServer`）只能注册 Custom Recognition 和 Custom Action，**不能注册 Controller**\n- **PI V2** 的 `controller.type` 只有 6 种内置类型（`Adb | Win32 | MacOS | PlayCover | Gamepad | WlRoots`），没有 `Custom`\n\n结果是：使用自定义控制器的项目既不能通过 `interface.json` 声明控制器，也不能通过 agent 子进程提供控制器实现，**无法使用任何 PI Client**（MaaPiCli、MFAWPF、MFAA 等）。只能自己写入口程序。\n\n## 使用场景\n\n- **远程控制**：控制端和被控端不在同一台机器，控制器通过 RPC 转发截图和输入操作（如从 Linux 控制 Windows 桌面应用，无法走 Adb/Win32）\n- **自定义设备**：嵌入式设备、工业屏等，截图和输入走私有协议\n- **CI Mock**：Pipeline 验证环节使用 Mock 控制器，不依赖真实设备\n\n这些场景的 pipeline / resource / task / option 和内置控制器完全一样，只有控制器的创建方式不同。\n\n## 需要的改动\n\n### 1. Framework：AgentServer 支持注册 Controller\n\n现有 `AgentServer` 支持：\n- `register_custom_recognition(name, recognition)` — 注册识别器\n- `register_custom_action(name, action)` — 注册动作\n\n需要新增类似能力，让 agent 子进程可以通过 socket 提供控制器实现（screencap、click、swipe 等回调），PI Client 侧通过 `MaaCustomControllerCreate` 创建对应的 controller handle。\n\n### 2. PI V2：controller.type 新增 \"Custom\"\n\n`interface.json` 示例：\n\n```jsonc\n\"controller\": [\n    {\n        \"name\": \"RemoteDevice\",\n        \"label\": \"远程设备\",\n        \"type\": \"Custom\",\n        \"custom\": {\n            \"child_exec\": \"python\",\n            \"child_args\": [\"./my_controller.py\", \"--addr\", \"192.168.1.100:50051\"]\n        },\n        \"display_short_side\": 720\n    }\n]\n```\n\n`custom` 块复用 `agent` 的 `child_exec` / `child_args` 约定。PI Client 启动子进程时追加连接标识，子进程通过该标识注册控制器回调。整体模式和 agent 注册识别/动作一致，只是注册的对象变成控制器。\n\n## 用户体验\n\n- 项目在 `interface.json` 中声明 Custom 控制器，和声明 Adb / Win32 一样\n- 用户打开 MFAWPF 等 PI Client，能看到并选择 Custom 控制器\n- 选中后 PI Client 自动启动子进程、完成控制器注册、加载资源、跑任务\n- task / option / preset / resource 等现有功能全部正常工作\n\n## 兼容性\n\n- 不使用 `\"type\": \"Custom\"` 的项目完全不受影响\n- 旧版 PI Client 遇到未知 type 会解析失败（现有行为：`Invalid Controller Type` → 整个 interface.json 加载失败）。如果项目需要同时兼容旧版 Client，可以在 `interface.json` 中同时声明内置控制器和 Custom 控制器，或通过 `import` 拆分\n- 不改现有 6 种内置控制器的行为\n- 不改 pipeline / resource / task / option 协议\n\n\n### MaaFramework 版本 / Version\n\nv5.10.1\n\n### 其他信息 / Additional Information\n\n_No response_",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

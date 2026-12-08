@@ -1,0 +1,947 @@
+"""Semi-automatic fishing session for Petit Planet on Android (P01).
+
+Design contract
+---------------
+The player positions, aims and **casts manually** on the tablet.  From the
+moment the cast is released this module owns the loop:
+
+    IDLE --(user casts)--> CASTING --> WAIT_BITE --> REEL --> RESULT --> IDLE
+
+It is deliberately independent from fish detection, coastal patrol and aiming
+(those belong to P02).  The only inputs are the scrcpy video stream, the
+Android touch socket and a few visual signals ported from MaaPetit:
+
+  * idle/active HUD  : cream tool badge (MaaPetit: `Tab` badge)
+  * bobber           : round orange float surrounded by water
+  * bite             : golden hook icon, multi-scale TM_CCOEFF_NORMED
+  * tension          : red-line segment (MaaPetit `detect_red_line`)
+  * catch            : idle HUD back + left-side gain toast
+
+Latency handling
+----------------
+The link is ~207 ms RTT (Tailscale) with 1024x640 @ 12 fps, median frame gap
+124 ms.  Decisions are therefore taken only on *new* frame sequences, and all
+holds have a hard wall-clock cap (`heartbeat`) so a stale or lost frame can
+never keep the reel pressed into the 0.80 s line-snap window.  A red-line
+release is 70 ms and a heartbeat release is 80 ms; both are longer than the
+45 ms PC value because the touch events are delivered over TCP/ADB with
+jitter.  See docs/05-p01-semiautomatico.md for the measurements.
+
+Safety
+------
+* Every exit path releases the touch (`finally`).
+* STOP file / Ctrl-C stops immediately and releases.
+* Unknown or blocked states abort instead of tapping blindly.
+* Runs are recorded to artifacts/fishing/<timestamp>/ (JSONL + event frames).
+"""
+from __future__ import annotations
+
+import collections
+import json
+import os
+import time
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
+from typing import Callable
+
+import cv2
+import numpy as np
+
+from .android_vision import (ACTION_BTN, AndroidFishingVision, BiteHit,
+                             TOOL_BTN, draw_overlay)
+from .scrcpy import ScrcpyClient
+
+REPO = Path(__file__).resolve().parents[2]
+DEFAULT_STOP = REPO / "artifacts" / "STOP"
+DEFAULT_RUNS = REPO / "artifacts" / "fishing"
+
+# --- Android reel timings (see module docstring) --------------------------
+INITIAL_LIFT_HOLD_S = 1.10      # MaaPetit: unconditional hookset hold
+RED_HOLD_S = 0.14               # MaaPetit PC: 0.16
+RED_RELEASE_S = 0.070           # MaaPetit PC: 0.045 (longer over Tailscale)
+HEARTBEAT_HOLD_S = 0.45         # continuous-hold cap without red (Android)
+HEARTBEAT_RELEASE_S = 0.080
+RED_ENTRY_MIN_HOLD_S = 0.08
+RED_EVENT_DEBOUNCE_S = 0.35
+REEL_TIMEOUT_S = 45.0
+BITE_TIMEOUT_S = 30.0
+IDLE_CONFIRM_FRAMES = 2
+CAST_LANDING_TIMEOUT_S = 8.0
+STREAM_LOST_S = 3.0
+
+
+class Phase(StrEnum):
+    PREFLIGHT = "preflight"
+    IDLE = "idle"
+    CASTING = "casting"          # user is aiming / cast in flight
+    WAIT_BITE = "wait_bite"
+    REEL = "reel"
+    RESULT = "result"
+    SAFE = "safe"
+    ABORT = "abort"
+
+
+@dataclass
+class FramePacket:
+    img: np.ndarray
+    seq: int
+    pts_us: int
+    arrived_at: float
+
+    @property
+    def mono(self) -> float:
+        return self.arrived_at
+
+
+@dataclass
+class ReelResult:
+    outcome: str                  # caught | timeout | stopped | stream_lost
+    red_events: int = 0
+    frames: int = 0
+    elapsed_s: float = 0.0
+    max_hold_s: float = 0.0
+    holds: int = 0
+    releases: int = 0
+    blind_releases: int = 0
+    final_idle: bool = False
+    toast_score: float = 0.0
+    notes: list[str] = field(default_factory=list)
+
+
+# --------------------------------------------------------------------------
+# Telemetry
+# --------------------------------------------------------------------------
+class LatencyTracker:
+    """Frame-gap and relative frame-age statistics.
+
+    `age_above_best_ms` is `(arrival - pts) - min(arrival - pts)`: how much
+    older the frame is than the fastest frame seen this session.  It cannot
+    measure the absolute cable/encode delay without a device clock sync, so it
+    is reported as a relative queueing figure, not as end-to-end latency.
+    """
+
+    def __init__(self, window: int = 180) -> None:
+        self.gaps_ms: collections.deque[float] = collections.deque(maxlen=window)
+        self.offsets: collections.deque[float] = collections.deque(maxlen=window)
+        self._last_arrival: float | None = None
+        self.frames = 0
+
+    def observe(self, seq: int, pts_us: int, arrived_at: float) -> None:
+        self.frames += 1
+        if self._last_arrival is not None:
+            gap = (arrived_at - self._last_arrival) * 1000.0
+            if 0.0 <= gap < 5000.0:
+                self.gaps_ms.append(gap)
+        self._last_arrival = arrived_at
+        if pts_us > 0:
+            self.offsets.append(arrived_at - pts_us / 1_000_000.0)
+
+    @staticmethod
+    def _pct(values: collections.deque[float], p: float) -> float | None:
+        if not values:
+            return None
+        arr = np.asarray(values, dtype=np.float64)
+        return float(np.percentile(arr, p))
+
+    def stats(self) -> dict:
+        base = min(self.offsets) if self.offsets else None
+        age = [((o - base) * 1000.0) for o in self.offsets] if base is not None else []
+        return {
+            "frames": self.frames,
+            "gap_ms_p50": None if not self.gaps_ms else round(self._pct(self.gaps_ms, 50), 1),
+            "gap_ms_p90": None if not self.gaps_ms else round(self._pct(self.gaps_ms, 90), 1),
+            "gap_ms_max": None if not self.gaps_ms else round(max(self.gaps_ms), 1),
+            "age_above_best_ms_p50": round(float(np.percentile(age, 50)), 1) if age else None,
+            "age_above_best_ms_p90": round(float(np.percentile(age, 90)), 1) if age else None,
+        }
+
+
+# --------------------------------------------------------------------------
+# Recording / diagnostics
+# --------------------------------------------------------------------------
+class RunRecorder:
+    """JSONL event log + event frames + short pre-event ring buffer."""
+
+    def __init__(self, root: Path, *, frames: bool = True, ring_fps: float = 6.0,
+                 quality: int = 88) -> None:
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.frames_dir = self.root / "frames"
+        self.frames_dir.mkdir(exist_ok=True)
+        self.frames_enabled = frames
+        self.ring_fps = ring_fps
+        self.quality = quality
+        self._fh = (self.root / "events.jsonl").open("a", encoding="utf-8")
+        self._n_frames = 0
+        self._ring: collections.deque[tuple[float, int, bytes]] = collections.deque(maxlen=16)
+        self._last_ring_at = 0.0
+        self.saved_frames = 0
+
+    # -- JSONL ---------------------------------------------------------
+    def log(self, event: str, *, state: str | None = None,
+            data: dict | None = None, seq: int | None = None,
+            frame: np.ndarray | None = None, save: bool = False,
+            tag: str | None = None) -> dict:
+        rec: dict = {
+            "t": round(time.time(), 4),
+            "mono": round(time.monotonic(), 4),
+            "event": event,
+            "state": state,
+            "data": data or {},
+        }
+        if seq is not None:
+            rec["seq"] = int(seq)
+        if frame is not None and save and self.frames_enabled:
+            rec["frame"] = self.save_frame(frame, tag or event)
+        self._fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        self._fh.flush()
+        return rec
+
+    def close(self) -> None:
+        try:
+            self._fh.flush()
+            self._fh.close()
+        except Exception:
+            pass
+
+    # -- frames --------------------------------------------------------
+    def save_frame(self, img: np.ndarray, tag: str) -> str:
+        self._n_frames += 1
+        safe = "".join(c if c.isalnum() or c in "-_." else "_" for c in tag)[:48]
+        path = self.frames_dir / f"{self._n_frames:03d}_{safe}.jpg"
+        cv2.imwrite(str(path), img, [cv2.IMWRITE_JPEG_QUALITY, self.quality])
+        self.saved_frames += 1
+        return str(path.relative_to(self.root))
+
+    def push_ring(self, img: np.ndarray, seq: int, now: float | None = None) -> None:
+        """Keep a few JPEG-encoded frames in memory (cheap; no disk churn)."""
+        now = time.monotonic() if now is None else now
+        if now - self._last_ring_at < 1.0 / max(1e-6, self.ring_fps):
+            return
+        self._last_ring_at = now
+        ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 78])
+        if ok:
+            self._ring.append((now, seq, buf.tobytes()))
+
+    def dump_ring(self, prefix: str) -> list[str]:
+        out: list[str] = []
+        if not self.frames_enabled:
+            self._ring.clear()
+            return out
+        for i, (_t, seq, raw) in enumerate(self._ring):
+            self._n_frames += 1
+            path = self.frames_dir / f"{self._n_frames:03d}_{prefix}_pre{i:02d}_s{seq}.jpg"
+            path.write_bytes(raw)
+            out.append(str(path.relative_to(self.root)))
+            self.saved_frames += 1
+        self._ring.clear()
+        return out
+
+    def write_summary(self, summary: dict) -> None:
+        (self.root / "summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+# --------------------------------------------------------------------------
+# Session
+# --------------------------------------------------------------------------
+class SemiAutoFisher:
+    def __init__(self, client: ScrcpyClient, *,
+                 run_dir: Path,
+                 mode: str = "manual",
+                 stop_file: Path = DEFAULT_STOP,
+                 cast_hold_s: float = 0.45,
+                 bite_timeout_s: float = BITE_TIMEOUT_S,
+                 reel_timeout_s: float = REEL_TIMEOUT_S,
+                 idle_threshold: float = 0.20,
+                 record_frames: bool = True,
+                 log: Callable[[str], None] = print) -> None:
+        assert mode in ("manual", "auto")
+        self.client = client
+        self.mode = mode
+        self.stop_file = Path(stop_file)
+        self.cast_hold_s = float(cast_hold_s)
+        self.bite_timeout_s = float(bite_timeout_s)
+        self.reel_timeout_s = float(reel_timeout_s)
+
+        self.vision = AndroidFishingVision(log=lambda *_a, **_k: None)
+        self.idle_threshold = float(idle_threshold)
+        self.rec = RunRecorder(run_dir, frames=record_frames)
+        self.outdir = Path(run_dir)
+        self.lat = LatencyTracker()
+        self.log = log
+
+        self._phase = Phase.PREFLIGHT
+        self._down = False
+        self._down_at = 0.0
+        self._down_xy: tuple[float, float] | None = None
+        self._last_pkt: FramePacket | None = None
+        self._last_seq = -1
+        self._touch_events = 0
+        self._started_at = time.time()
+        self._abort = False
+
+        self.summary: dict = {
+            "started_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "mode": mode,
+            "capture": None,
+            "attempts": [],
+            "totals": {"attempts": 0, "casts": 0, "bites": 0,
+                       "catches": 0, "idle_returns": 0, "aborts": 0},
+            "latency": {},
+        }
+
+    def request_stop(self) -> None:
+        """Ask the session to stop at the next poll (Ctrl-C safe path)."""
+        self._abort = True
+
+    # ------------------------------------------------------------- helpers
+    @property
+    def phase(self) -> Phase:
+        return self._phase
+
+    def _set_phase(self, phase: Phase, *, note: str = "") -> None:
+        if phase == self._phase:
+            return
+        self._phase = phase
+        self.log(f"[estado] {phase.value}" + (f" — {note}" if note else ""))
+        self.rec.log("phase", state=phase.value, data={"note": note})
+
+    def _stop_requested(self) -> bool:
+        return self._abort or self.stop_file.exists()
+
+    def _packet(self) -> FramePacket | None:
+        img, seq, pts_us, arrived = self.client.packet()
+        if img is None:
+            return None
+        pkt = FramePacket(img, seq, pts_us, arrived)
+        if seq != self._last_seq:
+            self.lat.observe(seq, pts_us, arrived)
+            self._last_seq = seq
+        self._last_pkt = pkt
+        return pkt
+
+    def _fresh(self, timeout: float = 0.5) -> FramePacket | None:
+        """Wait for a frame with a sequence newer than the last one consumed."""
+        deadline = time.monotonic() + max(0.05, timeout)
+        last = self._last_seq
+        while time.monotonic() < deadline:
+            pkt = self._packet()
+            if pkt is not None and pkt.seq != last:
+                return pkt
+            time.sleep(0.008)
+        return None
+
+    def _btn_xy(self, frame: np.ndarray | None = None) -> tuple[float, float]:
+        if frame is None:
+            frame = self._last_pkt.img if self._last_pkt else None
+        h, w = (frame.shape[:2] if frame is not None else (640, 1024))
+        return ACTION_BTN[0] * w, ACTION_BTN[1] * h
+
+    def _press(self, *, reason: str = "hold") -> None:
+        if self._down:
+            return
+        x, y = self._btn_xy()
+        self.client.hold_start(x, y)
+        self._down = True
+        self._down_at = time.monotonic()
+        self._down_xy = (x, y)
+        self._touch_events += 1
+        self.rec.log("touch", state=self._phase.value,
+                     data={"action": "down", "x": round(x, 1), "y": round(y, 1),
+                           "reason": reason, "seq": self._last_seq,
+                           "frame_age_rel_ms": self._age_rel_ms()})
+
+    def _release(self, *, reason: str = "release") -> None:
+        if not self._down:
+            return
+        x, y = self._down_xy or self._btn_xy()
+        self.client.hold_end(x, y)
+        self._down = False
+        self._touch_events += 1
+        self.rec.log("touch", state=self._phase.value,
+                     data={"action": "up", "x": round(x, 1), "y": round(y, 1),
+                           "reason": reason, "held_ms": round((time.monotonic() - self._down_at) * 1000, 1),
+                           "seq": self._last_seq,
+                           "frame_age_rel_ms": self._age_rel_ms()})
+
+    def _age_rel_ms(self) -> float | None:
+        if self._last_pkt is None or self._last_pkt.pts_us <= 0:
+            return None
+        offsets = self.lat.offsets
+        if not offsets:
+            return None
+        return round((self._last_pkt.arrived_at - self._last_pkt.pts_us / 1e6
+                      - min(offsets)) * 1000.0, 1)
+
+    def _is_idle(self, frame: np.ndarray) -> bool:
+        return self.vision.tool_panel_score(frame) >= self.idle_threshold
+
+    def _save(self, frame: np.ndarray, tag: str) -> None:
+        path = self.rec.save_frame(frame, tag)
+        self.rec.log("frame", state=self._phase.value, data={"tag": tag, "path": path},
+                     seq=self._last_seq)
+
+    def _sleep_release(self, seconds: float) -> None:
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            if self._stop_requested():
+                break
+            time.sleep(min(0.01, max(0.0, deadline - time.monotonic())))
+
+    # ------------------------------------------------------------- preflight
+    def preflight(self, *, wait_idle_s: float = 25.0) -> bool:
+        self._set_phase(Phase.PREFLIGHT)
+        pkt = self._fresh(timeout=5.0)
+        if pkt is None:
+            self.log("ERROR: no llega ningún fotograma de scrcpy.")
+            self.rec.log("error", data={"error": "no_first_frame"})
+            return False
+        self.summary["capture"] = {
+            "width": int(pkt.img.shape[1]), "height": int(pkt.img.shape[0]),
+            "video": str(self.client.info), "max_fps": self.client.max_fps,
+            "bitrate": self.client.bitrate,
+        }
+        deadline = time.monotonic() + wait_idle_s
+        score = self.vision.tool_panel_score(pkt.img)
+        while score < self.idle_threshold and time.monotonic() < deadline:
+            if self._stop_requested():
+                return False
+            pkt = self._fresh(timeout=0.5) or pkt
+            score = self.vision.tool_panel_score(pkt.img)
+            time.sleep(0.05)
+        self.rec.log("preflight", state=self._phase.value,
+                     data={"tool_panel_score": round(score, 3),
+                           "idle": score >= self.idle_threshold,
+                           "frames": self.lat.frames},
+                     frame=pkt.img, save=True, tag="preflight")
+        if score < self.idle_threshold:
+            self.log("AVISO: el HUD no parece estar en reposo. No haré nada hasta que lo esté.")
+            self._set_phase(Phase.ABORT, note="hud_not_idle")
+            return False
+        self.log(f"HUD en reposo (panel herramienta {score:.2f}). "
+                 f"Captura {pkt.img.shape[1]}x{pkt.img.shape[0]}.")
+        self._set_phase(Phase.IDLE)
+        return True
+
+    # ------------------------------------------------------------- cast wait
+    def _wait_manual_cast(self) -> FramePacket | None:
+        """Block until the player's cast hides the tool badge."""
+        self.log("LISTO. En la tablet: posiciónate, apunta y lanza la caña.")
+        self.log("No toques la pantalla después de soltar: la picada y el recobrado son automáticos.")
+        last_note = time.monotonic()
+        idle_streak = 0
+        while not self._stop_requested():
+            pkt = self._fresh(timeout=0.5)
+            if pkt is None:
+                continue
+            idle = self._is_idle(pkt.img)
+            self.rec.push_ring(pkt.img, pkt.seq)
+            if idle:
+                idle_streak += 1
+                continue
+            idle_streak = 0
+            self._set_phase(Phase.CASTING, note="manual_cast")
+            self._save(pkt.img, "cast_manual")
+            self.rec.log("cast_detected", state=Phase.CASTING.value,
+                         data={"source": "manual", "tool_panel":
+                               round(self.vision.tool_panel_score(pkt.img), 3)},
+                         seq=pkt.seq)
+            self.log("Lanzamiento detectado (el panel de herramienta se ocultó).")
+            return pkt
+        return None
+
+    def _auto_cast(self) -> FramePacket | None:
+        pkt = self._fresh(timeout=1.0) or self._last_pkt
+        if pkt is None:
+            return None
+        self._set_phase(Phase.CASTING, note="auto_cast")
+        x, y = self._btn_xy(pkt.img)
+        self._save(pkt.img, "cast_before")
+        self.rec.log("cast_start", state=Phase.CASTING.value,
+                     data={"source": "auto", "x": round(x, 1), "y": round(y, 1)})
+        self._press(reason="auto_cast")
+        self._sleep_release(self.cast_hold_s)
+        self._release(reason="auto_cast")
+        self.log(f"Lanzamiento automático (hold {self.cast_hold_s:.2f}s).")
+        return self._fresh(timeout=0.6) or pkt
+
+    def _wait_landing(self, cast_pkt: FramePacket) -> tuple[float, float, float] | None:
+        """Wait for the float; tolerate a miss but require the line to stay cast."""
+        deadline = time.monotonic() + CAST_LANDING_TIMEOUT_S
+        self._set_phase(Phase.CASTING, note="wait_landing")
+        idle_streak = 0
+        while time.monotonic() < deadline and not self._stop_requested():
+            pkt = self._fresh(timeout=0.4)
+            if pkt is None:
+                continue
+            bob = self.vision.detect_bobber(pkt.img)
+            if bob is not None:
+                self._set_phase(Phase.WAIT_BITE, note="bobber_found")
+                self._save(draw_overlay(pkt.img, bobber=bob, text="cast landed"),
+                           "cast_landed")
+                self.rec.log("bobber", state=Phase.WAIT_BITE.value,
+                             data={"x": round(bob[0], 1), "y": round(bob[1], 1),
+                                   "area": round(bob[2], 1)},
+                             seq=pkt.seq)
+                self.log(f"Flotador en ({bob[0]:.0f}, {bob[1]:.0f}). Esperando picada.")
+                return bob
+            if self._is_idle(pkt.img):
+                idle_streak += 1
+                if idle_streak >= IDLE_CONFIRM_FRAMES:
+                    self._set_phase(Phase.IDLE, note="cast_cancelled")
+                    self.rec.log("cast_cancelled", state=Phase.IDLE.value,
+                                 data={"reason": "idle_returned_before_bobber"},
+                                 seq=pkt.seq)
+                    self.log("El lanzamiento se canceló (volvió el HUD).")
+                    return None
+            else:
+                idle_streak = 0
+        self._set_phase(Phase.WAIT_BITE, note="bobber_not_found")
+        last = self._last_pkt
+        if last is not None:
+            self._save(last.img, "landing_miss")
+        self.rec.log("warn", state=Phase.WAIT_BITE.value,
+                     data={"warning": "bobber_not_found"})
+        self.log("No vi el flotador; sigo vigilando la picadura por si el color falló.")
+        return None
+
+    # ------------------------------------------------------------- bite wait
+    def _wait_bite(self, bobber: tuple[float, float, float] | None) -> BiteHit | None:
+        deadline = time.monotonic() + self.bite_timeout_s
+        idle_streak = 0
+        started = time.monotonic()
+        last_log = started
+        best_ms = 0.0
+        frames = 0
+        while time.monotonic() < deadline and not self._stop_requested():
+            pkt = self._fresh(timeout=0.4)
+            if pkt is None:
+                continue
+            frames += 1
+            self.rec.push_ring(pkt.img, pkt.seq)
+            if self._is_idle(pkt.img):
+                idle_streak += 1
+                if idle_streak >= IDLE_CONFIRM_FRAMES and time.monotonic() - started >= 1.0:
+                    self.rec.log("cast_cancelled", state=Phase.IDLE.value,
+                                 data={"reason": "idle_returned_while_waiting"},
+                                 seq=pkt.seq)
+                    self.log("La línea volvió al estado de reposo antes de la picadura.")
+                    return None
+            else:
+                idle_streak = 0
+
+            t0 = time.monotonic()
+            hit = self.vision.detect_bite(pkt.img)
+            best_ms = max(best_ms, (time.monotonic() - t0) * 1000.0)
+            if hit is not None:
+                self.rec.dump_ring("pre_bite")
+                self._save(draw_overlay(pkt.img, bite=hit,
+                                        text=f"BITE cc={hit.cc:.2f}"),
+                           "bite")
+                self.rec.log("bite", state=Phase.REEL.value,
+                             data={"cc": round(hit.cc, 3), "sq": round(hit.sq, 3),
+                                   "scale": hit.scale, "x": hit.cx, "y": hit.cy,
+                                   "frames_waited": frames,
+                                   "wait_s": round(time.monotonic() - started, 2),
+                                   "detect_ms_max": round(best_ms, 1)},
+                             seq=pkt.seq)
+                self.log(f"¡PICADA! cc={hit.cc:.2f} sq={hit.sq:.2f} "
+                         f"escala={hit.scale} tras {time.monotonic()-started:.1f}s.")
+                return hit
+            if time.monotonic() - last_log >= 5.0:
+                last_log = time.monotonic()
+                self.rec.log("waiting", state=Phase.WAIT_BITE.value,
+                             data={"elapsed_s": round(time.monotonic() - started, 1),
+                                   "detect_ms_max": round(best_ms, 1),
+                                   "bobber": None if bobber is None else
+                                   [round(bobber[0]), round(bobber[1])]},
+                             frame=pkt.img, save=True, tag="waiting")
+                self.log(f"… esperando picada ({time.monotonic()-started:.0f}s)")
+        if not self._stop_requested():
+            self.rec.log("bite_timeout", state=Phase.IDLE.value,
+                         data={"timeout_s": self.bite_timeout_s,
+                               "detect_ms_max": round(best_ms, 1)},
+                         frame=self._last_pkt.img if self._last_pkt else None,
+                         save=True, tag="bite_timeout")
+            self.log(f"Sin picada en {self.bite_timeout_s:.0f}s.")
+        return None
+
+    # ------------------------------------------------------------- reel loop
+    def _reel(self) -> ReelResult:
+        self._set_phase(Phase.REEL)
+        t0 = time.monotonic()
+        deadline = t0 + self.reel_timeout_s
+        self._press(reason="bite_hookset")
+
+        last_seq = -1
+        last_rx = t0
+        idle_streak = 0
+        frames = 0
+        red_active = False
+        red_events = 0
+        last_red_event = -1e9
+        red_release_due: float | None = None
+        red_clear = 0
+        holds = 1
+        releases = 0
+        blind_releases = 0
+        max_hold = 0.0
+        outcome = "timeout"
+        notes: list[str] = []
+        red_saved = 0
+        paused_no_frames = False
+
+        try:
+            while time.monotonic() < deadline:
+                if self._stop_requested():
+                    outcome = "stopped"
+                    break
+                pkt = self._packet()
+                now = time.monotonic()
+                fresh = pkt is not None and pkt.seq != last_seq
+                if fresh:
+                    gap_s = now - last_rx
+                    last_seq = pkt.seq
+                    last_rx = now
+                    frames += 1
+                    img = pkt.img
+                    elapsed = now - t0
+                    if paused_no_frames:
+                        paused_no_frames = False
+                        self.rec.log("stream_resumed", state=Phase.REEL.value,
+                                     data={"gap_s": round(gap_s, 2)},
+                                     seq=pkt.seq)
+
+                    # -- end of reel: idle HUD back (MaaPetit priority 2)
+                    if elapsed >= 0.80:
+                        if self._is_idle(img):
+                            idle_streak += 1
+                            if idle_streak >= IDLE_CONFIRM_FRAMES:
+                                outcome = "caught"
+                                break
+                        else:
+                            idle_streak = 0
+
+                    # -- hookset protection: ignore early red clutter
+                    if elapsed >= INITIAL_LIFT_HOLD_S:
+                        red = self.vision.detect_red_line(img)
+                        if red is not None:
+                            red_clear = 0
+                            if not red_active:
+                                red_active = True
+                                if now - last_red_event >= RED_EVENT_DEBOUNCE_S:
+                                    red_events += 1
+                                    last_red_event = now
+                                held_s = (now - self._down_at) if self._down else 0.0
+                                if held_s >= RED_ENTRY_MIN_HOLD_S:
+                                    red_release_due = now      # crisp flush now
+                                else:
+                                    red_release_due = now + RED_HOLD_S
+                                if red_saved < 3:
+                                    red_saved += 1
+                                    self._save(draw_overlay(img, red=red,
+                                                            text="RED tension"),
+                                               f"red_{red_events}")
+                                    self.rec.log("red", state=Phase.REEL.value,
+                                                 data={"event": red_events,
+                                                       "held_ms": round(held_s * 1000, 1),
+                                                       "segment": [int(v) for v in red]},
+                                                 seq=pkt.seq)
+                            else:
+                                if red_release_due is None:
+                                    red_release_due = now + RED_HOLD_S
+                        else:
+                            if red_active:
+                                red_clear += 1
+                                if red_clear >= 1:
+                                    red_active = False
+                                    red_release_due = None
+
+                held = (now - self._down_at) if self._down else 0.0
+                max_hold = max(max_hold, held)
+
+                # -- scheduled red flush (time driven, not frame driven)
+                if self._down and red_release_due is not None and now >= red_release_due:
+                    self._release(reason="red_flush")
+                    releases += 1
+                    self._sleep_release(RED_RELEASE_S)
+                    # Never re-press if the last known frame shows idle.
+                    probe = self._packet()
+                    if probe is not None and self._is_idle(probe.img):
+                        outcome = "caught"
+                        break
+                    if self._stop_requested():
+                        outcome = "stopped"
+                        break
+                    self._press(reason="red_rehold")
+                    holds += 1
+                    red_release_due = None
+                    continue
+
+                # -- stale-frame guard / heartbeat
+                stale = now - last_rx
+                if stale > STREAM_LOST_S:
+                    outcome = "stream_lost"
+                    notes.append(f"no frame for {stale:.1f}s")
+                    break
+                if stale > 0.60:
+                    # Do not press blind: hold is released and re-pressing waits
+                    # for a frame newer than the release decision.
+                    if self._down:
+                        self._release(reason="stale_probe")
+                        releases += 1
+                        blind_releases += 1
+                    paused_no_frames = True
+                    time.sleep(0.02)
+                    continue
+                if self._down:
+                    if held >= HEARTBEAT_HOLD_S:
+                        self._release(reason="heartbeat")
+                        releases += 1
+                        self._sleep_release(HEARTBEAT_RELEASE_S)
+                        probe = self._packet()
+                        if probe is not None and self._is_idle(probe.img):
+                            outcome = "caught"
+                            break
+                        if self._stop_requested():
+                            outcome = "stopped"
+                            break
+                        self._press(reason="heartbeat_rehold")
+                        holds += 1
+                        continue
+                elif not paused_no_frames:
+                    # Should only happen transiently; re-arm the hold.
+                    self._press(reason="rehold")
+                    holds += 1
+
+                time.sleep(0.008)
+
+            elapsed = time.monotonic() - t0
+            final_idle = False
+            toast = 0.0
+            if self._last_pkt is not None:
+                final_idle = self._is_idle(self._last_pkt.img)
+                toast = float(self.vision.score_catch_toast(self._last_pkt.img))
+            return ReelResult(outcome=outcome, red_events=red_events, frames=frames,
+                              elapsed_s=elapsed, max_hold_s=max_hold, holds=holds,
+                              releases=releases, blind_releases=blind_releases,
+                              final_idle=final_idle, toast_score=toast, notes=notes)
+        finally:
+            self._release(reason="reel_end")
+
+    # ------------------------------------------------------------- result
+    def _result(self, reel: ReelResult) -> dict:
+        self._set_phase(Phase.RESULT, note=reel.outcome)
+        deadline = time.monotonic() + 10.0
+        idle_streak = 0
+        last_pkt = self._last_pkt
+        while time.monotonic() < deadline and not self._stop_requested():
+            pkt = self._fresh(timeout=0.5)
+            if pkt is None:
+                continue
+            last_pkt = pkt
+            if self._is_idle(pkt.img):
+                idle_streak += 1
+                if idle_streak >= IDLE_CONFIRM_FRAMES:
+                    break
+            else:
+                idle_streak = 0
+        idle = last_pkt is not None and self._is_idle(last_pkt.img)
+        toast = float(self.vision.score_catch_toast(last_pkt.img)) if last_pkt is not None else 0.0
+        evidence = "none"
+        if reel.outcome == "caught" and idle:
+            evidence = "idle_hud"
+        if toast >= 60.0:
+            evidence = "catch_toast" if evidence == "none" else evidence + "+catch_toast"
+        if last_pkt is not None:
+            self._save(draw_overlay(last_pkt.img, text=f"result {reel.outcome}"),
+                       f"result_{reel.outcome}")
+        res = {
+            "outcome": reel.outcome,
+            "idle": idle,
+            "toast_score": round(toast, 1),
+            "evidence": evidence,
+            "red_events": reel.red_events,
+            "frames": reel.frames,
+            "elapsed_s": round(reel.elapsed_s, 2),
+            "max_hold_ms": round(reel.max_hold_s * 1000, 1),
+            "holds": reel.holds,
+            "releases": reel.releases,
+            "blind_releases": reel.blind_releases,
+        }
+        self.rec.log("reel_result", state=Phase.RESULT.value, data=res,
+                     seq=self._last_seq)
+        self.log(f"Resultado: {reel.outcome} (idle={idle}, toast={toast:.0f}, "
+                 f"rojo={reel.red_events}, {reel.elapsed_s:.1f}s).")
+        return res
+
+    # ------------------------------------------------------------- attempt
+    def attempt(self) -> dict:
+        self.summary["totals"]["attempts"] += 1
+        attempt: dict = {"n": self.summary["totals"]["attempts"],
+                         "started_at": round(time.time(), 3)}
+        self._set_phase(Phase.IDLE)
+        cast_pkt = self._auto_cast() if self.mode == "auto" else self._wait_manual_cast()
+        if cast_pkt is None:
+            attempt.update({"result": "stopped_before_cast"})
+            return attempt
+        self.summary["totals"]["casts"] += 1
+
+        bobber = self._wait_landing(cast_pkt)
+        if self._stop_requested():
+            attempt.update({"result": "stopped"})
+            return attempt
+        if bobber is None and self._phase == Phase.IDLE:
+            attempt.update({"result": "cast_cancelled"})
+            return attempt
+
+        self._set_phase(Phase.WAIT_BITE)
+        bite = self._wait_bite(bobber)
+        if bite is None:
+            attempt.update({"result": "bite_timeout" if not self._stop_requested() else "stopped",
+                            "bobber": None if bobber is None else
+                            [round(bobber[0]), round(bobber[1])]})
+            return attempt
+        self.summary["totals"]["bites"] += 1
+
+        reel = self._reel()
+        attempt.update({"result": reel.outcome, "reel": {
+            "outcome": reel.outcome, "red_events": reel.red_events,
+            "frames": reel.frames, "elapsed_s": round(reel.elapsed_s, 2),
+            "max_hold_ms": round(reel.max_hold_s * 1000, 1),
+            "holds": reel.holds, "releases": reel.releases,
+            "blind_releases": reel.blind_releases}})
+        result = self._result(reel)
+        attempt["outcome"] = result
+        if result["evidence"] in ("idle_hud", "catch_toast", "idle_hud+catch_toast"):
+            self.summary["totals"]["catches"] += 1
+            self.log("CAPTURA CONFIRMADA (evidencia: HUD/tostada).")
+        else:
+            self.summary["totals"]["idle_returns"] += 1
+        attempt["ended_at"] = round(time.time(), 3)
+        self.summary["attempts"].append(attempt)
+        self.summary["latency"] = self.lat.stats()
+        self.rec.write_summary(self.summary)
+        return attempt
+
+    # ------------------------------------------------------------- run
+    def _wait_idle_state(self, *, timeout_s: float = 120.0) -> bool:
+        """Wait until the tool badge is back (line retracted / catch closed)."""
+        deadline = time.monotonic() + timeout_s
+        streak = 0
+        while time.monotonic() < deadline and not self._stop_requested():
+            pkt = self._fresh(timeout=0.5)
+            if pkt is None:
+                continue
+            if self._is_idle(pkt.img):
+                streak += 1
+                if streak >= IDLE_CONFIRM_FRAMES:
+                    return True
+            else:
+                streak = 0
+        return False
+
+    def _auto_retract(self) -> bool:
+        """Auto mode only: one short press to retract, then verify idle.
+
+        Never presses twice: a second blind press on an already-idle rod would
+        start a new cast.  If the first press does not restore the idle HUD the
+        session aborts instead of tapping again.
+        """
+        if self._phase == Phase.IDLE:
+            return True
+        if self._last_pkt is not None and self._is_idle(self._last_pkt.img):
+            return True
+        pkt = self._fresh(timeout=0.5) or self._last_pkt
+        if pkt is None:
+            return False
+        x, y = self._btn_xy(pkt.img)
+        self.rec.log("retract", state=self._phase.value,
+                     data={"x": round(x, 1), "y": round(y, 1)})
+        self.client.tap(x, y, hold_s=0.08)
+        self._touch_events += 1
+        ok = self._wait_idle_state(timeout_s=4.0)
+        self.rec.log("retract_result", data={"idle": ok})
+        return ok
+
+    def run(self, *, max_attempts: int = 1, once: bool = True) -> dict:
+        self.rec.log("run_start", data={"mode": self.mode,
+                                        "max_attempts": max_attempts,
+                                        "once": once})
+        try:
+            if not self.preflight():
+                return self.summary
+            n = 0
+            while n < max_attempts and not self._stop_requested():
+                n += 1
+                attempt = self.attempt()
+                if self._stop_requested():
+                    break
+                if once:
+                    break
+                # Do not accept a new cast until the previous line is really
+                # back; otherwise a still-cast line looks like a new cast.
+                if self.mode == "manual":
+                    if not self._wait_idle_state(timeout_s=180.0):
+                        self.rec.log("abort", data={"reason": "no_idle_before_next"})
+                        self.log("No vuelve el estado de reposo; me detengo por seguridad.")
+                        break
+                else:
+                    if not self._auto_retract():
+                        self.rec.log("abort", data={"reason": "retract_failed"})
+                        self.log("No pude retraer la línea; me detengo por seguridad.")
+                        break
+                self._set_phase(Phase.IDLE)
+                self.log(f"Listo para el siguiente lanzamiento "
+                         f"({attempt.get('result')}).")
+            self._set_phase(Phase.SAFE if not self._stop_requested() else Phase.ABORT,
+                            note="run_end")
+            return self.summary
+        finally:
+            self._release(reason="shutdown")
+            self.summary["ended_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+            self.summary["duration_s"] = round(time.time() - self._started_at, 1)
+            self.summary["touch_events"] = self._touch_events
+            self.summary["latency"] = self.lat.stats()
+            self.summary["frames_saved"] = self.rec.saved_frames
+            self.rec.write_summary(self.summary)
+            self.rec.log("run_end", data=self.summary["totals"])
+            self.rec.close()
+
+
+# --------------------------------------------------------------------------
+# Offline analysis helper (also usable as a module by the CLI)
+# --------------------------------------------------------------------------
+def summarize_run(run_dir: Path) -> dict:
+    run_dir = Path(run_dir)
+    events_path = run_dir / "events.jsonl"
+    out: dict = {"dir": str(run_dir), "events": 0, "phases": [],
+                 "bites": [], "reds": [], "touches": [], "results": []}
+    if not events_path.is_file():
+        return out
+    for line in events_path.read_text(encoding="utf-8").splitlines():
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        out["events"] += 1
+        ev = rec.get("event")
+        if ev == "phase":
+            out["phases"].append((rec.get("t"), rec["data"].get("note") or rec.get("state")))
+        elif ev == "bite":
+            out["bites"].append(rec["data"])
+        elif ev == "red":
+            out["reds"].append(rec["data"])
+        elif ev == "touch":
+            out["touches"].append(rec["data"])
+        elif ev == "reel_result":
+            out["results"].append(rec["data"])
+    summary = run_dir / "summary.json"
+    if summary.is_file():
+        try:
+            out["summary"] = json.loads(summary.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pass
+    return out

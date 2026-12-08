@@ -1,0 +1,891 @@
+{
+  "total_count": 39,
+  "incomplete_results": false,
+  "items": [
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1635",
+      "id": 6483761066,
+      "node_id": "I_kwDOJavsOs8AAAABgnZXqg",
+      "number": 1635,
+      "title": "[Bug] MuMuPlayerExtras：运行中画面方向翻转后控制器静默卡死，wait_freezes 的 timeout 不生效",
+      "user": {
+        "login": "kanxingyv",
+        "id": 40993148,
+        "node_id": "MDQ6VXNlcjQwOTkzMTQ4",
+        "avatar_url": "https://avatars.githubusercontent.com/u/40993148?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/kanxingyv",
+        "html_url": "https://github.com/kanxingyv",
+        "followers_url": "https://api.github.com/users/kanxingyv/followers",
+        "following_url": "https://api.github.com/users/kanxingyv/following{/other_user}",
+        "gists_url": "https://api.github.com/users/kanxingyv/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/kanxingyv/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/kanxingyv/subscriptions",
+        "organizations_url": "https://api.github.com/users/kanxingyv/orgs",
+        "repos_url": "https://api.github.com/users/kanxingyv/repos",
+        "events_url": "https://api.github.com/users/kanxingyv/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/kanxingyv/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+
+      ],
+      "state": "open",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 2,
+      "created_at": "2026-11-19T06:23:04Z",
+      "updated_at": "2026-11-20T05:27:49Z",
+      "closed_at": null,
+      "assignee": null,
+      "author_association": "NONE",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n---\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\n#### 预期行为 / Expected\n\n1. 运行中设备画面方向/分辨率发生变化（本次是从横屏 1600×900 短暂变成竖屏 900×1600）时，控制器要么正常适配，要么明确报错失败；\n2. `wait_freezes` 的 `timeout`（本次为 20000ms）必须生效 —— 最坏情况 20 秒后节点应失败退出；\n3. 任务卡住时，`post_stop` 应当能停下来。\n\n#### 实际行为 / Actual\n\n任务在 `12:57:09` 之后**完全静默卡死 42 分钟**，直到用户手动结束进程：\n\n- 42 分钟内 pipeline **一个节点事件都没有**；\n- `Node.WaitFreezes.Starting` 之后**再也没有出现过 `Succeeded` 或 `Failed`**，`timeout=20000ms` 从未触发；\n- 宿主界面不报错、不超时、不退出，看起来就是\"卡住了\"；\n- 用户手动停止无效（宿主侧重试 10 次全部拿不到有效状态）；\n- 只有**重启整个 MAA 进程**（宿主 kill 后重新 `MaaTaskerCreate`）才恢复，且恢复后立即正常，4 分钟跑完同一个任务。\n\n#### 复现步骤 / Reproduction Steps\n\n1. MuMu Player 12，开启 EmulatorExtras（日志确认实际走 `MuMuPlayerExtras`），横屏游戏，管线 ROI 基于 1280×720；\n2. 正常跑任务，中途让游戏打开一个**游戏内嵌的竖屏 H5 页面**（本次是游戏内\"金币助手\"页面），模拟器渲染面随之转为 900×1600；\n3. 后续任务继续执行，在第 N 次 `post_wait_freezes` 期间触发截图失败 → 卡死，不再有任何日志输出，无法停止。\n\n> 第 2 步也可以用别的方式改变方向（例如旋转模拟器窗口）来触发，关键条件是**运行中画面尺寸的方向发生变化**。\n\n---\n\n### 时间线 / Timeline（全部来自 `debug/maafw.log`，时间戳原样保留）\n\n| 时间 | 事件 |\n| --- | --- |\n| 12:56:46.988 | `AdbControlUnitMgr::_screencap  Image size changed [width=1600] [height=900] [image.cols=900] [image.rows=1600]` — 帧变成竖屏 900×1600 |\n| 12:56:47.255 | 同上，仍为竖屏 |\n| 12:57:03.025 | `Image size changed [width=900] [height=1600] [image.cols=1600] [image.rows=900]` — 回到横屏 |\n| **12:57:09.407** | `ActionHelper::wait_freezes  Wait freezes: [param.time=300ms] [param.rate_limit=1000ms] [param.timeout=20000ms]`，`Node.WaitFreezes.Starting` 发出 |\n| 12:57:09.708 | 最后一次比较：`get_liveness_award_box_2_wait_freezes [all_results_=[...score=0.137648]] [filtered_results_=[]]` |\n| **12:57:09.792** | `AdbControlUnitMgr::screencap  screencap failed after retries, force re-connect [i=0]` |\n| 12:57:09.792 | `connection_.kill_server()` → `adb kill-server` |\n| 12:57:09.892 | 重新 `adb connect 127.0.0.1:16448` |\n| **12:57:14.914** | 最后一次 `Image size changed [width=900] [height=1600] [image.cols=1600] [image.rows=900]` |\n| 12:57:14.915 | `ControllerAgent::postproc_screenshot  Resolution changed [raw.cols=1600] [raw.rows=900] [image_raw_width_=900] [image_raw_height_=1600]`，随后 `calc_target_image_size` 重算为 `[image_target_width_=1280] [image_target_height_=720]` |\n| **12:57:15.032 → 13:38:59.998** | **70135 行日志，100% 是 `MuMuPlayerExtras::get_display_id [display_id=0]`**，约 30 次/秒，除此之外**没有任何一行其他日志**（无 Error、无 Warn、无节点事件） |\n| 13:39:06 | 用户手动停止，宿主重试 10 次均未取到有效状态 |\n| 13:39:11 | 宿主重启 MAA 进程 → 立刻恢复正常，同一任务 4 分 01 秒跑完 |\n\n卡死区间的日志分布（可复核）：\n\n```\n12:57:15 之后总行数: 70135\n  其中 get_display_id: 70135\n  其中 其他:              0\n```\n\n正常对照：同一份配置、同一实例，重启后那一轮 `Image size changed` / `Resolution changed` 出现次数为 **0**，任务全程正常。所以这是**运行期状态被破坏**，不是配置或版本回归。\n\n---\n\n### 直接相关的代码（v5.15.0）\n\n1. **`Task/Component/ActionHelper.cpp` L117-L132** —— `wait_freezes` 的 `timeout` 只在两次 `screencap()` 之间检查：\n\n   ```cpp\n   while (true) {\n       interruptible_sleep::sleep_until(screencap_clock + rate_limit, context_);\n       if (context_ && context_->need_to_stop()) { ... return finish(false); }\n       if (param.timeout >= 0ms && duration_since(start_clock) > param.timeout) {\n           LogWarn << \"Wait freezes timeout\"; return finish(false);\n       }\n       screencap_clock = std::chrono::steady_clock::now();\n       cv::Mat cur_image = controller()->screencap();   // ← 无超时，卡在这里就再也回不到上面的 timeout 判断\n       ...\n   }\n   ```\n\n2. **`Controller/ControllerAgent.cpp` L359-L366** —— `screencap()` 是 `post()` + `wait(id)` 的无限等待，没有 deadline：\n\n   ```cpp\n   cv::Mat ControllerAgent::screencap()\n   {\n       auto id = post({ .type = Action::Type::screencap });\n       if (wait(id) != MaaStatus_Succeeded) { return { }; }   // ← wait 无超时\n       return cached_image();\n   }\n   ```\n\n3. **`MaaAdbControlUnit/EmulatorExtras/MuMuPlayerExtras.cpp` L71-L100** —— `screencap()` 直接调 `capture_display_func_`，没有 deadline：\n\n   ```cpp\n   std::optional<cv::Mat> MuMuPlayerExtras::screencap()\n   {\n       int display_id = get_display_id();        // ← 卡死期间 30 次/秒刷的就是这里\n       int ret = capture_display_func_(mumu_handle_, display_id, display_buffer_.size(),\n                                       &display_width_, &display_height_, display_buffer_.data());\n       ...\n   }\n   ```\n\n4. **`MuMuPlayerExtras.cpp` L62-L69** —— 分辨率变化时**在控制线程内**直接断开重连截图通道：\n\n   ```cpp\n   void MuMuPlayerExtras::on_image_resolution_changed(const std::pair<int,int>& pre, const std::pair<int,int>& cur)\n   {\n       std::ignore = pre;\n       std::ignore = cur;\n       disconnect_mumu();\n       connect_mumu() && init_screencap();\n   }\n   ```\n\n   这里有两个可疑点：\n   - 它在截图路径（`postproc_screenshot`）中被调用，而 `screencap()` 正持有并使用 `mumu_handle_` / `display_buffer_` / `display_width_`，存在**重入与竞态**；\n   - `display_width_` / `display_height_` 由 `capture_display_func_` 通过指针**写回成员**，同时又被上层读取，方向翻转时这两个值会短暂处于\"实际尺寸\"和\"记录尺寸\"不一致的状态。\n\n5. `AdbControlUnitMgr::screencap()` 的重试是**有界**的（`kMaxReconnectTimes=3` × `kMaxRescreencapTimes=10`），所以 42 分钟的静默卡死不可能来自这一层 —— 它只留下了开头那一条 `screencap failed after retries, force re-connect [i=0]`，之后再没有任何 `re-screencap` 日志。\n\n也就是说：**卡死点在第 2/3 层（或第 4 层的重入），而第 1 层的 timeout 因为被阻塞在 `controller()->screencap()` 里而永远无法生效。**\n\n---\n\n### 请求 / Ask\n\n1. 给截图链路一个 deadline（或让 `wait_freezes` 的 timeout 覆盖 `screencap()` 的阻塞时间），保证最坏情况有界 —— 现在任何一个截图 tick 卡住就能让整个 task 永久静默；\n2. 分辨率/方向变化后如果无法恢复，请明确让任务 fail，而不是静默挂在 capture 里；\n3. `MuMuPlayerExtras::on_image_resolution_changed` 的重连是否应该推迟到控制线程的截图调用之外（或加锁）？\n\n---\n\n### 其他信息 / Additional Information\n\n- **与 #1562 的关系**：同属\"EmulatorExtras 抓帧方向异常\"这一类。#1562 是 LDPlayer 抓帧转 180° 后识别全废；这里是 MuMu 抓帧转 90°、且控制器之后**永久卡死**。如果 #1562 的方向问题在底层是同一处，可能两个 issue 一起处理更划算。\n- **触发场景说明**：游戏（火影忍者）内部有竖屏 H5 页面（如\"金币助手\"），打开时安卓显示面会真的转成竖屏，截图尺寸从 1280×720 变成 720×1280 —— 这不是模拟器窗口问题，而是应用真的切了方向。\n- **已对比版本**：`v5.15.0 → v5.16.1 → v6.0.0-beta.3` 中 `ActionHelper.cpp` / `ControllerAgent.cpp` / `MuMuPlayerExtras.cpp` 的改动都**没有改变截图阻塞的语义**（5.16.1 的 `ControllerAgent` 改动是 `focus_id` → `post_notified`；6.0.0-beta.3 的 `ActionHelper` 改动是 `OperationScope` 与 `Cancelled` 事件），所以本问题应当仍然存在。若已在更新的版本修复，请指出。\n- **日志**：上面引用的都是 `debug/maafw.log` 原文。完整文件约 17.7 MB / 84065 行，其中 42 分钟卡死区间只有重复的 `get_display_id`，如需完整文件或更多片段我可以补充。\n- 宿主程序：Narutomobile v2.16.4（本 issue 只针对 MaaFramework 侧，宿主无特殊行为）。\n",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1635/timeline",
+      "performed_via_github_app": null,
+      "state_reason": null,
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1562",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1562/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1562/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1562/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1562",
+      "id": 5884655286,
+      "node_id": "I_kwDOJavsOs8AAAABXsC2tg",
+      "number": 1562,
+      "title": "[Bug] 雷电 9：EmulatorExtras(LDPlayerExtras) 抓帧时偶发整体旋转 180°，识别全废且无降级",
+      "user": {
+        "login": "abyss-stars",
+        "id": 97090425,
+        "node_id": "U_kgDOBcl7eQ",
+        "avatar_url": "https://avatars.githubusercontent.com/u/97090425?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/abyss-stars",
+        "html_url": "https://github.com/abyss-stars",
+        "followers_url": "https://api.github.com/users/abyss-stars/followers",
+        "following_url": "https://api.github.com/users/abyss-stars/following{/other_user}",
+        "gists_url": "https://api.github.com/users/abyss-stars/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/abyss-stars/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/abyss-stars/subscriptions",
+        "organizations_url": "https://api.github.com/users/abyss-stars/orgs",
+        "repos_url": "https://api.github.com/users/abyss-stars/repos",
+        "events_url": "https://api.github.com/users/abyss-stars/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/abyss-stars/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+
+      ],
+      "state": "open",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 2,
+      "created_at": "2026-10-16T13:04:45Z",
+      "updated_at": "2026-11-17T06:42:21Z",
+      "closed_at": null,
+      "assignee": null,
+      "author_association": "NONE",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "### 问题类型 / Issue Type\r\n\r\n```\r\n一般 Bug / General Bug\r\n```\r\n\r\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\r\n\r\n### 预期行为 / Expected\r\n\r\n使用雷电模拟器 9 运行横屏游戏时，ADB 控制器抓到的帧应与设备实际画面一致，\r\n模板匹配 / OCR 正常命中。\r\n\r\n### 实际行为 / Actual\r\n\r\n**同一台机器、同一套软件版本、同一个模拟器实例**，EmulatorExtras（实际选中 `LDPlayerExtras`）\r\n通道抓到的帧**时而正确、时而整体旋转 180°**；一旦倒置：\r\n\r\n- 模板匹配全屏最高分只有 0.5 以下（阈值 0.70），全部分支 `best_result_=null`；\r\n- 更严重时连噪声峰都没有：`all_results_=[]`（同一个模板在几秒前还是 0.999211）；\r\n- OCR 读出 `\"ERS\"`、`wh s  ¿s   dc`、`Wwhh   ¿s   dc` 之类乱码；\r\n- 结果是任务超时失败：`Task timeout [pretask.name=ReturnMain] [duration_since(start_clock)=20588ms] [pretask.reco_timeout=20000ms]`、`task end: … [ret=false]`。\r\n\r\n倒置与画面尺寸无关（始终 1920×1080 → 缩放 1280×720），因此 MaaFW 的尺寸检查无法发现。\r\n\r\n### 触发条件与持续性（用户现场确认）\r\n\r\n- **触发点**：游戏走启动页进入正式界面时 —— **启动页期间画面短暂正常**，随后立即变为整体倒置；\r\n- 触发期间**没有改动任何设置**（未切换渲染模式、未改分辨率、未最小化窗口）；\r\n- 倒置后**不会自动恢复**：M9A 中的实时画面持续倒置、任务持续失败；\r\n- **重启模拟器 + 重启客户端后恢复正常**。\r\n\r\n**规避（实测有效）**：让游戏先走完启动页、**停在正式界面之后再连接/开始任务**，\r\n可避开这个触发点（2026-10-16 16:27–16:51 那次 24 分钟正常会话就是这种情况）。\r\n\r\n反过来，\"游戏已在运行、再连接并跑任务\"的会话（2026-10-16 16:27–16:51）全程 24 分钟正常\r\n（模板 0.993992、`entry=Limbo` `ret=true`）。\r\n→ 触发点与**游戏启动过程中的显示方向切换**高度相关，而不是与 M9A 的连接动作本身相关。\r\n\r\n### 同一会话内由正常转为倒置（2026-10-16 20:27–20:30 实测）\r\n\r\n这是\"偶发\"的直接证据 —— 不是版本回归，而是**运行期状态**变化：\r\n\r\n| 时间 | 模板命中 / 未命中 | 现场 |\r\n| --- | --- | --- |\r\n| 20:27 | 3 / 43 | `BluePochLogo` **0.999211**、`Disclaimer` 0.988069 / 0.997182 → 正常 |\r\n| **20:28:06** | — | `StartGame`、`BluePochLogo`、`Disclaimer` 的 `all_results_` **直接变成 `[]`**（连 0.2 的噪声峰都没有） |\r\n| 20:28 | 2 / 359 | 仅 `StartGame` 0.888461 两次（20:28:10/11） |\r\n| 20:29 | **0 / 487** | 模板全部 `best_result_=null`；OCR 开始输出乱码 |\r\n| 20:30 | — | `entry=BalancedFarming` / `entry=Awards` 均 `ret=false`，伴随 `ReturnMain` 节点 20.6s 超时 |\r\n\r\n故障发生时，用 MaaFW 的 Python API 直接取帧与设备真值比对（见「其他信息」B 小节），\r\n确认抓帧整体旋转 180°。\r\n\r\n### 复现步骤 / Reproduction Steps\r\n\r\n环境：雷电 9.5.39.0（实例 0，平板版 1920×1080 DPI 280，60 FPS）、\r\nMaaFramework v5.14.3、Windows 10（Build 26300.9711）、\r\nadb = `E:/leidian/LDPlayer9/adb.exe`、地址 `emulator-5554`。\r\n\r\n1. **冷启动**雷电实例（全新启动，不要沿用已在运行中的实例）；\r\n2. 用 `MaaToolkitAdbDeviceFind`（无参）取设备并创建 ADB 控制器\r\n   → `screencap_methods=64`、`config.extras.ld` 生效 → MaaFW 选中 `LDPlayerExtras`\r\n   （日志可见 `The fastest method is LDPlayerExtras`）；\r\n3. 启动游戏，让它走完启动页进入正式界面：\r\n   - 启动页期间模板仍能正常命中（实测 `BluePochLogo` 0.999211、`Disclaimer` 0.997182）；\r\n   - 进入正式界面后的瞬间，**同一个模板的 `all_results_` 变成 `[]`**，\r\n     此后模板 / OCR 全部失效；\r\n4. 此后**不会自动恢复**（画面持续倒置、任务持续 `ret=false` 超时）；\r\n   重启模拟器与客户端后恢复；\r\n5. 故障态下用「其他信息」B 小节 的最小复现脚本可直接量化确认抓帧为 180°（无需跑识别链路）。\r\n\r\n### 三次独立观测汇总\r\n\r\n| 时间 | 会话 | 结论 |\r\n| --- | --- | --- |\r\n| 2026-10-13 16:13 | MXU 真实会话 | 模板最高 **0.53**、OCR 读出 `\"ERS\"` → 倒置 |\r\n| 2026-10-16 16:27–16:51 | MXU 真实会话（24 min） | 模板最高 **0.993992**、`entry=Limbo` `ret=true` → **正常** |\r\n| 2026-10-16 20:27–20:30 | MXU 真实会话 | **会话内由正常转为倒置**（上表），任务 `ret=false` |\r\n| 2026-10-16 20:2x / 20:3x | Python API 实测 ×2 | `NCC(A, rot180(B)) = 0.8566 / 0.8013` → **倒置** |\r\n\r\n### MaaFramework 版本 / Version\r\n\r\n```\r\nv5.14.3\r\n```\r\n\r\n> 日志首行 `Version v5.14.3` / `Built at Oct 10 2026 06:20:37` / `Windows x64`，\r\n> 满足模板\"先升级到最新版再提交\"的要求。\r\n\r\n### 日志文件 / Log Files\r\n\r\n三份附件（纯文本，均为「只截取故障时段」整理；也可从 gist 下载）：\r\n\r\n| 文件 | 大小 | 说明 | gist |\r\n| --- | --- | --- | --- |\r\n| `failure-session-excerpt.log` | 13.5 KB | **主附件**：故障时段切片（正常→转折→故障→任务失败），全文见下方折叠块 | [下载](https://gist.github.com/abyss-stars/49ce5b2606176fc22f00f355812603c3#file-failure-session-excerpt-log) |\r\n| `maafw-failure-clean-29KB.log` | 29.2 KB | 故障态下用最小复现脚本产生的纯故障会话日志 | [下载](https://gist.github.com/abyss-stars/49ce5b2606176fc22f00f355812603c3#file-maafw-failure-clean-29kb-log) |\r\n| `normal-session-excerpt.log` | 4.8 KB | 同配置正常会话对照，全文见下方折叠块 | [下载](https://gist.github.com/abyss-stars/49ce5b2606176fc22f00f355812603c3#file-normal-session-excerpt-log) |\r\n\r\n<details><summary>① 故障时段切片全文（13.5 KB）—— 点击展开</summary>\r\n\r\n```text\r\n# ============================================================================\r\n# 故障时段切片段 —— MXU 真实会话 2026-10-16 20:27:31 起（MaaFW v5.14.3 / 雷电 9.5.39.0）\r\n#\r\n# 本片段展示\"同一会话内由正常转为倒置\"的转折，这正是\"偶发\"的直接证据：\r\n#   20:27  模板命中 3 次 / 未命中 43 次  —— BluePochLogo 0.999211、Disclaimer 0.988069/0.997182 正常\r\n#   20:28  命中 2 次 / 未命中 359 次   —— StartGame 0.888461 之后开始全面失配\r\n#   20:29  命中 0 次 / 未命中 487 次   —— 模板全废，OCR 读出 wh ¿s dc||| 之类乱码\r\n#\r\n# 同期用 MaaFW Python API 直接取帧与 adb 真值比对（灰度 NCC）：\r\n#   NCC(A, B) = +0.0459 / NCC(A, rot180(B)) = +0.8013 / NCC(A, flip_v(B)) = -0.0694\r\n#   ==> 抓帧整体旋转 180°；A = cv::flip(cap(), 0) 反推 cap() 返回水平镜像缓冲\r\n#\r\n# 原始日志：debug/maafw.log（该会话仍在增长，本片段为抽取快照）\r\n# ============================================================================\r\n\r\n## 1) 控制器创建与截图方式选择（screencap_methods=64，仅 EmulatorExtras）\r\n[2026-10-16 20:27:33.728][Tx48510][MaaFramework.cpp][L20][MaaAdbControllerCreate] [adb_path=E:/leidian/LDPlayer9/adb.exe] [address=emulator-5554] [screencap_methods=64] [input_methods=18446744073709551607] [config={\"extras\":{\"ld\":{\"enable\":true,\"index\":0,\"path\":\"E:/leidian/LDPlayer9\",\"pid\":15156}}}] [agent_path=D:\\1999\\M9A-win-x86_64-v3.27.0-MXU\\maafw\\MaaAgentBinary] | enter \r\n[2026-10-16 20:27:35.982][Tx48510][MaaFramework.cpp][L20][MaaAdbControllerCreate] [adb_path=E:/leidian/LDPlayer9/adb.exe] [address=emulator-5554] [screencap_methods=64] [input_methods=18446744073709551607] [config={\"extras\":{\"ld\":{\"enable\":true,\"index\":0,\"path\":\"E:/leidian/LDPlayer9\",\"pid\":15156}}}] [agent_path=D:\\1999\\M9A-win-x86_64-v3.27.0-MXU\\maafw\\MaaAgentBinary] | enter \r\n[2026-10-16 20:27:36.217][Tx38342][ScreencapAgent.cpp][L56][MaaNS::CtrlUnitNs::ScreencapAgent::ScreencapAgent] [methods=64] [method_set=[\"MuMuPlayerExtras\",\"LDPlayerExtras\",\"AndrowsExtras\",\"AVDExtras\"]] [agent_path=D:/1999/M9A-win-x86_64-v3.27.0-MXU/maafw/MaaAgentBinary] \r\n[2026-10-16 20:27:36.217][Tx38342][LDPlayerExtras.cpp][L38][MaaNS::CtrlUnitNs::LDPlayerExtras::parse] [lib_path_=E:/leidian/LDPlayer9/ldopengl64] [ld_index_=0] [ld_pid_=15156] [info_parsed=true] \r\n[2026-10-16 20:27:36.333][Tx38342][LDPlayerExtras.cpp][L88][MaaNS::CtrlUnitNs::LDPlayerExtras::load_ld_library] Display resolution:  1920 x 1080 \r\n[2026-10-16 20:27:36.358][Tx38342][ScreencapAgent.cpp][L251][MaaNS::CtrlUnitNs::ScreencapAgent::speed_test] The fastest method is LDPlayerExtras [cost=24ms] \r\n[2026-10-16 20:27:37.121][Tx38342][MtouchHelper.cpp][L172][MaaNS::CtrlUnitNs::MtouchHelper::read_info] class MaaNS::CtrlUnitNs::MtouchHelper const * __ptr64 [display_width_=1920] [display_height_=1080] [touch_width_=1920] [touch_height_=1080] [xscale_=1.000000] [yscale_=1.000000] [press_=255] [orientation_=0] \r\n\r\n## 2) 转折前：启动页模板正常命中（阈值 0.70）\r\n[2026-10-16 20:27:44.883][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] BluePochLogo [all_results_=[{\"box\":[348,213,520,236],\"score\":0.999211}]] [filtered_results_=[{\"box\":[348,213,520,236],\"score\":0.999211}]] [best_result_={\"box\":[348,213,520,236],\"score\":0.999211}] [cost=18ms] [param_.template_=[\"StartUp/BluePochLogo.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:27:48.696][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] Disclaimer [all_results_=[{\"box\":[562,157,138,114],\"score\":0.988069}]] [filtered_results_=[{\"box\":[562,157,138,114],\"score\":0.988069}]] [best_result_={\"box\":[562,157,138,114],\"score\":0.988069}] [cost=7ms] [param_.template_=[\"StartUp/Disclaimer.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:27:52.375][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] Disclaimer [all_results_=[{\"box\":[562,157,138,114],\"score\":0.997182}]] [filtered_results_=[{\"box\":[562,157,138,114],\"score\":0.997182}]] [best_result_={\"box\":[562,157,138,114],\"score\":0.997182}] [cost=2ms] [param_.template_=[\"StartUp/Disclaimer.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:28:10.451][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] StartGame [all_results_=[{\"box\":[367,241,546,157],\"score\":0.888461}]] [filtered_results_=[{\"box\":[367,241,546,157],\"score\":0.888461}]] [best_result_={\"box\":[367,241,546,157],\"score\":0.888461}] [cost=32ms] [param_.template_=[\"StartUp/StartGame.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=true] \r\n[2026-10-16 20:28:11.538][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] StartGame [all_results_=[{\"box\":[367,241,546,157],\"score\":0.888461}]] [filtered_results_=[{\"box\":[367,241,546,157],\"score\":0.888461}]] [best_result_={\"box\":[367,241,546,157],\"score\":0.888461}] [cost=27ms] [param_.template_=[\"StartUp/StartGame.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=true] \r\n\r\n## 3) 转折点附近（20:28:05-20:28:30，开始全面失配）\r\n[2026-10-16 20:28:06.124][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] HomeFlagFirst [all_results_=[{\"box\":[1022,503,108,74],\"score\":0.256939},{\"box\":[1077,493,100,77],\"score\":0.192329},{\"box\":[1080,506,77,65],\"score\":0.307617},{\"box\":[1081,503,94,66],\"score\":0.163747}]] [filtered_results_=[]] [best_result_=null] [cost=8ms] [param_.template_=[\"StartUp/HomeFlag/\"]] [templates_.size()=5] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:28:06.152][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] StartGame [all_results_=[]] [filtered_results_=[]] [best_result_=null] [cost=26ms] [param_.template_=[\"StartUp/StartGame.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=true] \r\n[2026-10-16 20:28:06.155][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] GameLoading2 [all_results_=[{\"box\":[1203,40,37,40],\"score\":0.162659}]] [filtered_results_=[]] [best_result_=null] [cost=0ms] [param_.template_=[\"StartUp/GameLoading2.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:28:06.174][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] BluePochLogo [all_results_=[]] [filtered_results_=[]] [best_result_=null] [cost=17ms] [param_.template_=[\"StartUp/BluePochLogo.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:28:06.179][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] Disclaimer [all_results_=[]] [filtered_results_=[]] [best_result_=null] [cost=2ms] [param_.template_=[\"StartUp/Disclaimer.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:28:06.182][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] TemplateMatch [all_results_=[{\"box\":[1149,677,86,43],\"score\":0.253365}]] [filtered_results_=[]] [best_result_=null] [cost=0ms] [param_.template_=[\"StartUp/HomeLoading_NewRightDown.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n\r\n## 4) 故障样本：20:29 起模板全null + OCR 乱码\r\n[2026-10-16 20:29:00.235][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] HomeFlagFirst [all_results_=[{\"box\":[1022,432,111,80],\"score\":0.252271},{\"box\":[1022,438,100,77],\"score\":0.226789},{\"box\":[1022,441,94,66],\"score\":0.260172},{\"box\":[1101,439,108,74],\"score\":0.137209},{\"box\":[1113,498,77,65],\"score\":0.210803}]] [filtered_results_=[]] [best_result_=null] [cost=30ms] [param_.template_=[\"StartUp/HomeFlag/\"]] [templates_.size()=5] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:29:00.309][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] StartGame [all_results_=[]] [filtered_results_=[]] [best_result_=null] [cost=71ms] [param_.template_=[\"StartUp/StartGame.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=true] \r\n[2026-10-16 20:29:00.312][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] TemplateMatch [all_results_=[{\"box\":[1154,669,86,43],\"score\":0.210665}]] [filtered_results_=[]] [best_result_=null] [cost=1ms] [param_.template_=[\"StartUp/HomeLoading_NewRightDown.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:29:00.320][Tx32475][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] ObtainedAwards [all_results_=[{\"box\":[591,107,132,58],\"score\":0.152750}]] [filtered_results_=[]] [best_result_=null] [cost=6ms] [param_.template_=[\"Awards/ObtainedAwards.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[2026-10-16 20:29:55.490][Tx32475][OCRer.cpp][L90][MaaNS::VisionNS::OCRer::analyze] Confirm+OCR+VictoryReturn+Download+Downloading+SkipButton+ [cache_=null] [all_results_=[{\"box\":[435,674,28,20],\"score\":0.880432,\"text\":\"50\"},{\"box\":[673,48,89,30],\"score\":0.000000,\"text\":\"\"},{\"box\":[675,30,304,19],\"score\":0.621275,\"text\":\"wh s  ¿s   dc\"},{\"box\":[808,51,173,24],\"score\":0.000000,\"text\":\"\"}]] [filtered_results_=[{\"box\":[435,674,28,20],\"score\":0.880432,\"text\":\"50\"},{\"box\":[673,48,89,30],\"score\":0.000000,\"text\":\"\"},{\"box\":[675,30,304,19],\"score\":0.621275,\"text\":\"wh s  ¿s   dc\"},{\"box\":[808,51,173,24],\"score\":0.000000,\"text\":\"\"}]] [best_result_={\"box\":[435,674,28,20],\"score\":0.880432,\"text\":\"50\"}] [cost=292ms] [param_.model=] [param_.only_rec=false] [param_.expected=[]] \r\n[2026-10-16 20:29:56.111][Tx32475][OCRer.cpp][L90][MaaNS::VisionNS::OCRer::analyze] VictoryReturn [cache_=[{\"box\":[673,48,89,30],\"score\":0.000000,\"text\":\"\"},{\"box\":[675,30,304,19],\"score\":0.621275,\"text\":\"wh s  ¿s   dc\"},{\"box\":[808,51,173,24],\"score\":0.000000,\"text\":\"\"}]] [all_results_=[{\"box\":[678,30,301,19],\"score\":0.624348,\"text\":\"wh h s  ¿s   n\"},{\"box\":[678,48,84,30],\"score\":0.000000,\"text\":\"\"},{\"box\":[808,51,173,24],\"score\":0.000000,\"text\":\"\"}]] [filtered_results_=[]] [best_result_=null] [cost=117ms] [param_.model=] [param_.only_rec=false] [param_.expected=[\"战斗\",\"胜利\"]] \r\n[2026-10-16 20:29:56.998][Tx32475][OCRer.cpp][L90][MaaNS::VisionNS::OCRer::analyze] Confirm+OCR+VictoryReturn+Download+Downloading+SkipButton+ [cache_=null] [all_results_=[{\"box\":[435,673,27,21],\"score\":0.933565,\"text\":\"50\"},{\"box\":[675,30,304,19],\"score\":0.647483,\"text\":\"wh   ¿s   dc\"},{\"box\":[675,51,86,25],\"score\":0.000000,\"text\":\"\"},{\"box\":[806,51,175,24],\"score\":0.000000,\"text\":\"\"}]] [filtered_results_=[{\"box\":[435,673,27,21],\"score\":0.933565,\"text\":\"50\"},{\"box\":[675,30,304,19],\"score\":0.647483,\"text\":\"wh   ¿s   dc\"},{\"box\":[675,51,86,25],\"score\":0.000000,\"text\":\"\"},{\"box\":[806,51,175,24],\"score\":0.000000,\"text\":\"\"}]] [best_result_={\"box\":[435,673,27,21],\"score\":0.933565,\"text\":\"50\"}] [cost=303ms] [param_.model=] [param_.only_rec=false] [param_.expected=[]] \r\n[2026-10-16 20:29:57.635][Tx32475][OCRer.cpp][L90][MaaNS::VisionNS::OCRer::analyze] VictoryReturn [cache_=[{\"box\":[675,30,304,19],\"score\":0.647483,\"text\":\"wh   ¿s   dc\"},{\"box\":[675,51,86,25],\"score\":0.000000,\"text\":\"\"},{\"box\":[806,51,175,24],\"score\":0.000000,\"text\":\"\"}]] [all_results_=[{\"box\":[678,30,301,19],\"score\":0.663575,\"text\":\"whh s  ¿s   d\"},{\"box\":[678,51,83,25],\"score\":0.000000,\"text\":\"\"},{\"box\":[806,51,175,24],\"score\":0.000000,\"text\":\"\"}]] [filtered_results_=[]] [best_result_=null] [cost=117ms] [param_.model=] [param_.only_rec=false] [param_.expected=[\"战斗\",\"胜利\"]] \r\n[2026-10-16 20:29:58.411][Tx32475][OCRer.cpp][L90][MaaNS::VisionNS::OCRer::analyze] Confirm+OCR+VictoryReturn+Download+Downloading+SkipButton+ [cache_=null] [all_results_=[{\"box\":[435,672,28,24],\"score\":0.916307,\"text\":\"50\"},{\"box\":[675,31,305,19],\"score\":0.654212,\"text\":\"Wwhh   ¿s   dc\"},{\"box\":[675,51,87,25],\"score\":0.000000,\"text\":\"\"},{\"box\":[806,51,175,24],\"score\":0.000000,\"text\":\"\"},{\"box\":[989,168,127,57],\"score\":0.907995,\"text\":\"7050\"}]] [filtered_results_=[{\"box\":[435,672,28,24],\"score\":0.916307,\"text\":\"50\"},{\"box\":[675,31,305,19],\"score\":0.654212,\"text\":\"Wwhh   ¿s   dc\"},{\"box\":[675,51,87,25],\"score\":0.000000,\"text\":\"\"},{\"box\":[806,51,175,24],\"score\":0.000000,\"text\":\"\"},{\"box\":[989,168,127,57],\"score\":0.907995,\"text\":\"7050\"}]] [best_result_={\"box\":[435,672,28,24],\"score\":0.916307,\"text\":\"50\"}] [cost=242ms] [param_.model=] [param_.only_rec=false] [param_.expected=[]] \r\n\r\n## 5) 任务结果\r\n[2026-10-16 20:30:15.216][Tx32475][Tasker.cpp][L359][MaaNS::Tasker::run_task] task end: [cb_detail={\"entry\":\"BalancedFarming\",\"hash\":\"2f4b26c1e81fc402\",\"task_id\":200000004,\"uuid\":\"753d2275a53ae4bf\"}] [ret=false] \r\n[2026-10-16 20:30:37.267][Tx32475][PipelineTask.cpp][L155][MaaNS::TaskNS::PipelineTask::run_next::<lambda_2>::operator ()] Task timeout [pretask.name=ReturnMain] [duration_since(start_clock)=20588ms] [pretask.reco_timeout=20000ms] \r\n[2026-10-16 20:30:37.272][Tx32475][PipelineTask.cpp][L83][MaaNS::TaskNS::PipelineTask::run] invalid node id, handle error [node.name=ReturnMain] \r\n[2026-10-16 20:30:37.368][Tx32475][Tasker.cpp][L359][MaaNS::Tasker::run_task] task end: [cb_detail={\"entry\":\"Awards\",\"hash\":\"2f4b26c1e81fc402\",\"task_id\":200000005,\"uuid\":\"753d2275a53ae4bf\"}] [ret=false]\r\n```\r\n\r\n</details>\r\n\r\n<details><summary>③ 正常对照全文（4.8 KB）—— 点击展开</summary>\r\n\r\n```text\r\n# ============================================================================\r\n# 正常对照：2026-10-16 16:27-16:51 的 MXU 真实会话（MaaFramework v5.14.3 / 雷电 9.5.39.0）\r\n# 同一安装、同一 screencap_methods=64 + config.extras.ld，但抓帧方向正确：\r\n#   模板匹配最高分 0.993992，任务 entry=Limbo 以 ret=true 成功结束。\r\n# 与故障时段对照即可看出：LDPlayerExtras 的输出方向依赖运行期状态。\r\n# 本片段由 debug/maafw.log 抽取，仅保留控制器创建 + 高命中 + 任务结束三类行。\r\n# ============================================================================\r\n\r\n## 1) 控制器创建与截图方式选择\r\n[Tx60455][MaaFramework.cpp][L20][MaaAdbControllerCreate] [adb_path=E:/leidian/LDPlayer9/adb.exe] [address=emulator-5554] [screencap_methods=64] [input_methods=18446744073709551607] [config={\"extras\":{\"ld\":{\"enable\":true,\"index\":0,\"path\":\"E:/leidian/LDPlayer9\",\"pid\":12456}}}] [agent_path=D:\\1999\\M9A-win-x86_64-v3.27.0-MXU\\maafw\\MaaAgentBinary] | enter \r\n[Tx10850][ScreencapAgent.cpp][L56][MaaNS::CtrlUnitNs::ScreencapAgent::ScreencapAgent] [methods=64] [method_set=[\"MuMuPlayerExtras\",\"LDPlayerExtras\",\"AndrowsExtras\",\"AVDExtras\"]] [agent_path=D:/1999/M9A-win-x86_64-v3.27.0-MXU/maafw/MaaAgentBinary] \r\n[Tx10850][LDPlayerExtras.cpp][L38][MaaNS::CtrlUnitNs::LDPlayerExtras::parse] [lib_path_=E:/leidian/LDPlayer9/ldopengl64] [ld_index_=0] [ld_pid_=12456] [info_parsed=true] \r\n[Tx10850][LDPlayerExtras.cpp][L88][MaaNS::CtrlUnitNs::LDPlayerExtras::load_ld_library] Display resolution:  1920 x 1080 \r\n[Tx10850][ScreencapAgent.cpp][L251][MaaNS::CtrlUnitNs::ScreencapAgent::speed_test] The fastest method is LDPlayerExtras [cost=23ms] \r\n[Tx10850][MtouchHelper.cpp][L172][MaaNS::CtrlUnitNs::MtouchHelper::read_info] class MaaNS::CtrlUnitNs::MtouchHelper const * __ptr64 [display_width_=1920] [display_height_=1080] [touch_width_=1920] [touch_height_=1080] [xscale_=1.000000] [yscale_=1.000000] [press_=255] [orientation_=0] \r\n[Tx10850][ControllerAgent.cpp][L1252][MaaNS::ControllerNS::ControllerAgent::postproc_screenshot] Resolution changed [raw.cols=1920] [raw.rows=1080] [image_raw_width_=0] [image_raw_height_=0] \r\n\r\n## 2) 模板匹配高命中样例（阈值 0.70）\r\n[Tx17292][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] EnterTheShow [all_results_=[{\"box\":[969,313,129,53],\"score\":0.946980}]] [filtered_results_=[{\"box\":[969,313,129,53],\"score\":0.946980}]] [best_result_={\"box\":[969,313,129,53],\"score\":0.946980}] [cost=5ms] [param_.template_=[\"Combat/EnterTheShow.png\"]] [templates_.size()=1] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[Tx17292][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] LimboEntry [all_results_=[{\"box\":[312,415,197,62],\"score\":0.492982},{\"box\":[354,413,129,50],\"score\":0.992873}]] [filtered_results_=[{\"box\":[354,413,129,50],\"score\":0.992873}]] [best_result_={\"box\":[354,413,129,50],\"score\":0.992873}] [cost=30ms] [param_.template_=[\"Limbo/LimboEntry.png\",\"Limbo/LimboEntryNew.png\"]] [templates_.size()=2] [param_.thresholds=[0.700000]] [param_.method=5] [param_.green_mask=false] \r\n[Tx17292][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] TeamlistOff [all_results_=[{\"box\":[949,641,34,30],\"score\":0.990025}]] [filtered_results_=[{\"box\":[949,641,34,30],\"score\":0.990025}]] [best_result_={\"box\":[949,641,34,30],\"score\":0.990025}] [cost=0ms] [param_.template_=[\"Combat/TeamList_Off.png\"]] [templates_.size()=1] [param_.thresholds=[0.900000]] [param_.method=5] [param_.green_mask=false] \r\n[Tx17292][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] TeamlistOff [all_results_=[{\"box\":[949,641,34,30],\"score\":0.990025}]] [filtered_results_=[{\"box\":[949,641,34,30],\"score\":0.990025}]] [best_result_={\"box\":[949,641,34,30],\"score\":0.990025}] [cost=0ms] [param_.template_=[\"Combat/TeamList_Off.png\"]] [templates_.size()=1] [param_.thresholds=[0.900000]] [param_.method=5] [param_.green_mask=false] \r\n[Tx17292][TemplateMatcher.cpp][L45][MaaNS::VisionNS::TemplateMatcher::analyze] TeamlistOpen [all_results_=[{\"box\":[86,113,37,41],\"score\":0.993992}]] [filtered_results_=[{\"box\":[86,113,37,41],\"score\":0.993992}]] [best_result_={\"box\":[86,113,37,41],\"score\":0.993992}] [cost=1ms] [param_.template_=[\"Combat/TeamList_Open.png\"]] [templates_.size()=1] [param_.thresholds=[0.900000]] [param_.method=5] [param_.green_mask=false] \r\n\r\n## 3) 任务结束（成功）\r\n[Tx17292][Tasker.cpp][L359][MaaNS::Tasker::run_task] task end: [cb_detail={\"entry\":\"Limbo\",\"hash\":\"2f4b26c1e81fc402\",\"task_id\":200000001,\"uuid\":\"753d2275a53ae4bf\"}] [ret=true] \r\n[Tx17292][Tasker.cpp][L359][MaaNS::Tasker::run_task] task end: [cb_detail={\"entry\":\"MaaTaskerPostStop\",\"hash\":\"2f4b26c1e81fc402\",\"task_id\":200000031,\"uuid\":\"753d2275a53ae4bf\"}] [ret=true]\r\n```\r\n\r\n</details>\r\n\r\n按\"只截取故障时段\"提供三份，体积都很小（原始 `debug/maafw.log` 达 MB 级且含无关时段）：\r\n\r\n**① `failure-session-excerpt.log`（13.5 KB）—— 故障时段切片**\r\n\r\n从 2026-10-16 20:27:31 起的真实 MXU 会话中抽取，按\"正常 → 转折 → 故障 → 任务失败\"排列：\r\n\r\n1. 控制器创建与截图方式选择（`screencap_methods=64`、`method_set=[…LDPlayerExtras…]`、\r\n   `lib_path_=…/ldopengl64`、`Display resolution: 1920 x 1080`、\r\n   `The fastest method is LDPlayerExtras [cost=24ms]`、`orientation_=0`）；\r\n2. 转折前的正常命中（`BluePochLogo` 0.999211 等）；\r\n3. **转折点**（20:28:06：多个模板 `all_results_=[]`）；\r\n4. 故障样本（20:29 模板全 null；20:29:55–58 OCR 输出 `wh s  ¿s   dc` / `Wwhh   ¿s   dc`）；\r\n5. 任务结果（`Task timeout [pretask.name=ReturnMain]`、`ret=false`）。\r\n\r\n**② `maafw-failure-clean-29KB.log`（29.2 KB / 227 行）—— 纯故障会话日志**\r\n\r\n在故障态下用最小复现脚本（「其他信息」B 小节）生成的干净 MaaFW 日志：\r\n只有一次控制器创建 + 抓帧，无其他时段噪声，可直接看到 `screencap_methods=64`\r\n与 `LDPlayerExtras` 的完整初始化过程。\r\n\r\n**③ 可选对照：`normal-session-excerpt.log`（4.8 KB）**\r\n\r\n同版本、同安装、同 `screencap_methods=64 + config.extras.ld` 的**正常**会话摘录\r\n（2026-10-16 16:27–16:51）：控制器创建 + 高命中（`TeamlistOpen` 0.993992 / `LimboEntry` 0.992873）\r\n+ `entry=Limbo` `ret=true`。与 ① 对照即可看出\"同配置、时好时坏\"。\r\n\r\n关键行（原文摘录）：\r\n\r\n```\r\n[MaaAdbControllerCreate] [adb_path=E:/leidian/LDPlayer9/adb.exe] [address=emulator-5554]\r\n  [screencap_methods=64] [input_methods=18446744073709551607]\r\n  [config={\"extras\":{\"ld\":{\"enable\":true,\"index\":0,\"path\":\"E:/leidian/LDPlayer9\",\"pid\":15156}}}]\r\n\r\n[ScreencapAgent::ScreencapAgent] [methods=64]\r\n  [method_set=[\"MuMuPlayerExtras\",\"LDPlayerExtras\",\"AndrowsExtras\",\"AVDExtras\"]]\r\n\r\n[LDPlayerExtras::parse] [lib_path_=E:/leidian/LDPlayer9/ldopengl64] [ld_index_=0] [ld_pid_=15156] [info_parsed=true]\r\n[LDPlayerExtras::load_ld_library] Display resolution:  1920 x 1080\r\n[ScreencapAgent::speed_test] The fastest method is LDPlayerExtras [cost=24ms]\r\n[MtouchHelper::read_info] [display_width_=1920] [display_height_=1080] [xscale_=1.000000] [yscale_=1.000000] [orientation_=0]\r\n\r\n# 转折点：同一个模板几秒前还是 0.999211，此时连噪声峰都没有\r\n[20:28:06.152][TemplateMatcher::analyze] StartGame [all_results_=[]] [filtered_results_=[]] [best_result_=null]\r\n[20:28:06.174][TemplateMatcher::analyze] BluePochLogo [all_results_=[]] [filtered_results_=[]] [best_result_=null]\r\n[20:28:06.179][TemplateMatcher::analyze] Disclaimer [all_results_=[]] [filtered_results_=[]] [best_result_=null]\r\n\r\n# 故障期 OCR 乱码\r\n[20:29:56.998][OCRer::analyze] … [{\"box\":[675,30,304,19],\"score\":0.647483,\"text\":\"wh   ¿s   dc\"}]\r\n[20:29:58.411][OCRer::analyze] … [{\"box\":[675,31,305,19],\"score\":0.654212,\"text\":\"Wwhh   ¿s   dc\"}]\r\n\r\n# 后果\r\n[20:30:37.267][PipelineTask::run_next] Task timeout [pretask.name=ReturnMain] [duration_since(start_clock)=20588ms] [pretask.reco_timeout=20000ms]\r\n[20:30:37.368][Tasker::run_task] task end: [cb_detail={\"entry\":\"Awards\",…}] [ret=false]\r\n```\r\n\r\n> 说明：`orientation_=0`、`DisplayFrames` 尺寸也都\"正常\"，与帧的实际方向不一致 ——\r\n> 与 #1544 的结论一致（`DisplayFrames r` 是显示器旋转，坐标变换需要的是相对方向，\r\n> 对非 orientationAware 设备两者并不一致）。\r\n\r\n### Pipeline JSON\r\n\r\n```\r\n不适用：与具体节点配置无关。同一批 pipeline / 模板在 2026-10-16 16:27 会话中\r\n命中 0.993992，在 20:27:44 会话中命中 0.999211，说明模板本身没有问题。\r\n```\r\n\r\n### 崩溃 Dump 文件\r\n\r\n```\r\n不适用（非崩溃问题）。\r\n```\r\n\r\n### Draw 调试图片\r\n\r\n```\r\n未开启（config/maa_option.json 中 \"save_draw\": false），debug/vision/ 为空。\r\n作为替代，本 issue 在\"其他信息\"中提供两张**原始抓帧**（同一时刻的 extras 帧与 adb 真值）\r\n以及量化相关性，比 draw 图更直接地证明帧几何错误。\r\n```\r\n\r\n### 模板图片\r\n\r\n```\r\n不适用：模板在正常会话中命中 0.993992 / 0.999211，问题不在模板。\r\n```\r\n\r\n### 其他信息 / Additional Information\r\n\r\n### A. 量化证据：同一时刻两路抓帧对照（故障态，两次独立测量）\r\n\r\n- **A** = 现状：`screencap_methods=64`（仅 EmulatorExtras）+ `config.extras.ld` → `LDPlayerExtras`\r\n- **B** = 地面真值：`adb exec-out screencap -p`（Android 自己的截图，完全绕开 MaaFW）\r\n\r\n统一缩放到 A 的尺寸（1280×720）后计算灰度归一化互相关：\r\n\r\n| 比较 | 2026-10-16 20:2x | 2026-10-16 20:3x |\r\n| --- | --- | --- |\r\n| `NCC(A, B)` | −0.0206 | +0.0459 |\r\n| **`NCC(A, rot180(B))`** | **0.8566** | **0.8013** |\r\n| `NCC(A, flip_v(B))` | 0.0503 | −0.0694 |\r\n| `NCC(A, flip_h(B))` | — | +0.0460 |\r\n| 参照：同通道重复抓帧 `NCC(A, A2)` | 0.9403（同向噪声基线） | — |\r\n\r\n结论：\r\n1. A 相对真值**整体旋转 180°**；\r\n2. 由源码 `A = cv::flip(cap(), 0)` 反推：`cap()` 返回的是**水平镜像**缓冲\r\n   （`cap() = rot180(A) = flip_h(B)`），而 MaaFW 按\"自底向上\"的假设做了**垂直**翻转\r\n   → 两轴都错 → 净 180°；\r\n3. **B 完全正常**，说明模板、缩放、识别链路都没问题，问题被限定在 `LDPlayerExtras`\r\n   这条通道的帧几何上。\r\n\r\n两张抓帧（同一时刻，左＝A 倒置，右＝B 正立）：\r\n> 两张对照截图：`shot_A_extras.png`（extras 抓帧，倒置）与\r\n> `shot_B_adb.png`（同一时刻 adb 真值，正立）。\r\n> 因命令行工具无法上传二进制附件，随后以评论形式补充。\r\n\r\n### B. 最小复现脚本（可在故障态直接量化，无需跑识别链路）\r\n\r\n```python\r\nimport os, subprocess\r\nfrom pathlib import Path\r\nimport numpy as np\r\nfrom PIL import Image\r\n\r\nROOT = Path(r\"<M9A 安装目录>\")                     # 内含 maafw/ 与 python/\r\nos.environ.setdefault(\"MAAFW_BINARY_PATH\", str(ROOT / \"maafw\"))   # 必须在 import maa 之前\r\n\r\nfrom maa.controller import AdbController\r\n# 需要一份干净的 MaaFW 日志时：from maa.toolkit import Toolkit\r\n# Toolkit.init_option(<user_dir>, {\"logging\": True})  → 日志落在 <user_dir>/debug/maafw.log\r\n\r\nADB, LDCONSOLE = r\"E:/leidian/LDPlayer9/adb.exe\", r\"E:\\leidian\\LDPlayer9\\ldconsole.exe\"\r\nLD_PATH, ADDR = r\"E:/leidian/LDPlayer9\", \"emulator-5554\"\r\nINPUT_ALL = 18446744073709551607        # 除 EmulatorExtras 外全部（与 MXU 实际传入一致）\r\n\r\ndef ld_pid():\r\n    out = subprocess.run([LDCONSOLE, \"list2\"], capture_output=True, text=True,\r\n                         encoding=\"utf-8\", errors=\"replace\").stdout\r\n    for line in out.splitlines():\r\n        p = [x.strip() for x in line.split(\",\")]\r\n        if len(p) >= 7 and p[0] == \"0\":\r\n            return int(p[6])                # 第 7 个字段 = vboxPid\r\n    raise RuntimeError(out)\r\n\r\n# A：现状（extras）\r\ncfg = {\"extras\": {\"ld\": {\"enable\": True, \"index\": 0, \"path\": LD_PATH, \"pid\": ld_pid()}}}\r\nctl = AdbController(ADB, ADDR, 64, INPUT_ALL, cfg, str(ROOT / \"maafw\" / \"MaaAgentBinary\"))\r\nassert ctl.post_connection().wait().succeeded\r\nA = ctl.post_screencap().wait().get()\r\n\r\n# B：真值（纯 adb，绕开 MaaFW）\r\npng = subprocess.run([ADB, \"-s\", ADDR, \"exec-out\", \"screencap\", \"-p\"], capture_output=True).stdout\r\nPath(\"truth.png\").write_bytes(png)\r\nB = np.array(Image.open(\"truth.png\").convert(\"RGB\").resize((A.shape[1], A.shape[0]), Image.LANCZOS))[:, :, ::-1]\r\n\r\ng = lambda im: im.astype(np.float32).mean(axis=2)[::3, ::3]\r\ndef ncc(x, y):\r\n    x, y = x - x.mean(), y - y.mean()\r\n    return float((x * y).sum() / (np.sqrt((x * x).sum()) * np.sqrt((y * y).sum())))\r\n\r\nprint(\"NCC(A, B)        =\", ncc(g(A), g(B)))\r\nprint(\"NCC(A, rot180(B))=\", ncc(g(A), g(B[::-1, ::-1])))\r\n```\r\n\r\n### C. 源码定位\r\n\r\n`source/MaaAdbControlUnit/EmulatorExtras/LDPlayerExtras.cpp`：\r\n\r\n```cpp\r\nstd::optional<cv::Mat> LDPlayerExtras::screencap()\r\n{\r\n    void* data = ld_handle_->cap();                        // 雷电私有 ldopengl64 抓帧\r\n    cv::Mat raw(display_height_, display_width_, CV_8UC3, data);\r\n    cv::Mat dst;\r\n    cv::flip(raw, dst, 0);                                 // ← 无条件垂直翻转，无探测、无校验\r\n    return dst;\r\n}\r\n\r\nbool LDPlayerExtras::load_ld_library()\r\n{\r\n    auto resolution_opt = device_info_->request_resolution();\r\n    display_width_  = resolution_opt->w;                   // ← 只在 init 时取一次，之后冻结\r\n    display_height_ = resolution_opt->h;\r\n}\r\n```\r\n\r\n配套地，雷电设备探测只给出 `screencap_methods = 64`：\r\n\r\n| 探测调用 | name | screencap_methods | config |\r\n| --- | --- | --- | --- |\r\n| `MaaToolkitAdbDeviceFind()`（客户端默认） | `雷电模拟器-LDPlayer` | `64` → 仅 `[EmulatorExtras]` | `{extras:{ld:{enable:true,index:0,path:E:/leidian/LDPlayer9,pid:…}}}` |\r\n| `MaaToolkitAdbDeviceFind(<雷电 adb>)` | `emulator-5554-…` | `18446744073709551559` → `[EncodeToFileAndPull, Encode, RawWithGzip, EmulatorExtras]` | `{}` |\r\n\r\n（`18446744073709551559 = 0xFFFF_FFFF_FFFF_FFC7`，即文档中的\"默认集合\"。\r\n注意第二条因为 `config` 为空，extras 会被 `extras.ld.enable is false, ignore` 忽略并\r\n自动降级到 ADB 截图 —— 那条路径**恰好能正常工作**。）\r\n\r\n### D. 为什么现有修复覆盖不到这个 case\r\n\r\nv5.14.3 已包含这一族问题的两次修复，但它们**都依赖\"截图尺寸发生变化\"**：\r\n\r\n- #1544（已合入 v5.14.3）修 orientation 命令本身；\r\n- #1553（已合入 v5.14.3）\"截图尺寸变化后重新解析 wait_freezes 的 ROI\"；\r\n- #1555（未合并，正文写明只处理 \"an **exact 90-degree** screenshot-size swap\"）。\r\n\r\n而 180° 翻转**尺寸完全不变**（1920×1080 → 1920×1080），\r\n既不会触发 `wait_freezes` 的 ROI 重解析，也不会被任何尺寸检查捕获。\r\n\r\n### E. 建议（供参考，不坚持具体实现）\r\n\r\n1. **`LDPlayerExtras::screencap()` 不应无条件 `cv::flip(..., 0)`。**\r\n   建议按 LDPlayer 版本 / 渲染模式探测实际缓冲布局，或提供配置项\r\n   （例如 `extras.ld.flip` / `extras.ld.orientation`），让客户端/资源作者在异常环境下自救。\r\n   本 issue 的数据表明同一安装**时好时坏**，且触发点已明确：\r\n   游戏从启动页切到正式界面时（显示方向切换）发生翻转，之后不再自行恢复，\r\n   只有重启模拟器才能复位 —— 这更像\"抓帧缓冲区布局随渲染状态切换而变\"，\r\n   而不是一次性配置错误。\r\n2. **雷电设备探测不应只给出 `screencap_methods = 64`。**\r\n   官方文档自己标注 EmulatorExtras「兼容性：低」，但在雷电这条路径上它是**唯一**方式、\r\n   没有任何 ADB 兜底：一旦该通道行为异常就是 100% 报废（本次即如此）。\r\n   建议返回带 ADB 兜底的掩码（例如上面 `specified_adb` 路径给出的 `0xFFFFFFFFFFFFFFC7`），\r\n   或在 extras `init()` / `screencap()` 异常时自动降级。\r\n3. **控制器层提供截图几何校正开关**（翻转/旋转）：私有模拟器抓帧 API 的行为无法完全保证，\r\n   把校正能力暴露出来比逐个打补丁更稳。\r\n\r\n### F. 环境\r\n\r\n- OS：Windows 10（Build 26300.9711，DisplayVersion 26H2）\r\n- MaaFramework：v5.14.3（2026-10-10 release；日志 `Built at Oct 10 2026 06:20:37`，Windows x64）\r\n- 客户端：MXU（`PI_CLIENT_VERSION=2.7.1`），PI `v4.12.1`\r\n- 模拟器：雷电 9.5.39.0（注册表 `Version=0900053900`），实例 0\r\n  - 显示：平板版 1920×1080 DPI 280，60 FPS\r\n  - adb：`E:/leidian/LDPlayer9/adb.exe`，地址 `emulator-5554`\r\n  - `ldopengl64.dll` 存在且加载成功（`info_parsed=true`）\r\n- Agent：M9A（`PI_RESOURCE={\"name\":\"官服\",\"path\":[\"./resource/base\"]}`）\r\n\r\n### G. 关联 issue\r\n\r\n- #1555 —— `wait_freezes` 全屏 90° 旋转（未合并；只处理尺寸互换）\r\n- #1553 —— 截图尺寸变化后重解析 `wait_freezes` ROI（已合入 v5.14.3）\r\n- #1544 —— Android 13+ orientation 命令必然失败（已合入 v5.14.3；文中明确\"显示器旋转 ≠ 触控方向\"）\r\n- #646 —— 任务启动后竖屏切横屏导致点击位置错误（**OPEN**，模拟器：雷电）\r\n- #1000 —— 运行时屏幕旋转后识别正确但点击位置错误（MuMu12，1920×1080 DPI 280 60FPS，同配置）\r\n- #1080 —— 竖屏下触控 AutoDetect 点击位置不符预期（OPEN）\r\n- #782 —— 「Wrong ocr_result size」：日志中同样是 `LDPlayerExtras.cpp` 抓帧后 OCR 全空\r\n- #415 —— 雷电竖屏分辨率下截图为雪花\r\n- #827 —— 使用 `FindAdbDevice` 返回的 `ScreencapMethods` 连接雷电会失败\r\n",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1562/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1562/timeline",
+      "performed_via_github_app": null,
+      "state_reason": null,
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1405",
+      "id": 4910308008,
+      "node_id": "I_kwDOJavsOs8AAAABJK1aqA",
+      "number": 1405,
+      "title": "自动扫描adb设备问题",
+      "user": {
+        "login": "Windsland52",
+        "id": 86581225,
+        "node_id": "MDQ6VXNlcjg2NTgxMjI1",
+        "avatar_url": "https://avatars.githubusercontent.com/u/86581225?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/Windsland52",
+        "html_url": "https://github.com/Windsland52",
+        "followers_url": "https://api.github.com/users/Windsland52/followers",
+        "following_url": "https://api.github.com/users/Windsland52/following{/other_user}",
+        "gists_url": "https://api.github.com/users/Windsland52/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/Windsland52/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/Windsland52/subscriptions",
+        "organizations_url": "https://api.github.com/users/Windsland52/orgs",
+        "repos_url": "https://api.github.com/users/Windsland52/repos",
+        "events_url": "https://api.github.com/users/Windsland52/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/Windsland52/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+        {
+          "id": 5426759732,
+          "node_id": "LA_kwDOJavsOs8AAAABQ3XINA",
+          "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/labels/bug",
+          "name": "bug",
+          "color": "d73a4a",
+          "default": true,
+          "description": "Something isn't working",
+          "archived_at": null,
+          "archived_by": null
+        }
+      ],
+      "state": "open",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 0,
+      "created_at": "2026-07-17T10:08:43Z",
+      "updated_at": "2026-07-17T10:08:43Z",
+      "closed_at": null,
+      "assignee": null,
+      "author_association": "MEMBER",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\n把 WSABuilds 判断成 腾讯应用宝 了\n\n```json\n{\n    \"resource\": \"官服\",\n    \"controller\": \"ADB\",\n    \"adb\": {\n        \"adb_path\": \"C:/Users/21153/AppData/Local/Microsoft/WinGet/Packages/Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe/platform-tools/adb.exe\",\n        \"address\": \"127.0.0.1:58526\",\n        \"screencap\": \"64\",\n        \"input\": \"8\",\n        \"config\": {\n            \"extras\": {\n                \"androws\": {\n                    \"enable\": true\n                }\n            }\n        }\n    },\n    \"task\": [\n        {\n            \"name\": \"活动代币刷取\",\n            \"option\": {\n                \"复刻模式\": \"Yes\"\n            },\n            \"__key\": \"83d53252-bcfd-4900-b1ac-c4b194022b19\"\n        }\n    ]\n}\n```\n\n还有之前mumu连接出问题的时候config也是这样\n\n### MaaFramework 版本 / Version\n\nv5.12.1\n\n### 日志文件 / Log Files\n\n[maafw.log](https://github.com/user-attachments/files/30120134/maafw.log)\n\n### Pipeline JSON\n\n```json\n\n```\n\n### 崩溃 Dump 文件 / Crash Dump (仅崩溃问题 / Crash only)\n\n_No response_\n\n### Draw 调试图片 / Draw Debug Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 模板图片 / Template Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 其他信息 / Additional Information\n\n_No response_",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1405/timeline",
+      "performed_via_github_app": null,
+      "state_reason": null,
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/415",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/415/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/415/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/415/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/415",
+      "id": 2668144397,
+      "node_id": "I_kwDOJavsOs6fCKcN",
+      "number": 415,
+      "title": "雷电模拟器竖屏分辨率的情况下截图为雪花",
+      "user": {
+        "login": "Stickboy210",
+        "id": 122878073,
+        "node_id": "U_kgDOB1L4eQ",
+        "avatar_url": "https://avatars.githubusercontent.com/u/122878073?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/Stickboy210",
+        "html_url": "https://github.com/Stickboy210",
+        "followers_url": "https://api.github.com/users/Stickboy210/followers",
+        "following_url": "https://api.github.com/users/Stickboy210/following{/other_user}",
+        "gists_url": "https://api.github.com/users/Stickboy210/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/Stickboy210/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/Stickboy210/subscriptions",
+        "organizations_url": "https://api.github.com/users/Stickboy210/orgs",
+        "repos_url": "https://api.github.com/users/Stickboy210/repos",
+        "events_url": "https://api.github.com/users/Stickboy210/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/Stickboy210/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+
+      ],
+      "state": "open",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 46,
+      "created_at": "2024-11-18T11:01:27Z",
+      "updated_at": "2025-05-20T16:19:39Z",
+      "closed_at": null,
+      "assignee": null,
+      "author_association": "NONE",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "用MaaDebugger是可以在雷电模拟器上跑的，但是用MaaPiCli直接跑就会一直识别不到图像，是哪里设置有问题吗（）",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/415/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/415/timeline",
+      "performed_via_github_app": null,
+      "state_reason": null,
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1539",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1539/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1539/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1539/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1539",
+      "id": 5706689308,
+      "node_id": "I_kwDOJavsOs8AAAABVCUrHA",
+      "number": 1539,
+      "title": "功能建议：新增 HarmonyOS NEXT (HDC) 控制器",
+      "user": {
+        "login": "cocobrime",
+        "id": 8913277,
+        "node_id": "MDQ6VXNlcjg5MTMyNzc=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/8913277?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/cocobrime",
+        "html_url": "https://github.com/cocobrime",
+        "followers_url": "https://api.github.com/users/cocobrime/followers",
+        "following_url": "https://api.github.com/users/cocobrime/following{/other_user}",
+        "gists_url": "https://api.github.com/users/cocobrime/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/cocobrime/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/cocobrime/subscriptions",
+        "organizations_url": "https://api.github.com/users/cocobrime/orgs",
+        "repos_url": "https://api.github.com/users/cocobrime/repos",
+        "events_url": "https://api.github.com/users/cocobrime/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/cocobrime/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+        {
+          "id": 5426759752,
+          "node_id": "LA_kwDOJavsOs8AAAABQ3XISA",
+          "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/labels/enhancement",
+          "name": "enhancement",
+          "color": "a2eeef",
+          "default": true,
+          "description": "New feature or request",
+          "archived_at": null,
+          "archived_by": null
+        }
+      ],
+      "state": "closed",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 10,
+      "created_at": "2026-10-05T05:00:41Z",
+      "updated_at": "2026-12-08T12:57:41Z",
+      "closed_at": "2026-12-08T12:57:22Z",
+      "assignee": null,
+      "author_association": "CONTRIBUTOR",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": {
+        "id": 5,
+        "name": "Done",
+        "category": "completed"
+      },
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "### 功能描述 / Feature Description\n\n希望为 MaaFramework 新增 HarmonyOS NEXT 设备控制器（基于 HDC 传输层），完全对齐现有Win32 / Adb 控制器的 method-flags 模式。\n\n## 现状\n\nHarmonyOS NEXT（纯血鸿蒙）不再兼容 Android，ADB 无法使用，设备控制只能通过HDC（HarmonyOS Device Connector，开源实现：openharmony/developtools_hdc，Apache-2.0）。\n目前 MaaFramework 的控制单元（Adb/Win32/Linux/macOS/PlayCover/AndroidNative 等）均无法连接鸿蒙 NEXT 设备，集成方只能各自退回 Custom Controller 重复造轮子。\n\n## 可行性（设备端原语已全部验证）\n\n社区先行实践 ziguiway/hmnextauto（基于 hdc + 系统内置 uitest 的 Python 自动化框架）已验证以下原语均可在真机稳定工作：\n\n| 能力 | 鸿蒙侧实现 |\n| --- | --- |\n| 连接/发现 | `hdc list targets`（支持 `-s host:port` 远程设备） |\n| 截图 | `hdc shell snapshot_display -f /data/local/tmp/x.jpeg` + `hdc file recv`（另有 `uitest screenCap` 高清慢速版） |\n| 点击/滑动 | `hdc shell uitest uiInput click x y` / `uitest uiInput swipe x1 y1 x2 y2 speed` |\n| 按键/文本 | `uitest uiInput keyEvent <code>` / `uitest uiInput inputText x y \"text\"` |\n| 启停应用 | `hdc shell aa start -a <ability> -b <bundle>` / `aa force-stop <bundle>` |\n| 端口转发 | `hdc fport tcp:L tcp:R`（对标 adb forward，为常驻 agent 留通道） |\n\n## 方案设计\n\n完全对齐现有 Win32/Adb 控制器模式（screencap_method + input_method 位标志）：\n\n- 新增 `MaaHdcControllerCreate(hdc_path, hdc_serial, screencap_methods, input_methods, config, agent_path)`，hdc 二进制由集成方提供（与 adb_path 同模式，不随框架分发）\n- `MaaHdcScreencapMethod`：`SnapshotDisplayAndRecv` | `ScreenCap` \n- `MaaHdcInputMethod`：`HdcShell`（uitest uiInput，兼容性最高）\n- 控制单元为独立插件库 `MaaHdcControlUnit`（LibraryHolder 动态加载，同现有模式，侵入面小）\n- **零新增依赖**：仅 spawn hdc CLI 与调用文档化的系统工具，无任何第三方代码引入，\n\n## 想请教的问题\n\n1. API 形态（hdc_path + 方法位标志 + config JSON）是否符合预期？config 里放 hdc server host/port（远程设备场景）是否合理？\n2. 命名倾向 `HdcController`（与 AdbController 以传输层工具命名的惯例对齐），还是 `HarmonyOSController`？\n\n可能涉及的人员：@MistEO @litwak913 @mx6436\n\n### MaaFramework 版本 / Version\n\nv5.14.2\n\n### 其他信息 / Additional Information\n\n参考与依据：\n- hdc 开源实现（Apache-2.0）：https://github.com/openharmony/developtools_hdc\n- 鸿蒙设备端先行实践（原语验证来源）：https://github.com/ziguiway/hmnextauto\n  及其上游 https://github.com/codematrixer/hmdriver2\n- 提案前已确认：本仓库及全 GitHub 无 \"MaaFramework + 鸿蒙\" 相关 issue/PR，无重复提案\n- MaaFramework 版本：v5.14.2",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1539/reactions",
+        "total_count": 1,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 1
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1539/timeline",
+      "performed_via_github_app": null,
+      "state_reason": "completed",
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1271",
+      "id": 4267330473,
+      "node_id": "I_kwDOJavsOs7-Wkup",
+      "number": 1271,
+      "title": "完善 Custom Controller 支持",
+      "user": {
+        "login": "Zwlin98",
+        "id": 25346046,
+        "node_id": "MDQ6VXNlcjI1MzQ2MDQ2",
+        "avatar_url": "https://avatars.githubusercontent.com/u/25346046?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/Zwlin98",
+        "html_url": "https://github.com/Zwlin98",
+        "followers_url": "https://api.github.com/users/Zwlin98/followers",
+        "following_url": "https://api.github.com/users/Zwlin98/following{/other_user}",
+        "gists_url": "https://api.github.com/users/Zwlin98/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/Zwlin98/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/Zwlin98/subscriptions",
+        "organizations_url": "https://api.github.com/users/Zwlin98/orgs",
+        "repos_url": "https://api.github.com/users/Zwlin98/repos",
+        "events_url": "https://api.github.com/users/Zwlin98/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/Zwlin98/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+        {
+          "id": 5426759752,
+          "node_id": "LA_kwDOJavsOs8AAAABQ3XISA",
+          "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/labels/enhancement",
+          "name": "enhancement",
+          "color": "a2eeef",
+          "default": true,
+          "description": "New feature or request",
+          "archived_at": null,
+          "archived_by": null
+        }
+      ],
+      "state": "open",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 2,
+      "created_at": "2026-04-15T08:15:29Z",
+      "updated_at": "2026-04-15T14:32:18Z",
+      "closed_at": null,
+      "assignee": null,
+      "author_association": "NONE",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "### 功能描述 / Feature Description\n\n# Feature Request: 完善 Custom Controller 支持\n\n## 问题\n\nMaaFramework 通过 `MaaCustomControllerCreate` C API 和各语言 binding 的 `CustomController` 基类，支持在同一进程内实现自定义控制器。但这个能力无法跨进程使用：\n\n- **Agent 子进程**（通过 `AgentServer`）只能注册 Custom Recognition 和 Custom Action，**不能注册 Controller**\n- **PI V2** 的 `controller.type` 只有 6 种内置类型（`Adb | Win32 | MacOS | PlayCover | Gamepad | WlRoots`），没有 `Custom`\n\n结果是：使用自定义控制器的项目既不能通过 `interface.json` 声明控制器，也不能通过 agent 子进程提供控制器实现，**无法使用任何 PI Client**（MaaPiCli、MFAWPF、MFAA 等）。只能自己写入口程序。\n\n## 使用场景\n\n- **远程控制**：控制端和被控端不在同一台机器，控制器通过 RPC 转发截图和输入操作（如从 Linux 控制 Windows 桌面应用，无法走 Adb/Win32）\n- **自定义设备**：嵌入式设备、工业屏等，截图和输入走私有协议\n- **CI Mock**：Pipeline 验证环节使用 Mock 控制器，不依赖真实设备\n\n这些场景的 pipeline / resource / task / option 和内置控制器完全一样，只有控制器的创建方式不同。\n\n## 需要的改动\n\n### 1. Framework：AgentServer 支持注册 Controller\n\n现有 `AgentServer` 支持：\n- `register_custom_recognition(name, recognition)` — 注册识别器\n- `register_custom_action(name, action)` — 注册动作\n\n需要新增类似能力，让 agent 子进程可以通过 socket 提供控制器实现（screencap、click、swipe 等回调），PI Client 侧通过 `MaaCustomControllerCreate` 创建对应的 controller handle。\n\n### 2. PI V2：controller.type 新增 \"Custom\"\n\n`interface.json` 示例：\n\n```jsonc\n\"controller\": [\n    {\n        \"name\": \"RemoteDevice\",\n        \"label\": \"远程设备\",\n        \"type\": \"Custom\",\n        \"custom\": {\n            \"child_exec\": \"python\",\n            \"child_args\": [\"./my_controller.py\", \"--addr\", \"192.168.1.100:50051\"]\n        },\n        \"display_short_side\": 720\n    }\n]\n```\n\n`custom` 块复用 `agent` 的 `child_exec` / `child_args` 约定。PI Client 启动子进程时追加连接标识，子进程通过该标识注册控制器回调。整体模式和 agent 注册识别/动作一致，只是注册的对象变成控制器。\n\n## 用户体验\n\n- 项目在 `interface.json` 中声明 Custom 控制器，和声明 Adb / Win32 一样\n- 用户打开 MFAWPF 等 PI Client，能看到并选择 Custom 控制器\n- 选中后 PI Client 自动启动子进程、完成控制器注册、加载资源、跑任务\n- task / option / preset / resource 等现有功能全部正常工作\n\n## 兼容性\n\n- 不使用 `\"type\": \"Custom\"` 的项目完全不受影响\n- 旧版 PI Client 遇到未知 type 会解析失败（现有行为：`Invalid Controller Type` → 整个 interface.json 加载失败）。如果项目需要同时兼容旧版 Client，可以在 `interface.json` 中同时声明内置控制器和 Custom 控制器，或通过 `import` 拆分\n- 不改现有 6 种内置控制器的行为\n- 不改 pipeline / resource / task / option 协议\n\n\n### MaaFramework 版本 / Version\n\nv5.10.1\n\n### 其他信息 / Additional Information\n\n_No response_",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1271/timeline",
+      "performed_via_github_app": null,
+      "state_reason": null,
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1521",
+      "id": 5618925254,
+      "node_id": "I_kwDOJavsOs8AAAABTun-xg",
+      "number": 1521,
+      "title": "ScreencapRawWithGzip: an empty screencap output makes gzip::decompress loop forever, and the controller can then never be destroyed",
+      "user": {
+        "login": "aviz",
+        "id": 2520726,
+        "node_id": "MDQ6VXNlcjI1MjA3MjY=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/2520726?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/aviz",
+        "html_url": "https://github.com/aviz",
+        "followers_url": "https://api.github.com/users/aviz/followers",
+        "following_url": "https://api.github.com/users/aviz/following{/other_user}",
+        "gists_url": "https://api.github.com/users/aviz/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/aviz/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/aviz/subscriptions",
+        "organizations_url": "https://api.github.com/users/aviz/orgs",
+        "repos_url": "https://api.github.com/users/aviz/repos",
+        "events_url": "https://api.github.com/users/aviz/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/aviz/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+
+      ],
+      "state": "closed",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 1,
+      "created_at": "2026-09-28T17:53:12Z",
+      "updated_at": "2026-11-04T09:31:16Z",
+      "closed_at": "2026-11-04T09:31:16Z",
+      "assignee": null,
+      "author_association": "NONE",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\n**Expected:** when a screencap command produces no output, `ScreencapRawWithGzip::screencap()` fails that screencap, and the controller carries on or retries.\n\n**Actual:** the empty output goes to `ScreencapHelper::process_data` → `decode_gzip` → `gzip::decompress(buffer.c_str(), 0)`, and that call never returns. With `size == 0`:\n\n```cpp\n// 3rdparty/include/gzip/decompress.hpp\ninflate_s.avail_in = static_cast<unsigned int>(size);          // 0\nstd::size_t size_uncompressed = 0;\ndo {\n    std::size_t resize_to = size_uncompressed + 2 * size;       // 0\n    output.resize(resize_to);\n    inflate_s.avail_out = static_cast<unsigned int>(2 * size);  // 0\n    ...\n    int ret = inflate(&inflate_s, Z_FINISH);                    // Z_BUF_ERROR, no progress\n    ...\n    size_uncompressed += (2 * size - inflate_s.avail_out);      // += 0\n} while (inflate_s.avail_out == 0);                             // always true\n```\n\n`avail_out` is 0 on every pass, so the loop spins at 100% of one core forever. What follows from it:\n- The controller's action thread never finishes the screencap, so every task waiting on it hangs.\n- `post_stop` does not free it.\n- `MaaControllerDestroy` joins that action thread (`~ControllerAgent` → `~AsyncRunner` → `std::thread::join`), so the thread that destroys the controller is blocked forever as well. Only restarting the process recovers.\n\n**Minimal repro, no device needed.** It uses the vendored header unchanged, compiled against both v5.13.0 and v5.14.1 (`decompress.hpp` is identical in the two):\n\n```cpp\n// repro.cpp\n#include <gzip/decompress.hpp>\n#include <string>\nint main() { std::string s; gzip::decompress(s.data(), s.size()); }  // never returns\n```\n\n```sh\nclang++ -std=c++17 -I<MaaFramework>/3rdparty/include repro.cpp -lz -o repro\ntimeout 3 ./repro; echo $?   # 124: killed by the timeout\n```\n\n**Suggested fix.** In `gzip::Decompressor::decompress`, before `inflateInit2`:\n\n```cpp\nif (size == 0) {\n    return false;\n}\n```\n\nWith this guard the repro returns at once. An `if (buffer.empty()) return std::nullopt;` at the top of `ScreencapHelper::decode_gzip` would also cover it.\n\nA smaller issue in the same file: `gzip::decompress()` ignores the `bool` that `Decompressor::decompress` returns. On invalid input it hands back a zero-filled string of `2 * size` bytes (16 bytes for an 8-byte input) instead of an empty one. `decode_raw` rejects that afterwards, but an empty result on failure would be safer.\n\n**How we hit it in practice:** macOS arm64, BlueStacks over `adb` TCP, `AdbController` with the RawWithGzip screencap. The emulator had stalled: the previous screencap took 236 s and exited with an error (maybe related to #1364). The retry exited cleanly with zero bytes.\n\n### MaaFramework 版本 / Version\n\nv5.13.0 (Python `maafw` 5.13.0), where we hit it. Reproduced with v5.14.1's `decompress.hpp`, and the same code is on `main`.\n\n### 日志文件 / Log Files\n\nExcerpt of `maafw.log` for the affected controller. The full log isn't attached because it holds our whole pipeline. The repro above needs no log.\n\n```\n[2026-09-28 18:48:28.682][WRN] ChildPipeIOStream::release() child exit with 383 [args_=[\"-s\",\"127.0.0.1:5665\",\"exec-out\",\"screencap | gzip -1\"]]\n[2026-09-28 18:48:28.682][DBG] UnitBase::startup_and_read_pipe [output.size()=262144] [duration=235755ms]\n[2026-09-28 18:48:28.682][ERR] UnitBase::startup_and_read_pipe child return error\n[2026-09-28 18:48:28.683][ERR] AdbControlUnitMgr::_screencap failed to screencap\n[2026-09-28 18:48:28.683][WRN] AdbControlUnitMgr::screencap re-screencap [j=0]\n[2026-09-28 18:48:53.788][DBG] UnitBase::startup_and_read_pipe [output.size()=0] [duration=25123ms]\n```\n\nAfter the last line, that controller's thread logged nothing more. A macOS `sample` of the process showed two threads stuck in every sample:\n- the action thread, in `ScreencapRawWithGzip::screencap` → `ScreencapHelper::process_data` → `decode_gzip` → `inflate`;\n- the thread that later destroyed the controller, in `MaaControllerDestroy` → `~ControllerAgent` → `~AsyncRunner` → `std::thread::join`.\n\n### Pipeline JSON\n\nNot related to any pipeline node.\n\n### 崩溃 Dump 文件 / Crash Dump\n\nNot a crash: a hang, with one core spinning.\n",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/reactions",
+        "total_count": 1,
+        "+1": 1,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1521/timeline",
+      "performed_via_github_app": null,
+      "state_reason": "completed",
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1364",
+      "id": 4644918748,
+      "node_id": "I_kwDOJavsOs8AAAABFNvV3A",
+      "number": 1364,
+      "title": "macOS 下 adb screencap 进程随机永久挂起，20 秒超时机制失效",
+      "user": {
+        "login": "cliveli",
+        "id": 9293336,
+        "node_id": "MDQ6VXNlcjkyOTMzMzY=",
+        "avatar_url": "https://avatars.githubusercontent.com/u/9293336?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/cliveli",
+        "html_url": "https://github.com/cliveli",
+        "followers_url": "https://api.github.com/users/cliveli/followers",
+        "following_url": "https://api.github.com/users/cliveli/following{/other_user}",
+        "gists_url": "https://api.github.com/users/cliveli/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/cliveli/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/cliveli/subscriptions",
+        "organizations_url": "https://api.github.com/users/cliveli/orgs",
+        "repos_url": "https://api.github.com/users/cliveli/repos",
+        "events_url": "https://api.github.com/users/cliveli/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/cliveli/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+        {
+          "id": 5426759732,
+          "node_id": "LA_kwDOJavsOs8AAAABQ3XINA",
+          "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/labels/bug",
+          "name": "bug",
+          "color": "d73a4a",
+          "default": true,
+          "description": "Something isn't working",
+          "archived_at": null,
+          "archived_by": null
+        }
+      ],
+      "state": "closed",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 2,
+      "created_at": "2026-06-11T23:22:46Z",
+      "updated_at": "2026-11-17T06:42:57Z",
+      "closed_at": "2026-11-17T06:42:57Z",
+      "assignee": null,
+      "author_association": "NONE",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\n环境\n\nOS: macOS 26.5.1 (ARM64)\n模拟器: MuMuPlayer\n截图方式: ScreencapRawWithGzip（exec-out screencap | gzip -1）\n复现概率: 随机，并发 adb 连接时更易触发\n\n\n问题描述\n使用 ScreencapRawWithGzip 截图时，子进程 adb 会随机永久挂起，始终不退出。startup_and_read_pipe 中设置的 20 秒超时完全不生效，导致任务永久卡死。\n\n调试过程\n1. 确认挂起的 adb 进程\nPID 41936: adb -s 127.0.0.1:16448 exec-out screencap | gzip -1\n# 已运行超过 9 分钟，无任何输出\n2. sample 确认 adb 阻塞在 read syscall\n4265 copy_to_file(int, int)  (in adb)\n  4265 read  (in libsystem_kernel.dylib)\n3. lsof 确认阻塞位置是 TCP socket，而非 stdout pipe\nfd 1   PIPE → stdout 给父进程  (未满，不是瓶颈)\nfd 3   TCP  localhost:54238 → localhost:5037 (ESTABLISHED)  ← 阻塞在此\n结论： 设备端 screencap（或 MuMu 的 adbd）挂起后既不产生数据，也不关闭连接。TCP 连接维持 ESTABLISHED 状态，adb 的 copy_to_file → read(fd=3) 因此永久阻塞。这不是 pipe buffer 死锁——stdout pipe 并未写满。\n\n超时机制为何失效\n```\ncpp// IOStream.cpp\nwhile (is_open() && duration_since(start_time) < timeout) {\n    auto data = read_once(...);   // ← 永久阻塞在 pin_.read() 内部\n    ...\n}\n```\n// 超时检查只在 read_once() 返回后才执行\n// 如果 read_once() 永远不返回，超时永远不会触发\nread_once 内部调用 pin_.read(buf, 128KB)，这是一个阻塞调用。当 adb 子进程自身阻塞在 read(fd=3) 时，它永远不向 pipe 写数据，父进程的 pin_.read 因此永远不返回，超时循环没有机会执行。\n\n建议修复方案\n在独立线程中执行读取，使超时可以通过强杀子进程来真正中断阻塞：\n```\ncppstd::optional<std::string> UnitBase::startup_and_read_pipe(\n    const ProcessArgv& argv, std::chrono::milliseconds timeout)\n{\n    ChildPipeIOStream ios(argv.exec, argv.args);\n\n    auto future = std::async(std::launch::async, [&ios, timeout]() {\n        return ios.read(timeout);\n    });\n\n    if (future.wait_for(timeout + std::chrono::milliseconds(500))\n            == std::future_status::timeout) {\n        LogError << \"screencap timeout, killing child\" << VAR(argv.exec);\n        ios.release();  // SIGKILL adb → read(fd=3) 立即中断 → pipe EOF → 读取线程解除阻塞\n    }\n\n    std::string output = future.get();\n    bool ret = ios.release();\n    ...\n}\n```\nios.release() 向 adb 进程发送 SIGKILL，adb 退出后 stdout pipe 产生 EOF，父进程中阻塞的 pin_.read() 立即返回，读取线程正常结束。\n\n### MaaFramework 版本 / Version\n\n5.10.5\n\n### 日志文件 / Log Files\n\n```\n[2026-06-12 08:51:10.618][DBG][Px38921][Tx49310][ChildPipeIOStream.cpp][L84][MaaNS::ChildPipeIOStream::ChildPipeIOStream(const std::filesystem::path &, const std::vector<os_string> &, bool)] [exec_=/Applications/MuMuPlayer.app/Contents/MacOS/MuMuEmulator.app/Contents/MacOS/tools/adb] [args_=[\"-s\",\"127.0.0.1:16384\",\"exec-out\",\"screencap | gzip -1\"]] [child_.id()=40729]\n```\n### Pipeline JSON\n\n```json\n\n```\n\n### 崩溃 Dump 文件 / Crash Dump (仅崩溃问题 / Crash only)\n\n_No response_\n\n### Draw 调试图片 / Draw Debug Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 模板图片 / Template Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 其他信息 / Additional Information\n\n_No response_",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/timeline",
+      "performed_via_github_app": null,
+      "state_reason": "completed",
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1588",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1588/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1588/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1588/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1588",
+      "id": 6028713821,
+      "node_id": "I_kwDOJavsOs8AAAABZ1bfXQ",
+      "number": 1588,
+      "title": "MPE使用RawByNetcat截图方式连接手机连接失败或闪退",
+      "user": {
+        "login": "Mo1moYi",
+        "id": 144868840,
+        "node_id": "U_kgDOCKKF6A",
+        "avatar_url": "https://avatars.githubusercontent.com/u/144868840?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/Mo1moYi",
+        "html_url": "https://github.com/Mo1moYi",
+        "followers_url": "https://api.github.com/users/Mo1moYi/followers",
+        "following_url": "https://api.github.com/users/Mo1moYi/following{/other_user}",
+        "gists_url": "https://api.github.com/users/Mo1moYi/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/Mo1moYi/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/Mo1moYi/subscriptions",
+        "organizations_url": "https://api.github.com/users/Mo1moYi/orgs",
+        "repos_url": "https://api.github.com/users/Mo1moYi/repos",
+        "events_url": "https://api.github.com/users/Mo1moYi/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/Mo1moYi/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+        {
+          "id": 5426759732,
+          "node_id": "LA_kwDOJavsOs8AAAABQ3XINA",
+          "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/labels/bug",
+          "name": "bug",
+          "color": "d73a4a",
+          "default": true,
+          "description": "Something isn't working",
+          "archived_at": null,
+          "archived_by": null
+        }
+      ],
+      "state": "closed",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 1,
+      "created_at": "2026-10-25T20:06:09Z",
+      "updated_at": "2026-11-11T06:00:02Z",
+      "closed_at": "2026-11-11T06:00:02Z",
+      "assignee": null,
+      "author_association": "NONE",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\nMPE使用RawByNetcat截图方式用usb有线连接手机，导致连接失败。\nMPE使用RawByNetcat截图方式用无线调试连接手机，导致MPE闪退。\nMPE使用RawByNetcat截图方式连接mumu模拟器连接成功。\n好像是source/MaaAdbControlUnit/Screencap/RawByNetcat.cpp的问题。可能只适合模拟器。\n\n[maafw.log](https://github.com/user-attachments/files/33937973/maafw.log)\n\nbool ScreencapRawByNetcat::init()\n{\n    LogFunc;\n\n    auto addr_opt = request_netcat_address();\n    if (!addr_opt) {\n        return false;\n    }\n    netcat_address_ = std::move(*addr_opt);\n\n    auto serial_host = argv_replace_[\"{ADB_SERIAL}\"];\n    auto shp = serial_host.find(':');\n    std::string local = \"127.0.0.1\";\n    if (shp != std::string::npos) {\n        local = serial_host.substr(0, shp);\n    }\n\n    io_factory_ = std::make_shared<ServerSockIOFactory>(local, 0);\n\n    return true;\n}\n\n\n### MaaFramework 版本 / Version\n\n5.14.3\n\n### 日志文件 / Log Files\n\n[maafw.log](https://github.com/user-attachments/files/33938017/maafw.log)\n\n### Pipeline JSON\n\n```json\n\n```\n\n### 崩溃 Dump 文件 / Crash Dump (仅崩溃问题 / Crash only)\n\n_No response_\n\n### Draw 调试图片 / Draw Debug Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 模板图片 / Template Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 其他信息 / Additional Information\n\n_No response_",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1588/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1588/timeline",
+      "performed_via_github_app": null,
+      "state_reason": "completed",
+      "pinned_comment": null,
+      "score": 1.0
+    },
+    {
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1008",
+      "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+      "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1008/labels{/name}",
+      "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1008/comments",
+      "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1008/events",
+      "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1008",
+      "id": 3762920245,
+      "node_id": "I_kwDOJavsOs7gSZs1",
+      "number": 1008,
+      "title": "开发环境完全没问题，但测试环境不知道缺了啥，始终不执行，麻烦帮忙看一下谢谢",
+      "user": {
+        "login": "AlanFenix",
+        "id": 17558552,
+        "node_id": "MDQ6VXNlcjE3NTU4NTUy",
+        "avatar_url": "https://avatars.githubusercontent.com/u/17558552?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/AlanFenix",
+        "html_url": "https://github.com/AlanFenix",
+        "followers_url": "https://api.github.com/users/AlanFenix/followers",
+        "following_url": "https://api.github.com/users/AlanFenix/following{/other_user}",
+        "gists_url": "https://api.github.com/users/AlanFenix/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/AlanFenix/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/AlanFenix/subscriptions",
+        "organizations_url": "https://api.github.com/users/AlanFenix/orgs",
+        "repos_url": "https://api.github.com/users/AlanFenix/repos",
+        "events_url": "https://api.github.com/users/AlanFenix/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/AlanFenix/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "labels": [
+
+      ],
+      "state": "open",
+      "locked": false,
+      "assignees": [
+
+      ],
+      "milestone": null,
+      "comments": 5,
+      "created_at": "2025-12-26T07:22:33Z",
+      "updated_at": "2026-01-06T06:55:17Z",
+      "closed_at": null,
+      "assignee": null,
+      "author_association": "NONE",
+      "issue_field_values": [
+
+      ],
+      "type": null,
+      "status": null,
+      "active_lock_reason": null,
+      "sub_issues_summary": {
+        "total": 0,
+        "completed": 0,
+        "percent_completed": 0
+      },
+      "issue_dependencies_summary": {
+        "blocked_by": 0,
+        "total_blocked_by": 0,
+        "blocking": 0,
+        "total_blocking": 0
+      },
+      "body": ".NET 10.0 Desktop Runtime (v10.0.1) - Windows x64 Installer!已安装\nDependencySetup_依赖库安装_win.bat已用管理员模式正常完成\ninterface.json和resource目录也都确认有对应的内容，但在开始任务20秒后模拟器啥都没动的情况下提示任务完成。\n之前在开发环境是完全没问题的，新弄了一个测试环境，就是没法执行，麻烦帮忙看看是什么原因。\n日志文件：\n[2025-12-26 15:13:32.561][INF] Added DLL directory (Windows API): D:\\mfa\\libs\n[2025-12-26 15:13:32.594][INF] Native library resolver setup completed using AssemblyLoadContext.ResolvingUnmanagedDll\n[2025-12-26 15:13:32.594][INF] MaaFramework runtimes: [\n  \"D:\\\\mfa\\\\runtimes\\\\win-x64\\\\native\"\n]\n[2025-12-26 15:13:32.594][INF] Args: {}\n[2025-12-26 15:13:32.594][INF] MFA version: v2.2.7\n[2025-12-26 15:13:32.594][INF] .NET version: .NET 10.0.1\n[2025-12-26 15:13:32.961][INF] Initializing LanguageManager...\n[2025-12-26 15:13:33.120][INF] Loading Configurations...\n[2025-12-26 15:13:33.158][INF] Current Configuration: Default\n[2025-12-26 15:13:33.161][INF] HotkeyPrimaryElection: 成为主进程（创建了新的全局互斥锁）\n[2025-12-26 15:13:33.162][INF] GlobalHotkeyService: 作为主进程初始化\n[2025-12-26 15:13:33.176][INF] HotkeyIpcServer: 端口文件已保存到 C:\\Users\\Alan\\AppData\\Local\\Temp\\MFAAvalonia\\hotkey_ipc_port.txt\n[2025-12-26 15:13:33.176][INF] HotkeyIpcServer: 启动 TCP 服务端，端口 52718\n[2025-12-26 15:13:33.345][INF] 窗口大小已加载: width=1280, height=664.6666666666666\n[2025-12-26 15:13:33.358][INF] 窗口位置已加载: X=106, Y=56\n[2025-12-26 15:13:33.515][INF] Column width set successfully in the constructor\n[2025-12-26 15:13:33.945][INF] Resource version: 1.0.0\n[2025-12-26 15:13:33.945][INF] MaaFramework version: v5.3.0-beta.5\n[2025-12-26 15:13:34.173][WRN] 跨平台数据解密失败: 参数错误。\n[2025-12-26 15:13:34.272][WRN] 跨平台数据解密失败: The input is not a valid Base-64 string as it contains a non-base 64 character, more than two padding characters, or an illegal character among the padding characters.\n[2025-12-26 15:13:35.194][INF] UI initialization started\n[2025-12-26 15:13:35.406][INF] MFA异步任务 公告和最新版本检测 开始.\n[2025-12-26 15:13:35.715][INF] Reading saved ADB device from configuration, using fingerprint matching.\n[2025-12-26 15:13:35.716][INF] Saved device fingerprint: 雷电模拟器-LDPlayer|D:/leidian/LDPlayer9/adb.exe|0\n[2025-12-26 15:13:35.834][INF] Found matching device by fingerprint: 雷电模拟器-LDPlayer (emulator-5554)\n[2025-12-26 15:13:35.870][INF] MFA异步任务 启动任务 开始.\n[2025-12-26 15:13:35.878][INF] 正在载入资源\n[2025-12-26 15:13:35.878][INF] Resource: D:\\mfa\\resource\n[2025-12-26 15:13:35.878][INF] MFA异步任务 资源检测 开始.\n[2025-12-26 15:13:36.015][INF] 正在连接至模拟器......\n[2025-12-26 15:13:36.049][INF] >>> MFA异步任务 启动任务 已完成.\n[2025-12-26 15:13:36.412][WRN] 公告文件夹不存在: D:\\mfa\\resource\\Announcement\n[2025-12-26 15:13:36.483][INF] >>> MFA异步任务 资源检测 已完成.\n[2025-12-26 15:13:36.485][INF] Use GPU: succeed\n[2025-12-26 15:13:36.485][INF] GPU acceleration: Auto\n[2025-12-26 15:13:36.485][INF] MFA异步任务 控制器检测 开始.\n[2025-12-26 15:13:36.486][INF] Loading MAA Controller Configuration...\n[2025-12-26 15:13:36.487][INF] 触控模式:Default,捕获模式:EmulatorExtras\n[2025-12-26 15:13:36.487][INF] Name: 雷电模拟器-LDPlayer\n[2025-12-26 15:13:36.487][INF] AdbPath: D:/leidian/LDPlayer9/adb.exe\n[2025-12-26 15:13:36.487][INF] AdbSerial: emulator-5554\n[2025-12-26 15:13:36.487][INF] ScreenCap: EmulatorExtras\n[2025-12-26 15:13:36.487][INF] Input: Default\n[2025-12-26 15:13:36.487][INF] Config: {\"extras\":{\"ld\":{\"enable\":true,\"index\":0,\"path\":\"D:/leidian/LDPlayer9\",\"pid\":5296}}\n[2025-12-26 15:13:37.960][INF] >>> MFA异步任务 控制器检测 已完成.\n[2025-12-26 15:13:37.967][INF] Custom directory not found: D:\\mfa\\resource\\custom\n[2025-12-26 15:13:37.967][INF] Custom directory not found: D:\\mfa\\resource\\custom\n[2025-12-26 15:13:37.968][INF] Maafw debug mode: False\n[2025-12-26 15:13:42.239][INF] MFA异步任务 启动检测 开始.\n[2025-12-26 15:13:42.240][INF] >>> 任务 停止任务 开始.\n[2025-12-26 15:13:42.241][INF] Stop Status: SUCCEEDED\n[2025-12-26 15:13:42.242][INF] MFA异步任务 停止maafw任务 开始.\n[2025-12-26 15:13:42.242][INF] >>> 任务 停止任务 完成.\n[2025-12-26 15:13:42.250][INF] 开始执行任务: 查询CDK\n[2025-12-26 15:13:42.253][INF] 任务完成: 查询CDK\n[2025-12-26 15:13:42.253][INF] 开始执行任务: 更新资源\n[2025-12-26 15:13:42.255][INF] 任务已全部完成！\n(用时 0h 0m 6s)\n[2025-12-26 15:13:42.292][ERR] System.Exception: 该资源操作暂不支持 Mirror酱\n   at MFAAvalonia.Helper.VersionChecker.GetDownloadUrlFromMirror(String version, String resId, String cdk, String& url, String& latestVersion, String& sha256, Boolean& isFull, String userAgent, Boolean isUI, Boolean onlyCheck, String currentVersion, Boolean showResponse, Boolean saveAnnouncement)\n   at MFAAvalonia.Helper.VersionChecker.CheckForResourceUpdatesAsync(Boolean isGithub)\n[2025-12-26 15:13:42.292][INF] 任务完成: 更新资源\n[2025-12-26 15:13:59.815][INF] MFA异步任务 启动任务 开始.\n[2025-12-26 15:13:59.815][INF] MFA异步任务 启动附加开始脚本 开始.\n[2025-12-26 15:13:59.817][INF] >>> MFA异步任务 启动附加开始脚本 已完成.\n[2025-12-26 15:13:59.820][INF] >>> MFA异步任务 启动任务 已完成.\n[2025-12-26 15:13:59.820][INF] 正在连接至模拟器......\n[2025-12-26 15:13:59.822][INF] MFA异步任务 截图测试 开始.\n[2025-12-26 15:13:59.844][INF] >>> MFA异步任务 截图测试 已完成.\n[2025-12-26 15:13:59.845][INF] MFA异步任务 截图测试 开始.\n[2025-12-26 15:13:59.861][INF] >>> MFA异步任务 截图测试 已完成.\n[2025-12-26 15:13:59.861][INF] MFA异步任务 截图测试 开始.\n[2025-12-26 15:13:59.871][INF] >>> MFA异步任务 截图测试 已完成.\n[2025-12-26 15:13:59.871][INF] MFA异步任务 截图测试 开始.\n[2025-12-26 15:13:59.879][INF] >>> MFA异步任务 截图测试 已完成.\n[2025-12-26 15:13:59.880][INF] 截图耗时: 14ms(EmulatorExtras)\n[2025-12-26 15:13:59.885][INF] 开始任务: 关充值窗口\n[2025-12-26 15:13:59.885][INF] MFA异步任务 队列任务 开始.\n[2025-12-26 15:14:20.306][INF] >>> MFA异步任务 队列任务 已完成.\n[2025-12-26 15:14:20.307][INF] MFA异步任务 启动附加结束脚本 开始.\n[2025-12-26 15:14:20.308][INF] >>> MFA异步任务 启动附加结束脚本 已完成.\n[2025-12-26 15:14:20.308][INF] >>> 任务 停止任务 开始.\n[2025-12-26 15:14:20.309][INF] Stop Status: SUCCEEDED\n[2025-12-26 15:14:20.310][INF] MFA异步任务 停止maafw任务 开始.\n[2025-12-26 15:14:20.310][INF] >>> 任务 停止任务 完成.\n[2025-12-26 15:14:20.310][INF] >>> 任务 播放音频 开始.\n[2025-12-26 15:14:20.721][INF] >>> 任务 播放音频 完成.\n[2025-12-26 15:14:20.723][INF] 任务已全部完成！\n(用时 0h 0m 20s)\n[2025-12-26 15:14:35.851][INF] MFA异步任务 启动任务 开始.\n[2025-12-26 15:14:35.851][INF] MFA异步任务 启动附加开始脚本 开始.\n[2025-12-26 15:14:35.851][INF] >>> MFA异步任务 启动附加开始脚本 已完成.\n[2025-12-26 15:14:35.852][INF] MFA异步任务 截图测试 开始.\n[2025-12-26 15:14:35.852][INF] >>> MFA异步任务 启动任务 已完成.\n[2025-12-26 15:14:35.859][INF] 正在连接至模拟器......\n[2025-12-26 15:14:35.869][INF] >>> MFA异步任务 截图测试 已完成.\n[2025-12-26 15:14:35.869][INF] MFA异步任务 截图测试 开始.\n[2025-12-26 15:14:35.886][INF] >>> MFA异步任务 截图测试 已完成.\n[2025-12-26 15:14:35.886][INF] MFA异步任务 截图测试 开始.\n[2025-12-26 15:14:35.899][INF] >>> MFA异步任务 截图测试 已完成.\n[2025-12-26 15:14:35.899][INF] MFA异步任务 截图测试 开始.\n[2025-12-26 15:14:35.908][INF] >>> MFA异步任务 截图测试 已完成.\n[2025-12-26 15:14:35.908][INF] 截图耗时: 13ms(EmulatorExtras)\n[2025-12-26 15:14:35.908][INF] MFA异步任务 队列任务 开始.\n[2025-12-26 15:14:35.923][INF] 开始任务: 关充值窗口\n[2025-12-26 15:14:56.302][INF] >>> MFA异步任务 队列任务 已完成.\n[2025-12-26 15:14:56.303][INF] MFA异步任务 启动附加结束脚本 开始.\n[2025-12-26 15:14:56.303][INF] >>> MFA异步任务 启动附加结束脚本 已完成.\n[2025-12-26 15:14:56.303][INF] >>> 任务 停止任务 开始.\n[2025-12-26 15:14:56.303][INF] Stop Status: SUCCEEDED\n[2025-12-26 15:14:56.303][INF] MFA异步任务 停止maafw任务 开始.\n[2025-12-26 15:14:56.303][INF] >>> 任务 停止任务 完成.\n[2025-12-26 15:14:56.303][INF] >>> 任务 播放音频 开始.\n[2025-12-26 15:14:56.665][INF] >>> 任务 播放音频 完成.\n[2025-12-26 15:14:56.666][INF] 任务已全部完成！\n(用时 0h 0m 20s)\n",
+      "reactions": {
+        "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1008/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1008/timeline",
+      "performed_via_github_app": null,
+      "state_reason": null,
+      "pinned_comment": null,
+      "score": 1.0
+    }
+  ],
+  "search_type": "lexical"
+}

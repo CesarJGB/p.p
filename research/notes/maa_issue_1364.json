@@ -1,0 +1,113 @@
+{
+  "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364",
+  "repository_url": "https://api.github.com/repos/MaaXYZ/MaaFramework",
+  "labels_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/labels{/name}",
+  "comments_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/comments",
+  "events_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/events",
+  "html_url": "https://github.com/MaaXYZ/MaaFramework/issues/1364",
+  "id": 4644918748,
+  "node_id": "I_kwDOJavsOs8AAAABFNvV3A",
+  "number": 1364,
+  "title": "macOS 下 adb screencap 进程随机永久挂起，20 秒超时机制失效",
+  "user": {
+    "login": "cliveli",
+    "id": 9293336,
+    "node_id": "MDQ6VXNlcjkyOTMzMzY=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/9293336?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/cliveli",
+    "html_url": "https://github.com/cliveli",
+    "followers_url": "https://api.github.com/users/cliveli/followers",
+    "following_url": "https://api.github.com/users/cliveli/following{/other_user}",
+    "gists_url": "https://api.github.com/users/cliveli/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/cliveli/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/cliveli/subscriptions",
+    "organizations_url": "https://api.github.com/users/cliveli/orgs",
+    "repos_url": "https://api.github.com/users/cliveli/repos",
+    "events_url": "https://api.github.com/users/cliveli/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/cliveli/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+    {
+      "id": 5426759732,
+      "node_id": "LA_kwDOJavsOs8AAAABQ3XINA",
+      "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/labels/bug",
+      "name": "bug",
+      "color": "d73a4a",
+      "default": true,
+      "description": "Something isn't working",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "state": "closed",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 2,
+  "created_at": "2026-06-11T23:22:46Z",
+  "updated_at": "2026-11-17T06:42:57Z",
+  "closed_at": "2026-11-17T06:42:57Z",
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": null,
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### 问题类型 / Issue Type\n\n一般 Bug / General Bug\n\n### 问题描述及复现步骤 / Problem Description & Reproduction Steps\n\n环境\n\nOS: macOS 26.5.1 (ARM64)\n模拟器: MuMuPlayer\n截图方式: ScreencapRawWithGzip（exec-out screencap | gzip -1）\n复现概率: 随机，并发 adb 连接时更易触发\n\n\n问题描述\n使用 ScreencapRawWithGzip 截图时，子进程 adb 会随机永久挂起，始终不退出。startup_and_read_pipe 中设置的 20 秒超时完全不生效，导致任务永久卡死。\n\n调试过程\n1. 确认挂起的 adb 进程\nPID 41936: adb -s 127.0.0.1:16448 exec-out screencap | gzip -1\n# 已运行超过 9 分钟，无任何输出\n2. sample 确认 adb 阻塞在 read syscall\n4265 copy_to_file(int, int)  (in adb)\n  4265 read  (in libsystem_kernel.dylib)\n3. lsof 确认阻塞位置是 TCP socket，而非 stdout pipe\nfd 1   PIPE → stdout 给父进程  (未满，不是瓶颈)\nfd 3   TCP  localhost:54238 → localhost:5037 (ESTABLISHED)  ← 阻塞在此\n结论： 设备端 screencap（或 MuMu 的 adbd）挂起后既不产生数据，也不关闭连接。TCP 连接维持 ESTABLISHED 状态，adb 的 copy_to_file → read(fd=3) 因此永久阻塞。这不是 pipe buffer 死锁——stdout pipe 并未写满。\n\n超时机制为何失效\n```\ncpp// IOStream.cpp\nwhile (is_open() && duration_since(start_time) < timeout) {\n    auto data = read_once(...);   // ← 永久阻塞在 pin_.read() 内部\n    ...\n}\n```\n// 超时检查只在 read_once() 返回后才执行\n// 如果 read_once() 永远不返回，超时永远不会触发\nread_once 内部调用 pin_.read(buf, 128KB)，这是一个阻塞调用。当 adb 子进程自身阻塞在 read(fd=3) 时，它永远不向 pipe 写数据，父进程的 pin_.read 因此永远不返回，超时循环没有机会执行。\n\n建议修复方案\n在独立线程中执行读取，使超时可以通过强杀子进程来真正中断阻塞：\n```\ncppstd::optional<std::string> UnitBase::startup_and_read_pipe(\n    const ProcessArgv& argv, std::chrono::milliseconds timeout)\n{\n    ChildPipeIOStream ios(argv.exec, argv.args);\n\n    auto future = std::async(std::launch::async, [&ios, timeout]() {\n        return ios.read(timeout);\n    });\n\n    if (future.wait_for(timeout + std::chrono::milliseconds(500))\n            == std::future_status::timeout) {\n        LogError << \"screencap timeout, killing child\" << VAR(argv.exec);\n        ios.release();  // SIGKILL adb → read(fd=3) 立即中断 → pipe EOF → 读取线程解除阻塞\n    }\n\n    std::string output = future.get();\n    bool ret = ios.release();\n    ...\n}\n```\nios.release() 向 adb 进程发送 SIGKILL，adb 退出后 stdout pipe 产生 EOF，父进程中阻塞的 pin_.read() 立即返回，读取线程正常结束。\n\n### MaaFramework 版本 / Version\n\n5.10.5\n\n### 日志文件 / Log Files\n\n```\n[2026-06-12 08:51:10.618][DBG][Px38921][Tx49310][ChildPipeIOStream.cpp][L84][MaaNS::ChildPipeIOStream::ChildPipeIOStream(const std::filesystem::path &, const std::vector<os_string> &, bool)] [exec_=/Applications/MuMuPlayer.app/Contents/MacOS/MuMuEmulator.app/Contents/MacOS/tools/adb] [args_=[\"-s\",\"127.0.0.1:16384\",\"exec-out\",\"screencap | gzip -1\"]] [child_.id()=40729]\n```\n### Pipeline JSON\n\n```json\n\n```\n\n### 崩溃 Dump 文件 / Crash Dump (仅崩溃问题 / Crash only)\n\n_No response_\n\n### Draw 调试图片 / Draw Debug Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 模板图片 / Template Images (仅识别问题 / Recognition only)\n\n_No response_\n\n### 其他信息 / Additional Information\n\n_No response_",
+  "closed_by": {
+    "login": "MistEO",
+    "id": 18511905,
+    "node_id": "MDQ6VXNlcjE4NTExOTA1",
+    "avatar_url": "https://avatars.githubusercontent.com/u/18511905?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/MistEO",
+    "html_url": "https://github.com/MistEO",
+    "followers_url": "https://api.github.com/users/MistEO/followers",
+    "following_url": "https://api.github.com/users/MistEO/following{/other_user}",
+    "gists_url": "https://api.github.com/users/MistEO/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/MistEO/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/MistEO/subscriptions",
+    "organizations_url": "https://api.github.com/users/MistEO/orgs",
+    "repos_url": "https://api.github.com/users/MistEO/repos",
+    "events_url": "https://api.github.com/users/MistEO/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/MistEO/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "reactions": {
+    "url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/MaaXYZ/MaaFramework/issues/1364/timeline",
+  "performed_via_github_app": null,
+  "state_reason": "completed",
+  "pinned_comment": null
+}

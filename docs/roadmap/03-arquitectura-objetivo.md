@@ -1,0 +1,48 @@
+# Arquitectura objetivo
+
+## Presupuesto de latencia
+
+La ruta de reacción comprende capturar el cambio del juego, codificar/transferir, decodificar, observar, decidir, enviar e inyectar. La aplicación puede consumir el toque en otro frame. El comportamiento físico depende tanto del **inicio de la reacción** como de la **duración efectiva DOWN→UP** y del intervalo de recuperación. Una mejora en la duración no acorta por sí sola la observación de la transición. [Experimentos](07-validacion-experimental.md).
+
+El RTT histórico de ~207 ms no permite asignar ~103,5 ms a cada sentido como dato medido. Los 7–12 FPS y gaps 124/335 ms describen distintos estadísticos de la configuración elegida; el run publicado tuvo mediana 171,8 ms, p90 352,5 ms y máximo 829,9 ms entre frames consumidos. El estímulo de ~700 ms incluye juego, sondeo y transporte. Si el rojo tolerara una ventana menor que el p90 de observación más inferencia/envío, agendar localmente el UP de un pulso nuevo seguiría llegando demasiado tarde en parte de los episodios. La duración exacta de esa ventana sigue abierta.
+
+| Tramo | Instrumentación | Interpretación |
+| --- | --- | --- |
+| Fenómeno→emisión | Número de frame visible en app de referencia y timestamp del reloj local/PTS asociado | Edad absoluta solo si se verifica la época temporal y se acota su error. |
+| Recepción completa→cuadro disponible | Monotónico VPS en bytes recibidos y salida con PTS identificado | Separa espera de decodificación. Si hay PTS duplicado o ausente, la identidad/edad queda desconocida. |
+| Cuadro disponible→percepción→intención | Monotónico VPS o Android, origen de `frame_id` y latencia del detector | Cuadros analizados, descartados, obsoletos y cola en unidades separadas. |
+| Planificación→aceptación→DOWN/UP | ID de gesto, envío VPS, ACK del actuador cuando exista, observación de MotionEvent en app propia | `sendall()` y ACK de procesamiento son etapas distintas de respuesta visual. Duración efectiva se mide en un mismo reloj de Android. |
+| DOWN/UP→cambio visual | Patrón determinista de prueba y señal del juego etiquetada cuando sea viable | Estímulo a cambio de juego con animación; conservar intervalo e incertidumbre. |
+
+## Comparación
+
+| Alternativa | Android 16 / sin root | Comportamiento temporal | Coste operativo | Decisión |
+| --- | --- | --- | --- | --- |
+| **A. VPS completo** | Ruta scrcpy autorizada por shell de depuración, ya acreditada en el equipo real con el perfil histórico. | Los extremos del pulso pasan por red, y la lectura remota limita cuándo se detecta una señal. Un temporizador independiente y una cola mínima corrigen errores evitables. | Menor carga y complejidad Android. Depende del enlace. Un socket caído puede impedir UP y exige demostración de cierre seguro antes de operación sin vigilancia. | Base y guardia para experimentos supervisados. Aceptable como implementación si cumple el presupuesto de reacción y parada. |
+| **B. VPS + pulsos finitos locales** | MaaTouch bajo shell ADB, en proceso separado, sujeto a firmware e inyección efectiva; scrcpy solo provee vídeo durante la autoridad de MaaTouch. Posible backend pequeño con el mismo privilegio. | Cola de un pulso acotado Android, DOWN/UP en el mismo reloj. Iniciación y detección siguen remotas. Backpressure y cancelación importan más que un envío por lote muy largo. | Baja carga local. Requiere lifecycle de dos procesos o integración en el backend de entrada, mantenimiento Android y prueba de desacople. | Primera alternativa a A. Promover mediante V03/V04 si corrige los excesos y libera en fallos sin perder reacción. |
+| **C. VPS + percepción crítica y control Android** | APK con MediaProjection, foreground service, ImageReader/superficie y OpenCV. ORT Android solo si el ROI clásico no cumple. Entrada independiente por servicio shell autorizado o AccessibilityService concedido y verificado. | Puede decidir con frames recién capturados localmente y generar los pulsos sin ida y vuelta. Supervisión del VPS fuera del camino crítico. | Desarrollo Android, permisos explícitos por sesión de proyección, coste térmico y posibilidad de doble captura. Límite local de actuación en pérdida de enlace. | Piloto de un detector si B cumple duración pero falla reacción. Medir también opción de reducir video de supervisión. |
+| **D. Motor principalmente local** | APK primero. Termux sirve como entorno experimental con el mismo problema de quién captura e inyecta. Paquetes arm64 y soporte de firmware requieren mantenimiento. | Reduce dependencia de la red para toda la patrulla y los menús. Aumenta contención con el juego y hace crítica la gestión térmica. | Portabilidad, actualizaciones, batería, permisos y observabilidad más costosos. Rearme por usuario tras revocación/cierre cuando corresponda. | Aplazado. Exigir que C esté validada y que queden fallos propios de planificación remota que justifiquen moverla. |
+
+MediaProjection exige consentimiento, token por sesión en el camino moderno y callback de finalización. Se deben manejar pérdida de proyección, pantalla bloqueada y cambio de región/tamaño. Una app/Termux ordinaria no hereda la autoridad de inyección del proceso shell. Accessibility `dispatchGesture` requiere concesión y capacidad explícita, y puede cancelar gestos en curso; comprobar a nivel Android las consecuencias para control directo. El baseline de ORT debe medir compatibilidad de modelos, tiempo incluyendo preprocesado, CPU, temperatura y batería con el juego activo antes de habilitar aceleradores. [MediaProjection](https://developer.android.com/media/grow/media-projection) · [AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#dispatchGesture(android.accessibilityservice.GestureDescription,android.accessibilityservice.AccessibilityService.GestureResultCallback,android.os.Handler)) · [ORT Mobile](https://onnxruntime.ai/docs/tutorials/mobile/) · [Termux](https://github.com/termux/termux-app).
+
+## Contratos entre componentes
+
+| Componente | Contrato mínimo | Fallo observacional |
+| --- | --- | --- |
+| Fuente de cuadros | `session_id, geometry_id, seq, pts_us opcional, recv_mono opcional, decode_mono, pixels`. Publicación latest-only con señal de cambio. ROI y toque comparten transformación hacia el display. | EOF, formato inesperado o cambio de dimensiones invalida generación. No conservar «fresco» un último cuadro. El perfil inicial puede parar ante resize y rearmar solo con geometría nueva confirmada. |
+| Percepción | `frame_id, edad/calidad, estado, señales, confianza`. Señales rápidas de minijuego y bajas cadencias para movimiento/objetivos. Color rojo/ausencia/indeterminado, con contexto de línea activa. | Conflicto, retraso o bloqueo son estados explícitos. Un detector lento no puede retener un contacto. |
+| Estado de pesca | Reducir observaciones a fase observable e intención pendiente. Resultado terminal de intento separado del estado del mundo. Un `attempt_id` admite un solo terminal. | Transición sin prueba positiva acaba en desconocido. Ningún intento siguiente hereda evidencia de otro. |
+| Actuador | Un propietario de entrada. `gesture_id, epoch, frame_id, deadline, max_duration, precondition`. Operaciones finitas y release/cancel idempotentes. Un ACK declara si fue aceptado, ejecutado o vencido. | Eventos obsoletos se descartan antes de DOWN. Si el transporte no acredita ejecución, registrar incertidumbre y pausar, no repetir a ciegas. La pausa tiene precedencia sobre rehold. |
+| Diagnóstico | Cola acotada de eventos con métricas de descartes, escritor separado y un paquete acotado de evidencia. Referencias por intento y cuadro. | Descartar imágenes opcionales primero. Si falta evidencia crítica, etiquetar intento incompleto. El registro no bloquea el UP ni puede reportar éxito por omisión. |
+| Supervisor | Permite armar, cancelar y observar; controla generación y presupuesto de sesión. Persistir solo punto de avance, resultado y contexto para reinspección. | Invalidar lease y liberar. Al reconectar, reobservar, retomar únicamente con estado y herramienta reconocidos, y bajo la política de rearme definida. |
+
+Transiciones clave. `ESPERA → PICADURA → ENGANCHE → RECOBRADO → TRANSICIÓN`. Mientras hay minijuego activo, el HUD genérico no gobierna salida. El estado de transición bloquea movimientos. Puede producir `CAPTURA_CONFIRMADA`, `ESCAPE`, `ROTURA` o `DESCONOCIDO`, con evidencia fechada y exclusiva del intento. `ESPERA`, `DIÁLOGO`, `PAUSA` y `LISTO` son observaciones del mundo; un retorno a `LISTO` jamás cambia el resultado de un intento.
+
+## Compuerta de arquitectura
+
+1. V01 y V02 fijan precisión de PTS, separan las colas y prueban STOP/ausencia de frames offline. Si fallan, la comparación temporal física se aplaza.
+2. V03 compara A y B sobre una app neutra con tiempos del receptor. Cambiar a B si la duración y los retrasos quedan dentro del presupuesto derivado del juego y la desconexión no deja un contacto vivo. Si ambos cumplen, elegir por coste de mantenimiento y margen observado.
+3. V04–V05 miden la relación entre disponibilidad de la señal, inyección y reacción del juego. Si la observación llega tarde con A/B, probar únicamente ROI de picadura o tensión local. Mantener ONNX remoto para costa al inicio.
+4. Comprobar que vídeo y control no compitan por el mismo contacto. En ruta C, comparar con y sin vídeo remoto a carga equivalente. Ante revocación, calor, error de geometría o autoridad ambigua, detener y registrar causa.
+
+La clasificación del enlace directo/relay se registra junto con las métricas de futuras sesiones. No se atribuye a Tailscale el desfase hasta medir el tramo. [Tipos de conexión](https://tailscale.com/docs/reference/connection-types).

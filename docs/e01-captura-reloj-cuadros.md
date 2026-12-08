@@ -7,6 +7,7 @@ juego.** La compuerta física queda preparada y pendiente de autorización.
 | --- | --- |
 | SHA inicial (E00 aprobada) | `3e617d62c2830d67d54bcc033f7ddc21236a3b14` |
 | Rama | `e01/captura-reloj-cuadros` |
+| SHA de implementación | `685b402951519dabe2de074bbed22f5f264ad703` |
 | Auditoría documental | `def4c13f5f8551c430d52141e9ed4977284ebffe` |
 | Verificador V01 | [`scripts/e01_verify.py`](../scripts/e01_verify.py) |
 | Informe V01 | [`artifacts/e01/v01_report.json`](../artifacts/e01/v01_report.json) |

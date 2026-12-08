@@ -1,0 +1,869 @@
+{
+  "branch": "e01/captura-reloj-cuadros",
+  "checks": [
+    {
+      "detail": {
+        "64x48": "cfdd19d20fcc4995",
+        "80x60": "2a54e41b541e6bc1"
+      },
+      "id": "fixtures/hashes",
+      "pass": true
+    },
+    {
+      "detail": 9223372036854775808,
+      "id": "protocol/session_flag",
+      "pass": true
+    },
+    {
+      "detail": 4611686018427387904,
+      "id": "protocol/config_flag",
+      "pass": true
+    },
+    {
+      "detail": 2305843009213693952,
+      "id": "protocol/key_flag",
+      "pass": true
+    },
+    {
+      "detail": 2305843009213693951,
+      "id": "protocol/pts_mask",
+      "pass": true
+    },
+    {
+      "detail": {
+        "height": 640,
+        "raw": "800000000000040000000280",
+        "width": 1024
+      },
+      "id": "protocol/session_roundtrip",
+      "pass": true
+    },
+    {
+      "detail": "8000000100000320000001e0",
+      "id": "protocol/client_resized_bit",
+      "pass": true
+    },
+    {
+      "detail": {
+        "key": true,
+        "pts": 0,
+        "raw": "200000000000000000000004"
+      },
+      "id": "protocol/pts_zero_is_valid",
+      "pass": true
+    },
+    {
+      "detail": "400000000000000000000005",
+      "id": "protocol/config_has_no_pts",
+      "pass": true
+    },
+    {
+      "detail": 2305843009213693951,
+      "id": "protocol/pts_61bit_preserved",
+      "pass": true
+    },
+    {
+      "detail": "zero-size media packet rejected",
+      "id": "protocol/reject_zero_size",
+      "pass": true
+    },
+    {
+      "detail": "70 MiB packet rejected",
+      "id": "protocol/reject_oversize",
+      "pass": true
+    },
+    {
+      "detail": 12,
+      "id": "protocol/header_size",
+      "pass": true
+    },
+    {
+      "detail": [
+        7,
+        8
+      ],
+      "id": "decoder/config_contains_sps_pps",
+      "pass": true
+    },
+    {
+      "detail": 0,
+      "id": "decoder/config_is_not_a_frame",
+      "pass": true
+    },
+    {
+      "detail": {
+        "decoded": 10,
+        "expected": 10
+      },
+      "id": "decoder/frame_count",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected": [
+          0,
+          100000,
+          200000,
+          300000,
+          400000,
+          500000,
+          600000,
+          700000,
+          800000,
+          900000
+        ],
+        "got": [
+          0,
+          100000,
+          200000,
+          300000,
+          400000,
+          500000,
+          600000,
+          700000,
+          800000,
+          900000
+        ]
+      },
+      "id": "decoder/pts_exact_presentation_order",
+      "pass": true
+    },
+    {
+      "detail": {
+        "identities": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "id": "decoder/pts_verified_all",
+      "pass": true
+    },
+    {
+      "detail": [
+        "1/1000000"
+      ],
+      "id": "decoder/time_base_explicit",
+      "pass": true
+    },
+    {
+      "detail": {
+        "size": [
+          64,
+          48
+        ]
+      },
+      "id": "decoder/geometry_matches",
+      "pass": true
+    },
+    {
+      "detail": [
+        {
+          "delta": 0,
+          "expected": [
+            253,
+            0,
+            0
+          ],
+          "got": [
+            253,
+            0,
+            0
+          ],
+          "pts_us": 0
+        },
+        {
+          "delta": 0,
+          "expected": [
+            0,
+            255,
+            0
+          ],
+          "got": [
+            0,
+            255,
+            0
+          ],
+          "pts_us": 100000
+        },
+        {
+          "delta": 0,
+          "expected": [
+            0,
+            0,
+            254
+          ],
+          "got": [
+            0,
+            0,
+            254
+          ],
+          "pts_us": 200000
+        }
+      ],
+      "id": "decoder/pixels_match_pts",
+      "pass": true
+    },
+    {
+      "detail": {
+        "feed": [
+          0,
+          200000,
+          100000,
+          300000,
+          400000,
+          500000,
+          700000,
+          600000,
+          900000,
+          800000
+        ],
+        "presentation": [
+          0,
+          100000,
+          200000,
+          300000,
+          400000,
+          500000,
+          600000,
+          700000,
+          800000,
+          900000
+        ]
+      },
+      "id": "decoder/feed_order_is_reordered",
+      "pass": true
+    },
+    {
+      "detail": {
+        "before_flush": 8,
+        "first_output_feed_index": 2,
+        "flushed": 2
+      },
+      "id": "decoder/decoder_delay_observed",
+      "pass": true
+    },
+    {
+      "detail": 3,
+      "id": "decoder/reorder_instrumented",
+      "pass": true
+    },
+    {
+      "detail": 1,
+      "id": "decoder/config_merged_once",
+      "pass": true
+    },
+    {
+      "detail": {
+        "decoded": 2,
+        "fixture": 2
+      },
+      "id": "decoder/keyframes_counted",
+      "pass": true
+    },
+    {
+      "detail": "monotonic recv<=decode for every frame",
+      "id": "decoder/decode_after_receive",
+      "pass": true
+    },
+    {
+      "detail": [
+        {
+          "identity": "missing",
+          "pts": null
+        }
+      ],
+      "id": "decoder/missing_pts_declared",
+      "pass": true
+    },
+    {
+      "detail": [
+        {
+          "identity": "ambiguous",
+          "pts": null
+        },
+        {
+          "identity": "ambiguous",
+          "pts": null
+        },
+        {
+          "identity": "verified",
+          "pts": 200000
+        },
+        {
+          "identity": "ambiguous",
+          "pts": null
+        }
+      ],
+      "id": "decoder/duplicate_pts_ambiguous",
+      "pass": true
+    },
+    {
+      "detail": {
+        "actionable": true,
+        "consume_mono": 6406921.799668617,
+        "decode_index": 7,
+        "decode_mono": 6406921.790459752,
+        "decode_to_consume_ms": 9.209,
+        "decoder_pts_us": 700000,
+        "epoch_id": "s-e4ee0692813c:e1",
+        "frame_id": "s-e4ee0692813c:g0:8",
+        "geometry_generation": 0,
+        "geometry_id": "s-e4ee0692813c:g0",
+        "geometry_valid": true,
+        "height": 48,
+        "invalid_reason": null,
+        "packet_seq": 8,
+        "pts_identity": "verified",
+        "pts_rel_us": 700000,
+        "pts_source": "scrcpy_mediacodec",
+        "pts_time_base": [
+          1,
+          1000000
+        ],
+        "pts_us": 700000,
+        "publish_mono": 6406921.790569079,
+        "recv_mono": 6406921.780261288,
+        "recv_to_decode_ms": 10.198,
+        "seq": 8,
+        "session_epoch": 1,
+        "session_id": "s-e4ee0692813c",
+        "stream_state": "live",
+        "time_valid": true,
+        "width": 64
+      },
+      "id": "grabber/publishes_frames",
+      "pass": true
+    },
+    {
+      "detail": {
+        "actionable": true,
+        "consume_mono": 6406921.799668617,
+        "decode_index": 7,
+        "decode_mono": 6406921.790459752,
+        "decode_to_consume_ms": 9.209,
+        "decoder_pts_us": 700000,
+        "epoch_id": "s-e4ee0692813c:e1",
+        "frame_id": "s-e4ee0692813c:g0:8",
+        "geometry_generation": 0,
+        "geometry_id": "s-e4ee0692813c:g0",
+        "geometry_valid": true,
+        "height": 48,
+        "invalid_reason": null,
+        "packet_seq": 8,
+        "pts_identity": "verified",
+        "pts_rel_us": 700000,
+        "pts_source": "scrcpy_mediacodec",
+        "pts_time_base": [
+          1,
+          1000000
+        ],
+        "pts_us": 700000,
+        "publish_mono": 6406921.790569079,
+        "recv_mono": 6406921.780261288,
+        "recv_to_decode_ms": 10.198,
+        "seq": 8,
+        "session_epoch": 1,
+        "session_id": "s-e4ee0692813c",
+        "stream_state": "live",
+        "time_valid": true,
+        "width": 64
+      },
+      "id": "grabber/frame_contract_fields",
+      "pass": true
+    },
+    {
+      "detail": {
+        "pts_us": 700000,
+        "seq": 8
+      },
+      "id": "grabber/pts_frame_association",
+      "pass": true
+    },
+    {
+      "detail": "s-e4ee0692813c:g0:8",
+      "id": "grabber/actionable_frame",
+      "pass": true
+    },
+    {
+      "detail": {
+        "latest": null,
+        "state": "reconfiguring"
+      },
+      "id": "grabber/resize_invalidates_frame",
+      "pass": true
+    },
+    {
+      "detail": "actionable_frame raised",
+      "id": "grabber/resize_blocks_actions",
+      "pass": true
+    },
+    {
+      "detail": {
+        "actionable": true,
+        "consume_mono": 6406921.810034568,
+        "decode_index": 3,
+        "decode_mono": 6406921.802177866,
+        "decode_to_consume_ms": 7.857,
+        "decoder_pts_us": 300000,
+        "epoch_id": "s-e4ee0692813c:e1",
+        "frame_id": "s-e4ee0692813c:g1:12",
+        "geometry_generation": 1,
+        "geometry_id": "s-e4ee0692813c:g1",
+        "geometry_valid": true,
+        "height": 60,
+        "invalid_reason": null,
+        "packet_seq": 104,
+        "pts_identity": "verified",
+        "pts_rel_us": 300000,
+        "pts_source": "scrcpy_mediacodec",
+        "pts_time_base": [
+          1,
+          1000000
+        ],
+        "pts_us": 300000,
+        "publish_mono": 6406921.802259961,
+        "recv_mono": 6406921.799846939,
+        "recv_to_decode_ms": 2.331,
+        "seq": 12,
+        "session_epoch": 1,
+        "session_id": "s-e4ee0692813c",
+        "stream_state": "live",
+        "time_valid": true,
+        "width": 80
+      },
+      "id": "grabber/resize_rebuilds_geometry",
+      "pass": true
+    },
+    {
+      "detail": {
+        "session": "s-e4ee0692813c"
+      },
+      "id": "grabber/resize_new_identity",
+      "pass": true
+    },
+    {
+      "detail": {
+        "new": "s-e4ee0692813c:g1",
+        "old": "s-e4ee0692813c:g0"
+      },
+      "id": "grabber/old_geometry_not_reused",
+      "pass": true
+    },
+    {
+      "detail": {
+        "pts0": 700000,
+        "pts1": 300000,
+        "seq0": 8,
+        "seq1": 12
+      },
+      "id": "grabber/sequence_monotonic_across_resize",
+      "pass": true
+    },
+    {
+      "detail": "verified",
+      "id": "grabber/new_pts_verified",
+      "pass": true
+    },
+    {
+      "detail": {
+        "latest": null,
+        "state": "eof"
+      },
+      "id": "grabber/eof_invalidates",
+      "pass": true
+    },
+    {
+      "detail": "actionable_frame raised",
+      "id": "grabber/eof_blocks_actions",
+      "pass": true
+    },
+    {
+      "detail": {
+        "reason": "decoder_format_error: H.264 decoder rejected packet: [Errno 1094995529] Invalid data found when processing input: 'avcodec_send_packet()'",
+        "state": "format_error"
+      },
+      "id": "grabber/format_error_invalidates",
+      "pass": true
+    },
+    {
+      "detail": {
+        "state": "lost"
+      },
+      "id": "grabber/stream_loss_invalidates",
+      "pass": true
+    },
+    {
+      "detail": {
+        "recv_mono": 6406921.834159867,
+        "wall_observed": null
+      },
+      "id": "grabber/wall_clock_isolated",
+      "pass": true
+    },
+    {
+      "detail": "ScrcpyClient.e2e_latency_s() is None (clock domain unverified)",
+      "id": "grabber/absolute_age_not_claimed",
+      "pass": true
+    },
+    {
+      "detail": {
+        "actionable": true,
+        "consume_mono": 6406921.857481542,
+        "decode_index": 7,
+        "decode_mono": 6406921.847990777,
+        "decode_to_consume_ms": 9.491,
+        "decoder_pts_us": 700000,
+        "epoch_id": "s-v01-net:e5",
+        "frame_id": "s-v01-net:g0:8",
+        "geometry_generation": 0,
+        "geometry_id": "s-v01-net:g0",
+        "geometry_valid": true,
+        "height": 48,
+        "invalid_reason": null,
+        "packet_seq": 8,
+        "pts_identity": "verified",
+        "pts_rel_us": 700000,
+        "pts_source": "scrcpy_mediacodec",
+        "pts_time_base": [
+          1,
+          1000000
+        ],
+        "pts_us": 700000,
+        "publish_mono": 6406921.848062776,
+        "recv_mono": 6406921.84597473,
+        "recv_to_decode_ms": 2.016,
+        "seq": 8,
+        "session_epoch": 5,
+        "session_id": "s-v01-net",
+        "stream_state": "live",
+        "time_valid": true,
+        "width": 64
+      },
+      "id": "client/net_loop_decodes_fixture",
+      "pass": true
+    },
+    {
+      "detail": {
+        "config": 1,
+        "keyframes": 2,
+        "packets": 11
+      },
+      "id": "client/net_loop_counts_config_keyframes",
+      "pass": true
+    },
+    {
+      "detail": {
+        "generation": 0,
+        "geometry_id": "s-v01-net:g0",
+        "height": 48,
+        "reason": null,
+        "session_id": "s-v01-net",
+        "valid": true,
+        "width": 64
+      },
+      "id": "client/net_loop_geometry",
+      "pass": true
+    },
+    {
+      "detail": "no global process-name kill command in scrcpy.py",
+      "id": "cleanup/no_global_pkill",
+      "pass": true
+    },
+    {
+      "detail": "device PID lookup restricted by scid",
+      "id": "cleanup/scoped_pgrep",
+      "pass": true
+    },
+    {
+      "detail": "cmdline is checked before kill",
+      "id": "cleanup/pid_cmdline_verified",
+      "pass": true
+    },
+    {
+      "detail": {
+        "s1": "s-50f5fa51c338",
+        "s2": "s-88dd4f3475c3",
+        "scid1": "49a4e305",
+        "scid2": "7d2debad"
+      },
+      "id": "cleanup/unique_sessions",
+      "pass": true
+    },
+    {
+      "detail": {
+        "checks": 26,
+        "returncode": 0,
+        "stderr": ""
+      },
+      "id": "e00/regression",
+      "pass": true
+    }
+  ],
+  "environment": {
+    "pyav": "19.0.2",
+    "python": "3.12.3"
+  },
+  "fixtures": {
+    "64x48": {
+      "bframes": 2,
+      "config_sha256": "7ece6296f9bb60a2756497964f23c1796afc0a897fe22f268238845878513ad6",
+      "feed_pts_us": [
+        0,
+        200000,
+        100000,
+        300000,
+        400000,
+        500000,
+        700000,
+        600000,
+        900000,
+        800000
+      ],
+      "fps": 10,
+      "gop": 5,
+      "height": 48,
+      "name": "bframes_64x48",
+      "presentation_pts_us": [
+        0,
+        100000,
+        200000,
+        300000,
+        400000,
+        500000,
+        600000,
+        700000,
+        800000,
+        900000
+      ],
+      "reordered": true,
+      "stream_sha256": "cfdd19d20fcc499538a3049882962f20d9197e0f85a462d1402b95cfa334fa14",
+      "width": 64
+    },
+    "80x60": {
+      "bframes": 2,
+      "config_sha256": "e508b378804d44875720f517d6e3acdfb122102be96199e719ce71ff7716c1df",
+      "feed_pts_us": [
+        0,
+        200000,
+        100000,
+        300000,
+        400000,
+        500000
+      ],
+      "fps": 10,
+      "gop": 3,
+      "height": 60,
+      "name": "bframes_80x60",
+      "presentation_pts_us": [
+        0,
+        100000,
+        200000,
+        300000,
+        400000,
+        500000
+      ],
+      "reordered": true,
+      "stream_sha256": "2a54e41b541e6bc1f7ec40529c4e07adeed708113beba4d180bb0b71754a52b9",
+      "width": 80
+    }
+  },
+  "generated_at": "2026-12-08T17:00:03-0600",
+  "head_at_generation": "685b402951519dabe2de074bbed22f5f264ad703",
+  "initial_sha": "3e617d62c2830d67d54bcc033f7ddc21236a3b14",
+  "metrics": {
+    "cleanup": {
+      "device_jar": "/data/local/tmp/petit-scrcpy-49a4e305.jar",
+      "scid": "49a4e305",
+      "session_id": "s-50f5fa51c338"
+    },
+    "client_loop": {
+      "config_packets": 1,
+      "frame": {
+        "actionable": true,
+        "consume_mono": 6406921.857481542,
+        "decode_index": 7,
+        "decode_mono": 6406921.847990777,
+        "decode_to_consume_ms": 9.491,
+        "decoder_pts_us": 700000,
+        "epoch_id": "s-v01-net:e5",
+        "frame_id": "s-v01-net:g0:8",
+        "geometry_generation": 0,
+        "geometry_id": "s-v01-net:g0",
+        "geometry_valid": true,
+        "height": 48,
+        "invalid_reason": null,
+        "packet_seq": 8,
+        "pts_identity": "verified",
+        "pts_rel_us": 700000,
+        "pts_source": "scrcpy_mediacodec",
+        "pts_time_base": [
+          1,
+          1000000
+        ],
+        "pts_us": 700000,
+        "publish_mono": 6406921.848062776,
+        "recv_mono": 6406921.84597473,
+        "recv_to_decode_ms": 2.016,
+        "seq": 8,
+        "session_epoch": 5,
+        "session_id": "s-v01-net",
+        "stream_state": "live",
+        "time_valid": true,
+        "width": 64
+      },
+      "keyframes": 2,
+      "packets": 11
+    },
+    "decoder": {
+      "color_max_delta": 0,
+      "config_bytes": 37,
+      "config_nals": [
+        7,
+        8
+      ],
+      "feed_pts_us": [
+        0,
+        200000,
+        100000,
+        300000,
+        400000,
+        500000,
+        700000,
+        600000,
+        900000,
+        800000
+      ],
+      "first_output_feed_index": 2,
+      "flushed": 2,
+      "frames": 10,
+      "pre_flush": 8,
+      "presentation_pts_us": [
+        0,
+        100000,
+        200000,
+        300000,
+        400000,
+        500000,
+        600000,
+        700000,
+        800000,
+        900000
+      ],
+      "stats": {
+        "config_packets": 1,
+        "decoded": 10,
+        "format_errors": 0,
+        "geometry_mismatches": 0,
+        "keyframes": 2,
+        "merged_config_packets": 1,
+        "packets": 10,
+        "pts_ambiguous": 0,
+        "pts_missing": 0,
+        "pts_unmapped": 0,
+        "pts_verified": 10,
+        "reorder_events": 3,
+        "time_base": [
+          1,
+          1000000
+        ]
+      },
+      "stream_bytes": 1792
+    },
+    "e00": {
+      "checks": 26,
+      "passed": true,
+      "returncode": 0
+    },
+    "grabber": {
+      "first": {
+        "actionable": true,
+        "consume_mono": 6406921.799668617,
+        "decode_index": 7,
+        "decode_mono": 6406921.790459752,
+        "decode_to_consume_ms": 9.209,
+        "decoder_pts_us": 700000,
+        "epoch_id": "s-e4ee0692813c:e1",
+        "frame_id": "s-e4ee0692813c:g0:8",
+        "geometry_generation": 0,
+        "geometry_id": "s-e4ee0692813c:g0",
+        "geometry_valid": true,
+        "height": 48,
+        "invalid_reason": null,
+        "packet_seq": 8,
+        "pts_identity": "verified",
+        "pts_rel_us": 700000,
+        "pts_source": "scrcpy_mediacodec",
+        "pts_time_base": [
+          1,
+          1000000
+        ],
+        "pts_us": 700000,
+        "publish_mono": 6406921.790569079,
+        "recv_mono": 6406921.780261288,
+        "recv_to_decode_ms": 10.198,
+        "seq": 8,
+        "session_epoch": 1,
+        "session_id": "s-e4ee0692813c",
+        "stream_state": "live",
+        "time_valid": true,
+        "width": 64
+      },
+      "second": {
+        "actionable": true,
+        "consume_mono": 6406921.810034568,
+        "decode_index": 3,
+        "decode_mono": 6406921.802177866,
+        "decode_to_consume_ms": 7.857,
+        "decoder_pts_us": 300000,
+        "epoch_id": "s-e4ee0692813c:e1",
+        "frame_id": "s-e4ee0692813c:g1:12",
+        "geometry_generation": 1,
+        "geometry_id": "s-e4ee0692813c:g1",
+        "geometry_valid": true,
+        "height": 60,
+        "invalid_reason": null,
+        "packet_seq": 104,
+        "pts_identity": "verified",
+        "pts_rel_us": 300000,
+        "pts_source": "scrcpy_mediacodec",
+        "pts_time_base": [
+          1,
+          1000000
+        ],
+        "pts_us": 300000,
+        "publish_mono": 6406921.802259961,
+        "recv_mono": 6406921.799846939,
+        "recv_to_decode_ms": 2.331,
+        "seq": 12,
+        "session_epoch": 1,
+        "session_id": "s-e4ee0692813c",
+        "stream_state": "live",
+        "time_valid": true,
+        "width": 80
+      }
+    },
+    "protocol": {
+      "max_pts": 2305843009213693951,
+      "media_pts0": 0,
+      "session": "800000000000040000000280"
+    }
+  },
+  "passed": true,
+  "physical_validation": {
+    "executed": false,
+    "reason": "E01 was implemented offline; no tablet/ADB was used.",
+    "smoke_test": "docs/e01-captura-reloj-cuadros.md#smoke-test-físico-pendiente",
+    "status": "pending"
+  },
+  "schema": "petit.e01.v01.v1",
+  "scope": "offline V01; no tablet, ADB, scrcpy-server or network",
+  "verdict": "PASS"
+}

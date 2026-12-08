@@ -37,19 +37,17 @@ Safety
 from __future__ import annotations
 
 import collections
-import json
-import os
 import time
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Callable
 
-import cv2
 import numpy as np
 
-from .android_vision import (ACTION_BTN, AndroidFishingVision, BiteHit,
-                             TOOL_BTN, draw_overlay)
+from .android_vision import ACTION_BTN, AndroidFishingVision, BiteHit, TOOL_BTN
+from .recording import (PRIORITY_OPTIONAL, PRIORITY_RED, PRIORITY_TERMINAL,
+                        AsyncConsole, RunRecorder)
 from .scrcpy import ScrcpyClient
 from .video import CaptureUnavailable, FramePacket, PTS_VERIFIED
 
@@ -242,92 +240,6 @@ class LatencyTracker:
 
 
 # --------------------------------------------------------------------------
-# Recording / diagnostics
-# --------------------------------------------------------------------------
-class RunRecorder:
-    """JSONL event log + event frames + short pre-event ring buffer."""
-
-    def __init__(self, root: Path, *, frames: bool = True, ring_fps: float = 6.0,
-                 quality: int = 88) -> None:
-        self.root = Path(root)
-        self.root.mkdir(parents=True, exist_ok=True)
-        self.frames_dir = self.root / "frames"
-        self.frames_dir.mkdir(exist_ok=True)
-        self.frames_enabled = frames
-        self.ring_fps = ring_fps
-        self.quality = quality
-        self._fh = (self.root / "events.jsonl").open("a", encoding="utf-8")
-        self._n_frames = 0
-        self._ring: collections.deque[tuple[float, int, bytes]] = collections.deque(maxlen=16)
-        self._last_ring_at = 0.0
-        self.saved_frames = 0
-
-    # -- JSONL ---------------------------------------------------------
-    def log(self, event: str, *, state: str | None = None,
-            data: dict | None = None, seq: int | None = None,
-            frame: np.ndarray | None = None, save: bool = False,
-            tag: str | None = None) -> dict:
-        rec: dict = {
-            "t": round(time.time(), 4),
-            "mono": round(time.monotonic(), 4),
-            "event": event,
-            "state": state,
-            "data": data or {},
-        }
-        if seq is not None:
-            rec["seq"] = int(seq)
-        if frame is not None and save and self.frames_enabled:
-            rec["frame"] = self.save_frame(frame, tag or event)
-        self._fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        self._fh.flush()
-        return rec
-
-    def close(self) -> None:
-        try:
-            self._fh.flush()
-            self._fh.close()
-        except Exception:
-            pass
-
-    # -- frames --------------------------------------------------------
-    def save_frame(self, img: np.ndarray, tag: str) -> str:
-        self._n_frames += 1
-        safe = "".join(c if c.isalnum() or c in "-_." else "_" for c in tag)[:48]
-        path = self.frames_dir / f"{self._n_frames:03d}_{safe}.jpg"
-        cv2.imwrite(str(path), img, [cv2.IMWRITE_JPEG_QUALITY, self.quality])
-        self.saved_frames += 1
-        return str(path.relative_to(self.root))
-
-    def push_ring(self, img: np.ndarray, seq: int, now: float | None = None) -> None:
-        """Keep a few JPEG-encoded frames in memory (cheap; no disk churn)."""
-        now = time.monotonic() if now is None else now
-        if now - self._last_ring_at < 1.0 / max(1e-6, self.ring_fps):
-            return
-        self._last_ring_at = now
-        ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 78])
-        if ok:
-            self._ring.append((now, seq, buf.tobytes()))
-
-    def dump_ring(self, prefix: str) -> list[str]:
-        out: list[str] = []
-        if not self.frames_enabled:
-            self._ring.clear()
-            return out
-        for i, (_t, seq, raw) in enumerate(self._ring):
-            self._n_frames += 1
-            path = self.frames_dir / f"{self._n_frames:03d}_{prefix}_pre{i:02d}_s{seq}.jpg"
-            path.write_bytes(raw)
-            out.append(str(path.relative_to(self.root)))
-            self.saved_frames += 1
-        self._ring.clear()
-        return out
-
-    def write_summary(self, summary: dict) -> None:
-        (self.root / "summary.json").write_text(
-            json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-# --------------------------------------------------------------------------
 # Session
 # --------------------------------------------------------------------------
 class SemiAutoFisher:
@@ -340,7 +252,10 @@ class SemiAutoFisher:
                  reel_timeout_s: float = REEL_TIMEOUT_S,
                  idle_threshold: float = 0.20,
                  record_frames: bool = True,
-                 log: Callable[[str], None] = print) -> None:
+                 log: Callable[[str], None] | None = None,
+                 recorder: RunRecorder | None = None,
+                 vision: AndroidFishingVision | None = None,
+                 clock: Callable[[], float] = time.monotonic) -> None:
         assert mode in ("manual", "auto")
         self.client = client
         self.mode = mode
@@ -348,13 +263,21 @@ class SemiAutoFisher:
         self.cast_hold_s = float(cast_hold_s)
         self.bite_timeout_s = float(bite_timeout_s)
         self.reel_timeout_s = float(reel_timeout_s)
+        self._clock = clock
 
-        self.vision = AndroidFishingVision(log=lambda *_a, **_k: None)
+        self.vision = (vision if vision is not None
+                       else AndroidFishingVision(log=lambda *_a, **_k: None))
         self.idle_threshold = float(idle_threshold)
-        self.rec = RunRecorder(run_dir, frames=record_frames)
+        # The recorder owns all JSONL/overlay/JPEG/disk work in a writer
+        # thread.  ``run_dir`` is ignored when an explicit recorder is passed
+        # (used by the offline V02 harness).
+        self.rec = (recorder if recorder is not None else RunRecorder(
+            run_dir, frames=record_frames,
+            clock=clock, perf_clock=time.monotonic))
         self.outdir = Path(run_dir)
         self.lat = LatencyTracker()
-        self.log = log
+        self._owns_console = log is None
+        self.log = log if log is not None else AsyncConsole()
 
         self._phase = Phase.PREFLIGHT
         self._down = False
@@ -440,17 +363,28 @@ class SemiAutoFisher:
             self._abort = True
             return
         self._down = True
-        self._down_at = time.monotonic()
+        self._down_at = self._clock()
         self._down_xy = (x, y)
         self._touch_events += 1
         self.rec.log("touch", state=self._phase.value,
                      data={"action": "down", "x": round(x, 1), "y": round(y, 1),
                            "reason": reason, "seq": self._last_seq,
+                           "down_mono": round(self._down_at, 6),
                            "frame_age_rel_ms": self._age_rel_ms()})
 
-    def _release(self, *, reason: str = "release") -> None:
+    def _release(self, *, reason: str = "release",
+                 scheduled_up_mono: float | None = None) -> None:
+        """Release the contact and stamp the UP scheduling contract.
+
+        ``scheduled_up_mono`` is the instant the policy *wanted* the UP (for
+        example ``red_release_due``).  ``sent_up_mono`` is sampled right after
+        the transport call returns.  Both are recorded so V02 can prove that a
+        slow diagnostics writer cannot move the scheduled UP.
+        """
         if not self._down:
             return
+        scheduled = (self._clock() if scheduled_up_mono is None
+                     else float(scheduled_up_mono))
         x, y = self._down_xy or self._btn_xy()
         try:
             self.client.hold_end(x, y)
@@ -460,11 +394,17 @@ class SemiAutoFisher:
                                "error": str(exc), "release": "uncertain"})
             self.log(f"ERROR: no se pudo confirmar la liberación ({exc.reason}).")
             self._abort = True
+        sent = self._clock()
         self._down = False
         self._touch_events += 1
         self.rec.log("touch", state=self._phase.value,
                      data={"action": "up", "x": round(x, 1), "y": round(y, 1),
-                           "reason": reason, "held_ms": round((time.monotonic() - self._down_at) * 1000, 1),
+                           "reason": reason,
+                           "held_ms": round((sent - self._down_at) * 1000, 1),
+                           "scheduled_up_mono": round(scheduled, 6),
+                           "sent_up_mono": round(sent, 6),
+                           "scheduled_to_sent_ms": round(
+                               max(0.0, sent - scheduled) * 1000.0, 3),
                            "seq": self._last_seq,
                            "frame_age_rel_ms": self._age_rel_ms()})
 
@@ -483,10 +423,19 @@ class SemiAutoFisher:
     def _is_idle(self, frame: np.ndarray) -> bool:
         return self.vision.tool_panel_score(frame) >= self.idle_threshold
 
-    def _save(self, frame: np.ndarray, tag: str) -> None:
-        path = self.rec.save_frame(frame, tag)
-        self.rec.log("frame", state=self._phase.value, data={"tag": tag, "path": path},
-                     seq=self._last_seq)
+    def _save(self, frame: np.ndarray, tag: str, *,
+              overlay: dict | None = None,
+              priority: int = PRIORITY_OPTIONAL) -> bool:
+        """Enqueue a diagnostic frame (overlay + JPEG + disk happen in the
+        writer thread).  With ``--no-record`` this is a true no-op: no path,
+        no pixel copy, no encoder and no disk write."""
+        if not self.rec.frames_enabled:
+            return False
+        rec = self.rec.log(
+            "frame", state=self._phase.value, data={"tag": tag},
+            seq=self._last_seq, frame=frame, save=True, tag=tag,
+            overlay=overlay, priority=priority)
+        return "frame" in rec
 
     def _sleep_release(self, seconds: float) -> None:
         deadline = time.monotonic() + seconds
@@ -588,12 +537,12 @@ class SemiAutoFisher:
             bob = self.vision.detect_bobber(pkt.img)
             if bob is not None:
                 self._set_phase(Phase.WAIT_BITE, note="bobber_found")
-                self._save(draw_overlay(pkt.img, bobber=bob, text="cast landed"),
-                           "cast_landed")
                 self.rec.log("bobber", state=Phase.WAIT_BITE.value,
                              data={"x": round(bob[0], 1), "y": round(bob[1], 1),
                                    "area": round(bob[2], 1)},
                              seq=pkt.seq)
+                self._save(pkt.img, "cast_landed", priority=PRIORITY_OPTIONAL,
+                           overlay={"bobber": bob, "text": "cast landed"})
                 self.log(f"Flotador en ({bob[0]:.0f}, {bob[1]:.0f}). Esperando picada.")
                 return bob
             if self._is_idle(pkt.img):
@@ -643,19 +592,27 @@ class SemiAutoFisher:
 
             t0 = time.monotonic()
             hit = self.vision.detect_bite(pkt.img)
-            best_ms = max(best_ms, (time.monotonic() - t0) * 1000.0)
+            detect_end = time.monotonic()
+            detect_ms = (detect_end - t0) * 1000.0
+            best_ms = max(best_ms, detect_ms)
             if hit is not None:
-                self.rec.dump_ring("pre_bite")
-                self._save(draw_overlay(pkt.img, bite=hit,
-                                        text=f"BITE cc={hit.cc:.2f}"),
-                           "bite")
+                # 1. The semantic intent is timestamped and queued *before*
+                #    any optional image work.  The writer cannot move this
+                #    mark: it is taken at detection end, not at disk time.
                 self.rec.log("bite", state=Phase.REEL.value,
                              data={"cc": round(hit.cc, 3), "sq": round(hit.sq, 3),
                                    "scale": hit.scale, "x": hit.cx, "y": hit.cy,
                                    "frames_waited": frames,
                                    "wait_s": round(time.monotonic() - started, 2),
+                                   "detect_ms": round(detect_ms, 3),
                                    "detect_ms_max": round(best_ms, 1)},
-                             seq=pkt.seq)
+                             seq=pkt.seq, detect_end_mono=detect_end)
+                # 2. Optional diagnostics: ring copies and the annotated bite
+                #    frame are only references in a bounded queue now.
+                self.rec.dump_ring("pre_bite")
+                self._save(pkt.img, "bite", priority=PRIORITY_TERMINAL,
+                           overlay={"bite": hit,
+                                    "text": f"BITE cc={hit.cc:.2f}"})
                 self.log(f"¡PICADA! cc={hit.cc:.2f} sq={hit.sq:.2f} "
                          f"escala={hit.scale} tras {time.monotonic()-started:.1f}s.")
                 return hit
@@ -735,7 +692,10 @@ class SemiAutoFisher:
 
                     # -- hookset protection: ignore early red clutter
                     if elapsed >= INITIAL_LIFT_HOLD_S:
+                        t_red0 = time.monotonic()
                         red = self.vision.detect_red_line(img)
+                        t_red_end = time.monotonic()
+                        red_detect_ms = (t_red_end - t_red0) * 1000.0
                         if red is not None:
                             red_clear = 0
                             if not red_active:
@@ -748,16 +708,18 @@ class SemiAutoFisher:
                                     red_release_due = now      # crisp flush now
                                 else:
                                     red_release_due = now + RED_HOLD_S
+                                self.rec.log("red", state=Phase.REEL.value,
+                                             data={"event": red_events,
+                                                   "held_ms": round(held_s * 1000, 1),
+                                                   "detect_ms": round(red_detect_ms, 3),
+                                                   "segment": [int(v) for v in red]},
+                                             seq=pkt.seq, detect_end_mono=t_red_end)
                                 if red_saved < 3:
                                     red_saved += 1
-                                    self._save(draw_overlay(img, red=red,
-                                                            text="RED tension"),
-                                               f"red_{red_events}")
-                                    self.rec.log("red", state=Phase.REEL.value,
-                                                 data={"event": red_events,
-                                                       "held_ms": round(held_s * 1000, 1),
-                                                       "segment": [int(v) for v in red]},
-                                                 seq=pkt.seq)
+                                    self._save(img, f"red_{red_events}",
+                                               priority=PRIORITY_RED,
+                                               overlay={"red": red,
+                                                        "text": "RED tension"})
                             else:
                                 if red_release_due is None:
                                     red_release_due = now + RED_HOLD_S
@@ -773,7 +735,9 @@ class SemiAutoFisher:
 
                 # -- scheduled red flush (time driven, not frame driven)
                 if self._down and red_release_due is not None and now >= red_release_due:
-                    self._release(reason="red_flush")
+                    # The due time comes from the policy, not from the writer.
+                    self._release(reason="red_flush",
+                                  scheduled_up_mono=red_release_due)
                     releases += 1
                     self._sleep_release(RED_RELEASE_S)
                     # Never re-press if the last known frame shows idle.
@@ -799,7 +763,7 @@ class SemiAutoFisher:
                     # Do not press blind: hold is released and re-pressing waits
                     # for a frame newer than the release decision.
                     if self._down:
-                        self._release(reason="stale_probe")
+                        self._release(reason="stale_probe", scheduled_up_mono=now)
                         releases += 1
                         blind_releases += 1
                     paused_no_frames = True
@@ -807,7 +771,8 @@ class SemiAutoFisher:
                     continue
                 if self._down:
                     if held >= HEARTBEAT_HOLD_S:
-                        self._release(reason="heartbeat")
+                        self._release(reason="heartbeat",
+                                      scheduled_up_mono=self._down_at + HEARTBEAT_HOLD_S)
                         releases += 1
                         self._sleep_release(HEARTBEAT_RELEASE_S)
                         probe = self._packet()
@@ -864,9 +829,6 @@ class SemiAutoFisher:
             evidence = "idle_hud"
         if toast >= 60.0:
             evidence = "catch_toast" if evidence == "none" else evidence + "+catch_toast"
-        if last_pkt is not None:
-            self._save(draw_overlay(last_pkt.img, text=f"result {reel.outcome}"),
-                       f"result_{reel.outcome}")
         res = {
             "outcome": reel.outcome,
             "idle": idle,
@@ -882,6 +844,10 @@ class SemiAutoFisher:
         }
         self.rec.log("reel_result", state=Phase.RESULT.value, data=res,
                      seq=self._last_seq)
+        if last_pkt is not None:
+            self._save(last_pkt.img, f"result_{reel.outcome}",
+                       priority=PRIORITY_TERMINAL,
+                       overlay={"text": f"result {reel.outcome}"})
         self.log(f"Resultado: {reel.outcome} (idle={idle}, toast={toast:.0f}, "
                  f"rojo={reel.red_events}, {reel.elapsed_s:.1f}s).")
         return res
@@ -1009,15 +975,22 @@ class SemiAutoFisher:
                             note="run_end")
             return self.summary
         finally:
+            # Contract: the contact is released before any diagnostic flush.
             self._release(reason="shutdown")
             self.summary["ended_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             self.summary["duration_s"] = round(time.time() - self._started_at, 1)
             self.summary["touch_events"] = self._touch_events
             self.summary["latency"] = self.lat.stats()
-            self.summary["frames_saved"] = self.rec.saved_frames
-            self.rec.write_summary(self.summary)
             self.rec.log("run_end", data=self.summary["totals"])
-            self.rec.close()
+            try:
+                self.rec.close(final_summary=self.summary)
+            finally:
+                if self._owns_console:
+                    try:
+                        self.log.close()  # type: ignore[attr-defined]
+                        self.summary["console"] = self.log.stats()  # type: ignore[attr-defined]
+                    except Exception:
+                        pass
 
 
 # --------------------------------------------------------------------------

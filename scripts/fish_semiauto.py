@@ -60,7 +60,15 @@ def _print_summary(summary: dict) -> None:
     print(f"capturas        : {totals.get('catches', 0)}")
     print(f"regresos a idle : {totals.get('idle_returns', 0)}")
     print(f"eventos táctiles: {summary.get('touch_events', 0)}")
-    print(f"fotogramas      : {summary.get('frames_saved', 0)} guardados")
+    print(f"fotogramas      : {summary.get('frames_saved', 0)} guardados "
+          f"({summary.get('frames_queued', 0)} encolados)")
+    diag = summary.get("diagnostics") or {}
+    if diag:
+        state = "completo" if summary.get("diagnostic_complete") else "INCOMPLETO"
+        print(f"diagnóstico     : {state} "
+              f"(cola img pico={diag.get('image_queue', {}).get('peak_items')}, "
+              f"descartes={diag.get('image_queue', {}).get('dropped', 0)}, "
+              f"errores E/S={diag.get('io_errors', 0)})")
     if lat:
         print(f"intervalo frames: p50={lat.get('gap_ms_p50')} ms  "
               f"p90={lat.get('gap_ms_p90')} ms  max={lat.get('gap_ms_max')} ms")
@@ -160,7 +168,8 @@ def main() -> int:
     ap.add_argument("--reel-timeout", type=float, default=45.0)
     ap.add_argument("--out", default=None)
     ap.add_argument("--no-record", action="store_true",
-                    help="no guardar fotogramas (sí JSONL y summary)")
+                    help="sin imágenes: cero copia/overlay/JPEG/escritura "
+                         "(sí JSONL de eventos y summary)")
     ap.add_argument("--serial", default=None)
     ap.add_argument("--size", type=int, default=1024)
     ap.add_argument("--max-fps", type=int, default=12)

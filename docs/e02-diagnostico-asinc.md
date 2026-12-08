@@ -8,7 +8,7 @@ E02. No se modificaron detectores, umbrales ni política de recobrado.
 | --- | --- |
 | SHA inicial (E01 aprobada) | `08cdce76992f485bec9b4cfcb8dc04e619a31d77` |
 | Rama | `e02/diagnostico-asinc` |
-| SHA de implementación | `d284ef444f3a441467fa90799c8a0126bdfb6df1` |
+| SHA de implementación | `99f84793e2548434699ac30af66f5cf06035cb33` |
 | Grabador asíncrono | [`src/petit/recording.py`](../src/petit/recording.py) |
 | Integración semiauto | [`src/petit/semiauto.py`](../src/petit/semiauto.py) |
 | Verificador V02 | [`scripts/e02_verify.py`](../scripts/e02_verify.py) |
@@ -19,7 +19,7 @@ E02. No se modificaron detectores, umbrales ni política de recobrado.
 
 El SHA final de la rama se publica en la entrega y en el PR; un commit no puede
 contener su propio hash. El informe V02 registra `head_at_generation`
-`d284ef4…`, el SHA de código sobre el que se ejecutó.
+`99f8479…`, el SHA de código sobre el que se ejecutó.
 
 ## 1. Alcance y auditoría del camino anterior
 
@@ -156,7 +156,7 @@ configuraciones:
 | Escenario | Configuración | Resultado observado |
 | --- | --- | --- |
 | `normal` | escritor normal | 14/14 imágenes, 0 descartes, completo |
-| `slow` | 20 ms artificiales por imagen | 14/14, `enqueue_to_written` p50 ≈ 158 ms, completo |
+| `slow` | 20 ms artificiales por imagen | 14/14, `enqueue_to_written` p50 ≈ 157 ms, completo |
 | `saturated` | cola de 3 imágenes y 20 eventos, escritor lento | 3 guardadas (bite/result/rojo), 11 descartes, incompleto declarado |
 | `writer_error` | error inyectado en cada imagen | 14 fallos, 14 `io_error`, eventos intactos |
 | `disconnected` | sin hilo escritor, cola de 8 eventos | 0 imágenes, 14 pérdidas explícitas, 12 eventos terminales recuperados del diario (13 eventos escritos) |
@@ -183,8 +183,8 @@ cada condición (normal, lento, saturado, con errores, desconectado y
 | lento | 0,002 ms |
 | saturado | 0,002 ms |
 | errores de escritor | 0,002 ms |
-| desconectado | 0,001 ms |
-| `--no-record` | 0,001 ms |
+| desconectado | 0,002 ms |
+| `--no-record` | 0,002 ms |
 
 El presupuesto offline de V02 es **25 ms**. No es una medición física de
 Android: es una guarda de contrato del host. La diferencia entre normal y lento
@@ -193,16 +193,16 @@ es < 0,01 ms, muy por debajo del presupuesto; el escritor no desplaza el UP.
 ### 4.2 Detección → intención
 
 Con el escritor artificialmente lento y la cola de imágenes llena,
-`_wait_bite()` real devuelve el impacto **0,10 ms** después de que el detector
-termina. `detect_to_enqueue_ms` medido en el evento `bite` es **0,016 ms**
+`_wait_bite()` real devuelve el impacto **0,11 ms** después de que el detector
+termina. `detect_to_enqueue_ms` medido en el evento `bite` es **0,020 ms**
 (presupuesto offline: 5 ms). El evento `bite` se escribe antes que el evento
 `frame` del cuadro anotado.
 
 ### 4.3 Escritura
 
-`enqueue_to_written_ms` en el escenario normal: p50 ≈ 4,8 ms, p90 ≈ 5,8 ms,
-máximo ≈ 6,0 ms para 14 imágenes. En el escenario lento, p50 ≈ 158 ms,
-p90 ≈ 267 ms, máximo ≈ 293 ms: la degradación es visible y no toca el
+`enqueue_to_written_ms` en el escenario normal: p50 ≈ 4,9 ms, p90 ≈ 5,9 ms,
+máximo ≈ 6,0 ms para 14 imágenes. En el escenario lento, p50 ≈ 157 ms,
+p90 ≈ 265 ms, máximo ≈ 291 ms: la degradación es visible y no toca el
 presupuesto del actuador. `event_write_ms` e `image_write_ms` quedan en el
 resumen.
 

@@ -292,15 +292,19 @@ class RunRecorder:
             rec["data"]["intent_enqueued_mono"] = round(mono, 6)
             rec["data"]["detect_to_enqueue_ms"] = round(
                 max(0.0, mono - float(detect_end_mono)) * 1000.0, 3)
+        image_path: str | None = None
         if frame is not None and save and self.frames_enabled:
-            path = self._allocate_frame_path(tag or event)
-            rec["frame"] = path
-            rec["data"].setdefault("path", path)
+            image_path = self._allocate_frame_path(tag or event)
+            rec["frame"] = image_path
+            rec["data"].setdefault("path", image_path)
             rec["data"].setdefault("tag", tag or event)
-            self._enqueue_image(frame, path, tag or event, overlay,
-                                priority, mono)
         is_terminal = event in TERMINAL_EVENTS if terminal is None else bool(terminal)
+        # The event record is queued before the image job, so a fast writer
+        # can never emit frame_written before the frame intent it belongs to.
         self._enqueue_event(rec, is_terminal)
+        if image_path is not None:
+            self._enqueue_image(frame, image_path, tag or event, overlay,
+                                priority, mono)
         return rec
 
     def _enqueue_event(self, rec: dict, terminal: bool) -> bool:

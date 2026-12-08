@@ -20,6 +20,8 @@ de referencia de MaaPetit, los modelos ONNX ni las grabaciones masivas.
    MaaFramework, ALAS y MaaPetit, con propuesta de motor y plan por fases.
 5. [`docs/README-proyecto.md`](docs/README-proyecto.md) — README original del
    proyecto (Fase 2).
+6. [`docs/e00-linea-base-offline.md`](docs/e00-linea-base-offline.md) — E00:
+   replay offline del run `live_auto_03`, manifiesto y criterios V00.
 
 ## Estado en una frase
 
@@ -38,6 +40,21 @@ docs/               arquitectura, port y resultados medidos
 artifacts/          evidencias seleccionadas (UID enmascarado)
 research/           investigación externa (docs + notas de issues)
 ```
+
+## E00 — análisis offline (sin tablet)
+
+El replay de un run grabado no necesita ADB, scrcpy, tablet ni modelos ONNX.
+Usa solo la biblioteca estándar:
+
+```bash
+PYTHONPATH=src python3 scripts/fish_semiauto.py \
+  --analyze artifacts/fishing/live_auto_03 --check
+python3 scripts/e00_verify.py
+```
+
+Genera `manifest.json`, `analysis.json` y `replay.jsonl` dentro del run. El
+detalle y las limitaciones están en
+[`docs/e00-linea-base-offline.md`](docs/e00-linea-base-offline.md).
 
 ## Ejecución (requiere tablet, ADB y modelos)
 

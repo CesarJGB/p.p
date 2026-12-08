@@ -1,0 +1,27 @@
+{
+  "schema": "petit.e00.asset_inventory.v1",
+  "note": "Hashes observed on the private audit checkout on 2026-12-08. These assets are deliberately absent from the public snapshot; they are recorded here so a missing asset has an explicit identity instead of an invented version. A clean clone will show present_on_this_checkout=false and available_in_private_checkout=true.",
+  "observed_at": "2026-12-08",
+  "assets": {
+    "fish_det.onnx": {
+      "sha256": "26b8ccf7e129aa44732e392ccc0022da7f71abd86f7b6d8e07a54cbd19fb628c",
+      "bytes": 12706973,
+      "expected_path": "research/MaaPetit/resource/model/fish/fish_det.onnx"
+    },
+    "coastal_seg.onnx": {
+      "sha256": "9c21b8c6908213c690a73dc044442fec20bfa9e43df004440786e5f5dbb50fbe",
+      "bytes": 7650710,
+      "expected_path": "research/MaaPetit/resource/model/coastal/coastal_seg.onnx"
+    },
+    "reticle_cls.onnx": {
+      "sha256": "e7160369df2fa05b7ab35d74a36c7e89321011c8842ce7de990cca0caf87911a",
+      "bytes": 224536,
+      "expected_path": "research/MaaPetit/resource/model/coastal/reticle_cls.onnx"
+    },
+    "bite_icon.png": {
+      "sha256": "cd18b99a8c5e0f366bd9f8744fbbd882d0c83a8f4caded05d38e9c6e62d03015",
+      "bytes": 1136,
+      "expected_path": "research/MaaPetit/resource/image/fishing/bite_icon.png"
+    }
+  }
+}

@@ -915,33 +915,16 @@ class SemiAutoFisher:
 # Offline analysis helper (also usable as a module by the CLI)
 # --------------------------------------------------------------------------
 def summarize_run(run_dir: Path) -> dict:
-    run_dir = Path(run_dir)
-    events_path = run_dir / "events.jsonl"
-    out: dict = {"dir": str(run_dir), "events": 0, "phases": [],
-                 "bites": [], "reds": [], "touches": [], "results": []}
-    if not events_path.is_file():
-        return out
-    for line in events_path.read_text(encoding="utf-8").splitlines():
-        try:
-            rec = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        out["events"] += 1
-        ev = rec.get("event")
-        if ev == "phase":
-            out["phases"].append((rec.get("t"), rec["data"].get("note") or rec.get("state")))
-        elif ev == "bite":
-            out["bites"].append(rec["data"])
-        elif ev == "red":
-            out["reds"].append(rec["data"])
-        elif ev == "touch":
-            out["touches"].append(rec["data"])
-        elif ev == "reel_result":
-            out["results"].append(rec["data"])
-    summary = run_dir / "summary.json"
-    if summary.is_file():
-        try:
-            out["summary"] = json.loads(summary.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            pass
-    return out
+    """Offline replay summary for a recorded run (E00).
+
+    The implementation lives in :mod:`petit.offline` so the CLI can analyse a
+    run without importing scrcpy/OpenCV.  The returned mapping remains a
+    superset of the historical keys (`events`, `phases`, `bites`, `reds`,
+    `touches`, `results`, `summary`) and adds the deterministic replay,
+    manifest, frame catalogue and result classification.
+    """
+    from .offline import analyze_run
+
+    report = analyze_run(Path(run_dir))
+    report.setdefault("dir", str(Path(run_dir)))
+    return report

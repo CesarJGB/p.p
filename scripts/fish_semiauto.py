@@ -16,12 +16,24 @@ Examples
     # self-test without a human: the tool casts straight ahead
     PYTHONPATH=src .venv/bin/python scripts/fish_semiauto.py --mode auto --max-attempts 2
 
-    # analyse a recorded run afterwards
+    # analyse a recorded run afterwards (offline: no ADB, scrcpy or ONNX)
     PYTHONPATH=src .venv/bin/python scripts/fish_semiauto.py --analyze artifacts/fishing/<run>
+
+    # machine check of the V00 acceptance criteria
+    PYTHONPATH=src .venv/bin/python scripts/fish_semiauto.py --analyze artifacts/fishing/live_auto_03 --check
+
+    # regenerate the checked-in evidence
+    PYTHONPATH=src .venv/bin/python scripts/fish_semiauto.py \\
+        --analyze artifacts/fishing/live_auto_03 \\
+        --write-manifest --write-analysis --write-replay
 
 Safety: create artifacts/STOP (or press Ctrl-C) to stop; the touch is always
 released.  A run directory with events.jsonl, summary.json and event frames is
 written under artifacts/fishing/.
+
+`--analyze` imports only :mod:`petit.offline` (stdlib).  The live imports of
+scrcpy/semiauto happen inside ``_run`` so an offline analysis cannot initialise
+an Android transport.
 """
 from __future__ import annotations
 
@@ -34,10 +46,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-
-from petit.scrcpy import ScrcpyClient                      # noqa: E402
-from petit.semiauto import (DEFAULT_RUNS, DEFAULT_STOP, SemiAutoFisher,  # noqa: E402
-                            summarize_run)
 
 
 def _print_summary(summary: dict) -> None:
@@ -65,9 +73,14 @@ def _print_summary(summary: dict) -> None:
 
 
 def _run(args: argparse.Namespace) -> int:
-    if DEFAULT_STOP.exists():
-        print(f"ERROR: existe {DEFAULT_STOP}. Bórralo para arrancar "
-              f"(rm {DEFAULT_STOP}) o usa --stop-file.")
+    # Live imports are intentionally local: --analyze must never reach them.
+    from petit.semiauto import DEFAULT_RUNS, DEFAULT_STOP, SemiAutoFisher
+    from petit.scrcpy import ScrcpyClient
+
+    stop_file = Path(args.stop_file) if args.stop_file else DEFAULT_STOP
+    if stop_file.exists():
+        print(f"ERROR: existe {stop_file}. Bórralo para arrancar "
+              f"(rm {stop_file}) o usa --stop-file.")
         return 4
 
     run_dir = Path(args.out) if args.out else (
@@ -79,7 +92,7 @@ def _run(args: argparse.Namespace) -> int:
     print(f"[semiauto] captura lista: {client.info}")
     print(f"[semiauto] grabación: {run_dir}")
     session = SemiAutoFisher(
-        client, run_dir=run_dir, mode=args.mode, stop_file=Path(args.stop_file),
+        client, run_dir=run_dir, mode=args.mode, stop_file=stop_file,
         cast_hold_s=args.cast_hold, bite_timeout_s=args.bite_timeout,
         reel_timeout_s=args.reel_timeout, record_frames=not args.no_record,
     )
@@ -100,9 +113,36 @@ def _run(args: argparse.Namespace) -> int:
     return 0 if ok else 3
 
 
-def _analyze(path: str) -> int:
-    info = summarize_run(Path(path))
-    print(json.dumps(info, ensure_ascii=False, indent=2)[:12000])
+def _analyze(args: argparse.Namespace) -> int:
+    """Offline E00 analysis.  No transport, no models, no tablet."""
+    from petit.offline import analyze_run, render_text, write_replay_jsonl
+
+    run_dir = Path(args.analyze)
+    report = analyze_run(run_dir,
+                         include_local_assets=(args.assets == "local"))
+    if args.write_manifest:
+        path = run_dir / "manifest.json"
+        path.write_text(json.dumps(report["manifest"], ensure_ascii=False,
+                                   indent=2, sort_keys=True) + "\n",
+                        encoding="utf-8")
+        print(f"[e00] manifiesto: {path}", file=sys.stderr)
+    if args.write_analysis:
+        path = run_dir / "analysis.json"
+        path.write_text(json.dumps(report, ensure_ascii=False, indent=2,
+                                   sort_keys=True) + "\n", encoding="utf-8")
+        print(f"[e00] análisis:   {path}", file=sys.stderr)
+    if args.write_replay:
+        path = run_dir / "replay.jsonl"
+        write_replay_jsonl(report, path)
+        print(f"[e00] replay:     {path}", file=sys.stderr)
+    if args.check:
+        print(json.dumps(report["acceptance"], ensure_ascii=False, indent=2,
+                         sort_keys=True))
+        return 0 if report["acceptance"]["passed"] else 1
+    if args.format == "text":
+        print(render_text(report))
+    else:
+        print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True))
     return 0
 
 
@@ -125,13 +165,32 @@ def main() -> int:
     ap.add_argument("--size", type=int, default=1024)
     ap.add_argument("--max-fps", type=int, default=12)
     ap.add_argument("--bitrate", type=int, default=900_000)
-    ap.add_argument("--stop-file", default=str(DEFAULT_STOP))
+    ap.add_argument("--stop-file", default=None,
+                    help="fichero de parada (por defecto artifacts/STOP)")
     ap.add_argument("--analyze", default=None,
-                    help="analiza un run ya grabado y sale")
+                    help="analiza un run ya grabado y sale (offline)")
+    ap.add_argument("--check", action="store_true",
+                    help="con --analyze: comprueba los criterios V00/E00")
+    ap.add_argument("--format", choices=("json", "text"), default="json",
+                    help="formato de salida de --analyze")
+    ap.add_argument("--write-manifest", action="store_true",
+                    help="con --analyze: escribe <run>/manifest.json")
+    ap.add_argument("--write-analysis", action="store_true",
+                    help="con --analyze: escribe <run>/analysis.json")
+    ap.add_argument("--write-replay", action="store_true",
+                    help="con --analyze: escribe <run>/replay.jsonl")
+    ap.add_argument("--assets", choices=("local", "snapshot"), default="local",
+                    help="con --analyze: sondear activos locales o asumir el snapshot")
     args = ap.parse_args()
 
     if args.analyze:
-        return _analyze(args.analyze)
+        return _analyze(args)
+    offline_flags = (args.check or args.write_manifest or args.write_analysis
+                     or args.write_replay or args.assets != "local")
+    if offline_flags:
+        print("ERROR: --check/--write-* /--assets requieren --analyze.",
+              file=sys.stderr)
+        return 2
     try:
         return _run(args)
     except KeyboardInterrupt:

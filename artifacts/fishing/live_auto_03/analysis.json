@@ -1,0 +1,5578 @@
+{
+  "acceptance": {
+    "checks": [
+      {
+        "actual": 71,
+        "expected": 71,
+        "id": "events_processed_71",
+        "pass": true
+      },
+      {
+        "actual": 24,
+        "expected": 24,
+        "id": "jpg_files_linked_24",
+        "pass": true
+      },
+      {
+        "actual": 1,
+        "expected": 1,
+        "id": "one_launch",
+        "pass": true
+      },
+      {
+        "actual": 1,
+        "expected": 1,
+        "id": "one_bite",
+        "pass": true
+      },
+      {
+        "actual": 2,
+        "expected": 2,
+        "id": "two_red_detections",
+        "pass": true
+      },
+      {
+        "actual": 10.54,
+        "expected": 10.54,
+        "id": "reel_seconds_10_54",
+        "pass": true,
+        "tolerance": 0.005
+      },
+      {
+        "actual": 4,
+        "expected": 4,
+        "id": "second_segment_four_pulses",
+        "pass": true,
+        "pulse_lines": [
+          49,
+          51,
+          53,
+          55
+        ]
+      },
+      {
+        "actual": "caught",
+        "expected": "caught",
+        "id": "historical_label_caught",
+        "pass": true
+      },
+      {
+        "actual": 0,
+        "expected": 0,
+        "id": "zero_confirmed_captures",
+        "pass": true
+      },
+      {
+        "actual": "indeterminate",
+        "expected": "indeterminate",
+        "id": "observed_result_indeterminate",
+        "pass": true
+      },
+      {
+        "actual": [
+          "raw_h264_or_full_frame_stream",
+          "ring_frame_capture_timestamps",
+          "android_motion_event_log",
+          "device_firmware_and_session_metadata",
+          "model_and_template_versions",
+          "result_evidence_window",
+          "project_LICENSE"
+        ],
+        "id": "missing_assets_explicit",
+        "pass": true
+      },
+      {
+        "actual": 16,
+        "id": "unknown_timestamps_explicit",
+        "pass": true
+      },
+      {
+        "actual": "by design; verified by scripts/e00_verify.py",
+        "id": "offline_event_replay_no_transport",
+        "pass": true
+      }
+    ],
+    "passed": true,
+    "summary": "V00 acceptance: 1 launch, 1 bite, 2 red detections, 10.54 s recorded reel, 4 pulses in the second red segment, historical caught, 0 confirmed captures, observed indeterminate."
+  },
+  "attempts": [
+    {
+      "attempt_id": "attempt_1",
+      "bite": {
+        "count": 1,
+        "data": {
+          "cc": 0.928,
+          "detect_ms_max": 26.3,
+          "frames_waited": 35,
+          "scale": 0.9,
+          "sq": 0.986,
+          "wait_s": 5.48,
+          "x": 548,
+          "y": 220
+        },
+        "line": 14,
+        "t": 1796764149.4937
+      },
+      "classification": {
+        "confirmed_catches": 0,
+        "historical_label_preserved": true,
+        "historical_label_values": [
+          "caught"
+        ],
+        "historical_labels": [
+          {
+            "source": "events.jsonl phase result line 67",
+            "value": "caught"
+          },
+          {
+            "source": "events.jsonl reel_result line 69",
+            "value": "caught"
+          },
+          {
+            "source": "summary attempt 1 result",
+            "value": "caught"
+          },
+          {
+            "source": "summary attempt 1 reel",
+            "value": "caught"
+          }
+        ],
+        "negative_signals": {
+          "evidence": "none",
+          "idle": false,
+          "toast_score": 0.0
+        },
+        "notes": [
+          "The legacy `caught` label is historical metadata, not a confirmed capture.",
+          "Zero positive visual evidence -> indeterminate, per E00.",
+          "No live reel/result logic is modified by this analysis."
+        ],
+        "observed_capture_confirmed": false,
+        "observed_result": "indeterminate",
+        "positive_signals": [],
+        "primary_historical_label": "caught",
+        "reason_codes": [
+          "legacy_label_only",
+          "no_positive_visual_evidence",
+          "toast_score_zero",
+          "idle_not_confirmed",
+          "reel_reported_evidence_none",
+          "zero_confirmed_captures"
+        ],
+        "summary_reported_catches": 0
+      },
+      "derived_id_note": "Derived by E00 from cast_start ordering; the original run did not persist attempt ids.",
+      "frame_events": [
+        {
+          "file": "frames/003_cast_landed.jpg",
+          "line": 10,
+          "tag": "cast_landed"
+        },
+        {
+          "file": "frames/004_waiting.jpg",
+          "line": 12,
+          "tag": "waiting"
+        },
+        {
+          "file": "frames/021_bite.jpg",
+          "line": 13,
+          "tag": "bite"
+        },
+        {
+          "file": "frames/022_red_1.jpg",
+          "line": 29,
+          "tag": "red_1"
+        },
+        {
+          "file": "frames/023_red_2.jpg",
+          "line": 47,
+          "tag": "red_2"
+        },
+        {
+          "file": "frames/024_result_caught.jpg",
+          "line": 68,
+          "tag": "result_caught"
+        }
+      ],
+      "landing": {
+        "bobber": {
+          "area": 197.0,
+          "x": 479.0,
+          "y": 320.4
+        },
+        "bobber_found": true,
+        "bobber_line": 11
+      },
+      "launch": {
+        "auto_down_line": 7,
+        "auto_hold_ms": 450.4,
+        "auto_up_line": 8,
+        "cast_start_line": 6,
+        "cast_start_t": 1796764142.7875,
+        "cast_start_virtual_s": 0.096,
+        "count": 1,
+        "source": "auto",
+        "target": {
+          "x": 895.0,
+          "y": 490.2
+        }
+      },
+      "reel": {
+        "blind_releases_recorded": 1,
+        "derived_elapsed_s": 10.5382,
+        "elapsed_delta_s": 0.0018,
+        "end_line": 66,
+        "end_t": 1796764160.0321,
+        "evidence": "none",
+        "frames_processed_recorded": 52,
+        "holds_recorded": 23,
+        "idle": false,
+        "max_hold_ms_recorded": 459.2,
+        "recorded_elapsed_s": 10.54,
+        "red_events": 2,
+        "red_pulses_per_segment": [
+          4,
+          4
+        ],
+        "releases_recorded": 22,
+        "second_segment_pulse_lines": [
+          49,
+          51,
+          53,
+          55
+        ],
+        "second_segment_pulses": 4,
+        "start_line": 16,
+        "start_t": 1796764149.4939,
+        "toast_score": 0.0
+      },
+      "result": {
+        "data": {
+          "blind_releases": 1,
+          "elapsed_s": 10.54,
+          "evidence": "none",
+          "frames": 52,
+          "holds": 23,
+          "idle": false,
+          "max_hold_ms": 459.2,
+          "outcome": "caught",
+          "red_events": 2,
+          "releases": 22,
+          "toast_score": 0.0
+        },
+        "line": 69,
+        "t": 1796764170.2209
+      },
+      "run_end": {
+        "aborts": 0,
+        "attempts": 1,
+        "bites": 1,
+        "casts": 1,
+        "catches": 0,
+        "idle_returns": 1
+      },
+      "terminal": {
+        "line": 70,
+        "note": "run_end",
+        "state": "safe"
+      },
+      "touch_events": 48
+    }
+  ],
+  "bites": [
+    {
+      "cc": 0.928,
+      "detect_ms_max": 26.3,
+      "frames_waited": 35,
+      "scale": 0.9,
+      "sq": 0.986,
+      "wait_s": 5.48,
+      "x": 548,
+      "y": 220
+    }
+  ],
+  "divergences": [
+    {
+      "code": "legacy_outcome_is_not_a_confirmed_capture",
+      "confirmed_catches": 0,
+      "detail": "The JSONL and summary carry the legacy `caught` label while the same summary records zero catches and the result frame has no positive evidence. E00 keeps the label as history and reports zero confirmed captures.",
+      "legacy_label": "caught",
+      "observed_result": "indeterminate",
+      "status": "conflict",
+      "summary_catches": 0
+    },
+    {
+      "code": "idle_returns_counter_semantics",
+      "detail": "The summary increments idle_returns for a non-positive outcome, not because the idle HUD was observed. reel_result.idle is false.",
+      "reel_result_idle": false,
+      "status": "conflict",
+      "summary_idle_returns": 1
+    },
+    {
+      "code": "toast_score_zero_and_evidence_none",
+      "detail": "The only result probe reported toast_score=0.0 and evidence=none; this cannot support a capture.",
+      "evidence": "none",
+      "status": "conflict",
+      "toast_score": 0.0
+    },
+    {
+      "code": "result_filename_contains_caught",
+      "detail": "024_result_caught.jpg is named from the legacy reel outcome, not from an independent visual confirmation.",
+      "file": "frames/024_result_caught.jpg",
+      "status": "informational"
+    },
+    {
+      "code": "casts_count",
+      "delta": 0.0,
+      "derived": 1,
+      "detail": "Summary casts vs reconstructed cast_start count.",
+      "recorded": 1,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "bites_count",
+      "delta": 0.0,
+      "derived": 1,
+      "detail": "Summary bites vs reconstructed bite events.",
+      "recorded": 1,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "attempts_count",
+      "delta": 0.0,
+      "derived": 1,
+      "detail": "Summary attempts vs reconstructed attempt segments.",
+      "recorded": 1,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "touch_events_count",
+      "delta": 0.0,
+      "derived": 48,
+      "detail": "Summary touch_events vs JSONL touch records.",
+      "recorded": 48,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "holds_count",
+      "delta": 0.0,
+      "derived": 23,
+      "detail": "Summary holds vs reel DOWN contacts (hookset + reholds).",
+      "recorded": 23,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "releases_count",
+      "delta": 0.0,
+      "derived": 22,
+      "detail": "Summary releases vs reel UP contacts excluding reel_end.",
+      "recorded": 22,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "blind_releases_count",
+      "delta": 0.0,
+      "derived": 1,
+      "detail": "Summary blind_releases vs stale_probe UP events.",
+      "recorded": 1,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "frames_saved_count",
+      "delta": 0.0,
+      "derived": 24,
+      "detail": "Summary frames_saved vs JPEG files present.",
+      "recorded": 24,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "reel_elapsed_s",
+      "delta": 0.0018,
+      "derived": 10.5382,
+      "detail": "Summary reel elapsed_s vs derived hookset-DOWN -> reel_end-UP.",
+      "recorded": 10.54,
+      "status": "match",
+      "tolerance": 0.01
+    },
+    {
+      "code": "run_duration_s",
+      "delta": 0.0321,
+      "derived": 27.532099962234497,
+      "detail": "Summary duration_s vs JSONL first/last event time.",
+      "recorded": 27.5,
+      "status": "match",
+      "tolerance": 0.1
+    },
+    {
+      "code": "second_segment_pulses",
+      "delta": 0.0,
+      "derived": 4,
+      "detail": "Acceptance requires four red_flush UP pulses in the second red segment; the count is reconstructed from the JSONL.",
+      "recorded": 4,
+      "status": "match",
+      "tolerance": 0
+    },
+    {
+      "code": "reel_frames_recorded_unverifiable",
+      "detail": "The summary reports 52 reel frames processed, but only event frames are persisted. The JSONL cannot verify the 52-frame count.",
+      "saved_jpegs": 24,
+      "status": "unverifiable",
+      "summary_reel_frames": 52
+    },
+    {
+      "code": "latency_frames_recorded_unverifiable",
+      "detail": "LatencyTracker reports 164 decoded frames for the whole run; the snapshot contains 24 saved JPEGs, a different universe.",
+      "saved_jpegs": 24,
+      "saved_over_processed_ratio": 0.1463,
+      "status": "unverifiable",
+      "summary_latency_frames": 164
+    },
+    {
+      "code": "max_hold_measurement_points",
+      "detail": "summary max_hold_ms is sampled inside the reel loop; reported held_ms is measured between touch-send returns. They differ slightly and neither is an Android-received duration.",
+      "max_reported_held_ms": 462.3,
+      "status": "informational",
+      "summary_max_hold_ms": 459.2
+    },
+    {
+      "cast_start_t": 1796764142.7875,
+      "code": "attempt_started_at_precedes_cast",
+      "detail": "summary attempt.started_at is the attempt start, before the auto cast command; it is not a launch timestamp.",
+      "status": "informational",
+      "summary_attempt_started_at": 1796764142.694
+    },
+    {
+      "code": "pre_bite_frame_timestamps_unknown",
+      "detail": "16 of 24 JPEGs come from the ring buffer. Their capture times were not persisted; only their stream sequence and ordering are known.",
+      "status": "unverifiable",
+      "untimed_frames": [
+        "005_pre_bite_pre00_s27.jpg",
+        "006_pre_bite_pre01_s29.jpg",
+        "007_pre_bite_pre02_s31.jpg",
+        "008_pre_bite_pre03_s32.jpg",
+        "009_pre_bite_pre04_s35.jpg",
+        "010_pre_bite_pre05_s38.jpg",
+        "011_pre_bite_pre06_s40.jpg",
+        "012_pre_bite_pre07_s44.jpg",
+        "013_pre_bite_pre08_s46.jpg",
+        "014_pre_bite_pre09_s54.jpg",
+        "015_pre_bite_pre10_s63.jpg",
+        "016_pre_bite_pre11_s67.jpg",
+        "017_pre_bite_pre12_s70.jpg",
+        "018_pre_bite_pre13_s75.jpg",
+        "019_pre_bite_pre14_s77.jpg",
+        "020_pre_bite_pre15_s81.jpg"
+      ]
+    },
+    {
+      "code": "android_effective_touch_duration_unmeasured",
+      "detail": "No Android-side MotionEvent/DOWN-UP receipt log exists. VPS send-return intervals cannot be promoted to device durations.",
+      "host_held_ms": {
+        "max": 462.3,
+        "mean": 387.1,
+        "min": 142.5,
+        "n": 24,
+        "p50": 451.3,
+        "p90": 458.0,
+        "sum": 9290.1
+      },
+      "status": "unverifiable"
+    },
+    {
+      "code": "result_cause_unknown",
+      "detail": "The evidence cannot distinguish a catch, an escape, a line break or a UI transition. The observed result stays indeterminate.",
+      "late_result_frame": "frames/024_result_caught.jpg",
+      "result_window_gap_s": 10.1886,
+      "status": "unverifiable"
+    },
+    {
+      "code": "second_red_first_pulse_carryover",
+      "detail": "The first red_flush of the second segment follows a heartbeat hold that began before the red detection; its 223.9 ms cannot be read as a fresh red reaction time (F02).",
+      "first_pulse_may_include_prior_hold": true,
+      "status": "informational"
+    },
+    {
+      "code": "wall_clock_not_used_for_replay",
+      "detail": "Replay orders by monotonic mono and preserves virtual gaps. t is retained as VPS wall-clock metadata only.",
+      "file_order_matches_clock": true,
+      "monotonic_non_decreasing": true,
+      "status": "informational"
+    }
+  ],
+  "event_replay": {
+    "clock": {
+      "origin_mono": 6400261.0415,
+      "origin_wall_t": 1796764142.6915,
+      "source": "monotonic",
+      "unit": "seconds",
+      "virtual_s_definition": "mono - first_mono",
+      "wall_clock_note": "t is the VPS wall clock written by time.time(); its timezone and NTP discipline were not recorded. Replay uses mono only."
+    },
+    "event_count": 71,
+    "file_order_matches_clock": true,
+    "largest_gap_s": 10.1886,
+    "missing_mono_lines": [],
+    "monotonic_non_decreasing": true,
+    "observation_gaps_ge_1s": [
+      {
+        "after_event": "bobber",
+        "after_line": 11,
+        "before_event": "waiting",
+        "before_line": 12,
+        "class": "long",
+        "delta_s": 5.1157
+      },
+      {
+        "after_event": "phase",
+        "after_line": 67,
+        "before_event": "frame",
+        "before_line": 68,
+        "class": "long",
+        "delta_s": 10.1886
+      }
+    ],
+    "schema": "petit.e00.replay.v1",
+    "timeline": [
+      {
+        "data": {
+          "max_attempts": 1,
+          "mode": "auto",
+          "once": true
+        },
+        "delta_s": null,
+        "event": "run_start",
+        "frame": null,
+        "kind": "lifecycle",
+        "line": 1,
+        "mono": 6400261.0415,
+        "seq": null,
+        "state": null,
+        "summary": "run_start",
+        "t": 1796764142.6915,
+        "virtual_s": 0.0
+      },
+      {
+        "data": {
+          "frames": 1,
+          "idle": true,
+          "tool_panel_score": 0.454
+        },
+        "delta_s": 0.0004,
+        "event": "preflight",
+        "frame": "frames/001_preflight.jpg",
+        "kind": "observation",
+        "line": 2,
+        "mono": 6400261.0419,
+        "seq": null,
+        "state": "preflight",
+        "summary": "preflight",
+        "t": 1796764142.6919,
+        "virtual_s": 0.0004
+      },
+      {
+        "data": {
+          "note": ""
+        },
+        "delta_s": 0.0025,
+        "event": "phase",
+        "frame": null,
+        "kind": "state_transition",
+        "line": 3,
+        "mono": 6400261.0444,
+        "seq": null,
+        "state": "idle",
+        "summary": "phase=idle",
+        "t": 1796764142.6944,
+        "virtual_s": 0.0029
+      },
+      {
+        "data": {
+          "note": "auto_cast"
+        },
+        "delta_s": 0.0899,
+        "event": "phase",
+        "frame": null,
+        "kind": "state_transition",
+        "line": 4,
+        "mono": 6400261.1343,
+        "seq": null,
+        "state": "casting",
+        "summary": "phase=casting note=auto_cast",
+        "t": 1796764142.7843,
+        "virtual_s": 0.0928
+      },
+      {
+        "data": {
+          "path": "frames/002_cast_before.jpg",
+          "tag": "cast_before"
+        },
+        "delta_s": 0.0031,
+        "event": "frame",
+        "frame": "frames/002_cast_before.jpg",
+        "kind": "observation",
+        "line": 5,
+        "mono": 6400261.1374,
+        "seq": 5,
+        "state": "casting",
+        "summary": "frame cast_before",
+        "t": 1796764142.7874,
+        "virtual_s": 0.0959
+      },
+      {
+        "data": {
+          "source": "auto",
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0001,
+        "event": "cast_start",
+        "frame": null,
+        "kind": "action",
+        "line": 6,
+        "mono": 6400261.1375,
+        "seq": null,
+        "state": "casting",
+        "summary": "cast_start",
+        "t": 1796764142.7875,
+        "virtual_s": 0.096
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 0.0,
+          "reason": "auto_cast",
+          "seq": 5,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0003,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 7,
+        "mono": 6400261.1378,
+        "seq": null,
+        "state": "casting",
+        "summary": "down auto_cast",
+        "t": 1796764142.7878,
+        "virtual_s": 0.0963
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 0.0,
+          "held_ms": 450.4,
+          "reason": "auto_cast",
+          "seq": 5,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4504,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 8,
+        "mono": 6400261.5882,
+        "seq": null,
+        "state": "casting",
+        "summary": "up auto_cast",
+        "t": 1796764143.2382,
+        "virtual_s": 0.5467
+      },
+      {
+        "data": {
+          "note": "bobber_found"
+        },
+        "delta_s": 0.7684,
+        "event": "phase",
+        "frame": null,
+        "kind": "state_transition",
+        "line": 9,
+        "mono": 6400262.3566,
+        "seq": null,
+        "state": "wait_bite",
+        "summary": "phase=wait_bite note=bobber_found",
+        "t": 1796764144.0066,
+        "virtual_s": 1.3151
+      },
+      {
+        "data": {
+          "path": "frames/003_cast_landed.jpg",
+          "tag": "cast_landed"
+        },
+        "delta_s": 0.0052,
+        "event": "frame",
+        "frame": "frames/003_cast_landed.jpg",
+        "kind": "observation",
+        "line": 10,
+        "mono": 6400262.3618,
+        "seq": 19,
+        "state": "wait_bite",
+        "summary": "frame cast_landed",
+        "t": 1796764144.0118,
+        "virtual_s": 1.3203
+      },
+      {
+        "data": {
+          "area": 197.0,
+          "x": 479.0,
+          "y": 320.4
+        },
+        "delta_s": 0.0,
+        "event": "bobber",
+        "frame": null,
+        "kind": "observation",
+        "line": 11,
+        "mono": 6400262.3618,
+        "seq": 19,
+        "state": "wait_bite",
+        "summary": "bobber (479.0,320.4)",
+        "t": 1796764144.0119,
+        "virtual_s": 1.3203
+      },
+      {
+        "data": {
+          "bobber": [
+            479,
+            320
+          ],
+          "detect_ms_max": 26.3,
+          "elapsed_s": 5.1
+        },
+        "delta_s": 5.1157,
+        "event": "waiting",
+        "frame": "frames/004_waiting.jpg",
+        "kind": "observation",
+        "line": 12,
+        "mono": 6400267.4775,
+        "seq": null,
+        "state": "wait_bite",
+        "summary": "waiting 5.1s",
+        "t": 1796764149.1275,
+        "virtual_s": 6.436
+      },
+      {
+        "data": {
+          "path": "frames/021_bite.jpg",
+          "tag": "bite"
+        },
+        "delta_s": 0.3662,
+        "event": "frame",
+        "frame": "frames/021_bite.jpg",
+        "kind": "observation",
+        "line": 13,
+        "mono": 6400267.8437,
+        "seq": 81,
+        "state": "wait_bite",
+        "summary": "frame bite",
+        "t": 1796764149.4937,
+        "virtual_s": 6.8022
+      },
+      {
+        "data": {
+          "cc": 0.928,
+          "detect_ms_max": 26.3,
+          "frames_waited": 35,
+          "scale": 0.9,
+          "sq": 0.986,
+          "wait_s": 5.48,
+          "x": 548,
+          "y": 220
+        },
+        "delta_s": 0.0,
+        "event": "bite",
+        "frame": null,
+        "kind": "observation",
+        "line": 14,
+        "mono": 6400267.8437,
+        "seq": 81,
+        "state": "reel",
+        "summary": "bite cc=0.928 sq=0.986",
+        "t": 1796764149.4937,
+        "virtual_s": 6.8022
+      },
+      {
+        "data": {
+          "note": ""
+        },
+        "delta_s": 0.0001,
+        "event": "phase",
+        "frame": null,
+        "kind": "state_transition",
+        "line": 15,
+        "mono": 6400267.8438,
+        "seq": null,
+        "state": "reel",
+        "summary": "phase=reel",
+        "t": 1796764149.4938,
+        "virtual_s": 6.8023
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 181.5,
+          "reason": "bite_hookset",
+          "seq": 81,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0001,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 16,
+        "mono": 6400267.8439,
+        "seq": null,
+        "state": "reel",
+        "summary": "down bite_hookset",
+        "t": 1796764149.4939,
+        "virtual_s": 6.8024
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 312.1,
+          "held_ms": 450.5,
+          "reason": "heartbeat",
+          "seq": 87,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4505,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 17,
+        "mono": 6400268.2944,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764149.9444,
+        "virtual_s": 7.2529
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 312.1,
+          "reason": "heartbeat_rehold",
+          "seq": 87,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0808,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 18,
+        "mono": 6400268.3752,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764150.0252,
+        "virtual_s": 7.3337
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 443.8,
+          "held_ms": 452.5,
+          "reason": "heartbeat",
+          "seq": 88,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4525,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 19,
+        "mono": 6400268.8277,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764150.4777,
+        "virtual_s": 7.7862
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 456.3,
+          "reason": "heartbeat_rehold",
+          "seq": 92,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0807,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 20,
+        "mono": 6400268.9084,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764150.5584,
+        "virtual_s": 7.8669
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 374.0,
+          "held_ms": 460.4,
+          "reason": "heartbeat",
+          "seq": 99,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4604,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 21,
+        "mono": 6400269.3688,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764151.0188,
+        "virtual_s": 8.3273
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 374.0,
+          "reason": "heartbeat_rehold",
+          "seq": 99,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0807,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 22,
+        "mono": 6400269.4495,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764151.0995,
+        "virtual_s": 8.408
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 222.8,
+          "held_ms": 453.1,
+          "reason": "heartbeat",
+          "seq": 105,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.453,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 23,
+        "mono": 6400269.9025,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764151.5526,
+        "virtual_s": 8.861
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 222.8,
+          "reason": "heartbeat_rehold",
+          "seq": 105,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0807,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 24,
+        "mono": 6400269.9832,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764151.6332,
+        "virtual_s": 8.9417
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 230.1,
+          "held_ms": 452.0,
+          "reason": "heartbeat",
+          "seq": 109,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.452,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 25,
+        "mono": 6400270.4352,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764152.0853,
+        "virtual_s": 9.3937
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 230.1,
+          "reason": "heartbeat_rehold",
+          "seq": 109,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0807,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 26,
+        "mono": 6400270.5159,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764152.1659,
+        "virtual_s": 9.4744
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 404.5,
+          "held_ms": 452.7,
+          "reason": "heartbeat",
+          "seq": 113,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4527,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 27,
+        "mono": 6400270.9686,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764152.6186,
+        "virtual_s": 9.9271
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 404.5,
+          "reason": "heartbeat_rehold",
+          "seq": 113,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0814,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 28,
+        "mono": 6400271.05,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764152.7,
+        "virtual_s": 10.0085
+      },
+      {
+        "data": {
+          "path": "frames/022_red_1.jpg",
+          "tag": "red_1"
+        },
+        "delta_s": 0.4244,
+        "event": "frame",
+        "frame": "frames/022_red_1.jpg",
+        "kind": "observation",
+        "line": 29,
+        "mono": 6400271.4744,
+        "seq": 126,
+        "state": "reel",
+        "summary": "frame red_1",
+        "t": 1796764153.1244,
+        "virtual_s": 10.4329
+      },
+      {
+        "data": {
+          "event": 1,
+          "held_ms": 400.8,
+          "segment": [
+            334,
+            249,
+            636,
+            313
+          ]
+        },
+        "delta_s": 0.0001,
+        "event": "red",
+        "frame": null,
+        "kind": "observation",
+        "line": 30,
+        "mono": 6400271.4745,
+        "seq": 126,
+        "state": "reel",
+        "summary": "red #1 held_ms=400.8",
+        "t": 1796764153.1245,
+        "virtual_s": 10.433
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 224.0,
+          "held_ms": 424.7,
+          "reason": "red_flush",
+          "seq": 126,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0001,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 31,
+        "mono": 6400271.4746,
+        "seq": null,
+        "state": "reel",
+        "summary": "up red_flush",
+        "t": 1796764153.1246,
+        "virtual_s": 10.4331
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 224.0,
+          "reason": "red_rehold",
+          "seq": 126,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0706,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 32,
+        "mono": 6400271.5452,
+        "seq": null,
+        "state": "reel",
+        "summary": "down red_rehold",
+        "t": 1796764153.1953,
+        "virtual_s": 10.5037
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 260.3,
+          "held_ms": 411.9,
+          "reason": "red_flush",
+          "seq": 130,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4119,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 33,
+        "mono": 6400271.9571,
+        "seq": null,
+        "state": "reel",
+        "summary": "up red_flush",
+        "t": 1796764153.6072,
+        "virtual_s": 10.9156
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 260.3,
+          "reason": "red_rehold",
+          "seq": 130,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0706,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 34,
+        "mono": 6400272.0277,
+        "seq": null,
+        "state": "reel",
+        "summary": "down red_rehold",
+        "t": 1796764153.6778,
+        "virtual_s": 10.9862
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 269.9,
+          "held_ms": 272.1,
+          "reason": "red_flush",
+          "seq": 134,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.2722,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 35,
+        "mono": 6400272.2999,
+        "seq": null,
+        "state": "reel",
+        "summary": "up red_flush",
+        "t": 1796764153.9499,
+        "virtual_s": 11.2584
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 269.9,
+          "reason": "red_rehold",
+          "seq": 134,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0706,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 36,
+        "mono": 6400272.3705,
+        "seq": null,
+        "state": "reel",
+        "summary": "down red_rehold",
+        "t": 1796764154.0205,
+        "virtual_s": 11.329
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 270.8,
+          "held_ms": 278.1,
+          "reason": "red_flush",
+          "seq": 138,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.2781,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 37,
+        "mono": 6400272.6486,
+        "seq": null,
+        "state": "reel",
+        "summary": "up red_flush",
+        "t": 1796764154.2986,
+        "virtual_s": 11.6071
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 270.8,
+          "reason": "red_rehold",
+          "seq": 138,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0707,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 38,
+        "mono": 6400272.7193,
+        "seq": null,
+        "state": "reel",
+        "summary": "down red_rehold",
+        "t": 1796764154.3693,
+        "virtual_s": 11.6778
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 204.5,
+          "held_ms": 457.6,
+          "reason": "heartbeat",
+          "seq": 143,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4575,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 39,
+        "mono": 6400273.1768,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764154.8268,
+        "virtual_s": 12.1353
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 223.2,
+          "reason": "heartbeat_rehold",
+          "seq": 147,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0809,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 40,
+        "mono": 6400273.2577,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764154.9077,
+        "virtual_s": 12.2162
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 79.1,
+          "held_ms": 462.3,
+          "reason": "heartbeat",
+          "seq": 155,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4623,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 41,
+        "mono": 6400273.72,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764155.37,
+        "virtual_s": 12.6785
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 79.1,
+          "reason": "heartbeat_rehold",
+          "seq": 155,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0811,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 42,
+        "mono": 6400273.8011,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764155.4511,
+        "virtual_s": 12.7596
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 97.2,
+          "held_ms": 458.2,
+          "reason": "heartbeat",
+          "seq": 161,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4581,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 43,
+        "mono": 6400274.2592,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764155.9092,
+        "virtual_s": 13.2177
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 97.2,
+          "reason": "heartbeat_rehold",
+          "seq": 161,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0806,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 44,
+        "mono": 6400274.3398,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764155.9898,
+        "virtual_s": 13.2983
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 179.3,
+          "held_ms": 456.9,
+          "reason": "heartbeat",
+          "seq": 166,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4568,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 45,
+        "mono": 6400274.7966,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764156.4467,
+        "virtual_s": 13.7551
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 179.3,
+          "reason": "heartbeat_rehold",
+          "seq": 166,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0807,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 46,
+        "mono": 6400274.8773,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764156.5273,
+        "virtual_s": 13.8358
+      },
+      {
+        "data": {
+          "path": "frames/023_red_2.jpg",
+          "tag": "red_2"
+        },
+        "delta_s": 0.2237,
+        "event": "frame",
+        "frame": "frames/023_red_2.jpg",
+        "kind": "observation",
+        "line": 47,
+        "mono": 6400275.101,
+        "seq": 168,
+        "state": "reel",
+        "summary": "frame red_2",
+        "t": 1796764156.751,
+        "virtual_s": 14.0595
+      },
+      {
+        "data": {
+          "event": 2,
+          "held_ms": 212.6,
+          "segment": [
+            283,
+            205,
+            852,
+            315
+          ]
+        },
+        "delta_s": 0.0001,
+        "event": "red",
+        "frame": null,
+        "kind": "observation",
+        "line": 48,
+        "mono": 6400275.1011,
+        "seq": 168,
+        "state": "reel",
+        "summary": "red #2 held_ms=212.6",
+        "t": 1796764156.7511,
+        "virtual_s": 14.0596
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 193.6,
+          "held_ms": 223.9,
+          "reason": "red_flush",
+          "seq": 168,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0001,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 49,
+        "mono": 6400275.1012,
+        "seq": null,
+        "state": "reel",
+        "summary": "up red_flush",
+        "t": 1796764156.7513,
+        "virtual_s": 14.0597
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 200.7,
+          "reason": "red_rehold",
+          "seq": 170,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0707,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 50,
+        "mono": 6400275.1719,
+        "seq": null,
+        "state": "reel",
+        "summary": "down red_rehold",
+        "t": 1796764156.8219,
+        "virtual_s": 14.1304
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 200.7,
+          "held_ms": 142.6,
+          "reason": "red_flush",
+          "seq": 170,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.1425,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 51,
+        "mono": 6400275.3144,
+        "seq": null,
+        "state": "reel",
+        "summary": "up red_flush",
+        "t": 1796764156.9644,
+        "virtual_s": 14.2729
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 200.7,
+          "reason": "red_rehold",
+          "seq": 170,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0708,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 52,
+        "mono": 6400275.3852,
+        "seq": null,
+        "state": "reel",
+        "summary": "down red_rehold",
+        "t": 1796764157.0352,
+        "virtual_s": 14.3437
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 195.2,
+          "held_ms": 184.4,
+          "reason": "red_flush",
+          "seq": 174,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.1844,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 53,
+        "mono": 6400275.5696,
+        "seq": null,
+        "state": "reel",
+        "summary": "up red_flush",
+        "t": 1796764157.2196,
+        "virtual_s": 14.5281
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 195.2,
+          "reason": "red_rehold",
+          "seq": 174,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0707,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 54,
+        "mono": 6400275.6403,
+        "seq": null,
+        "state": "reel",
+        "summary": "down red_rehold",
+        "t": 1796764157.2903,
+        "virtual_s": 14.5988
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 215.5,
+          "held_ms": 286.0,
+          "reason": "red_flush",
+          "seq": 178,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.286,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 55,
+        "mono": 6400275.9263,
+        "seq": null,
+        "state": "reel",
+        "summary": "up red_flush",
+        "t": 1796764157.5763,
+        "virtual_s": 14.8848
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 215.5,
+          "reason": "red_rehold",
+          "seq": 178,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0706,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 56,
+        "mono": 6400275.9969,
+        "seq": null,
+        "state": "reel",
+        "summary": "down red_rehold",
+        "t": 1796764157.6469,
+        "virtual_s": 14.9554
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 215.5,
+          "held_ms": 402.5,
+          "reason": "stale_probe",
+          "seq": 178,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4025,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 57,
+        "mono": 6400276.3994,
+        "seq": null,
+        "state": "reel",
+        "summary": "up stale_probe",
+        "t": 1796764158.0494,
+        "virtual_s": 15.3579
+      },
+      {
+        "data": {
+          "gap_s": 0.68
+        },
+        "delta_s": 0.0809,
+        "event": "stream_resumed",
+        "frame": null,
+        "kind": "observation",
+        "line": 58,
+        "mono": 6400276.4803,
+        "seq": 183,
+        "state": "reel",
+        "summary": "stream_resumed gap=0.68s",
+        "t": 1796764158.1304,
+        "virtual_s": 15.4388
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 508.0,
+          "reason": "rehold",
+          "seq": 183,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0024,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 59,
+        "mono": 6400276.4827,
+        "seq": null,
+        "state": "reel",
+        "summary": "down rehold",
+        "t": 1796764158.1327,
+        "virtual_s": 15.4412
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 508.0,
+          "held_ms": 457.9,
+          "reason": "heartbeat",
+          "seq": 183,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4579,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 60,
+        "mono": 6400276.9406,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764158.5906,
+        "virtual_s": 15.8991
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 431.7,
+          "reason": "heartbeat_rehold",
+          "seq": 190,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0806,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 61,
+        "mono": 6400277.0212,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764158.6712,
+        "virtual_s": 15.9797
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 269.2,
+          "held_ms": 456.5,
+          "reason": "heartbeat",
+          "seq": 196,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4565,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 62,
+        "mono": 6400277.4777,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764159.1278,
+        "virtual_s": 16.4362
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 269.2,
+          "reason": "heartbeat_rehold",
+          "seq": 196,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0807,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 63,
+        "mono": 6400277.5584,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764159.2084,
+        "virtual_s": 16.5169
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 280.9,
+          "held_ms": 457.1,
+          "reason": "heartbeat",
+          "seq": 200,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.4571,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 64,
+        "mono": 6400278.0155,
+        "seq": null,
+        "state": "reel",
+        "summary": "up heartbeat",
+        "t": 1796764159.6655,
+        "virtual_s": 16.974
+      },
+      {
+        "data": {
+          "action": "down",
+          "frame_age_rel_ms": 203.1,
+          "reason": "heartbeat_rehold",
+          "seq": 205,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.0807,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 65,
+        "mono": 6400278.0962,
+        "seq": null,
+        "state": "reel",
+        "summary": "down heartbeat_rehold",
+        "t": 1796764159.7462,
+        "virtual_s": 17.0547
+      },
+      {
+        "data": {
+          "action": "up",
+          "frame_age_rel_ms": 239.2,
+          "held_ms": 285.9,
+          "reason": "reel_end",
+          "seq": 209,
+          "x": 895.0,
+          "y": 490.2
+        },
+        "delta_s": 0.2859,
+        "event": "touch",
+        "frame": null,
+        "kind": "action",
+        "line": 66,
+        "mono": 6400278.3821,
+        "seq": null,
+        "state": "reel",
+        "summary": "up reel_end",
+        "t": 1796764160.0321,
+        "virtual_s": 17.3406
+      },
+      {
+        "data": {
+          "note": "caught"
+        },
+        "delta_s": 0.0001,
+        "event": "phase",
+        "frame": null,
+        "kind": "state_transition",
+        "line": 67,
+        "mono": 6400278.3822,
+        "seq": null,
+        "state": "result",
+        "summary": "phase=result note=caught",
+        "t": 1796764160.0322,
+        "virtual_s": 17.3407
+      },
+      {
+        "data": {
+          "path": "frames/024_result_caught.jpg",
+          "tag": "result_caught"
+        },
+        "delta_s": 10.1886,
+        "event": "frame",
+        "frame": "frames/024_result_caught.jpg",
+        "kind": "observation",
+        "line": 68,
+        "mono": 6400288.5708,
+        "seq": 325,
+        "state": "result",
+        "summary": "frame result_caught",
+        "t": 1796764170.2208,
+        "virtual_s": 27.5293
+      },
+      {
+        "data": {
+          "blind_releases": 1,
+          "elapsed_s": 10.54,
+          "evidence": "none",
+          "frames": 52,
+          "holds": 23,
+          "idle": false,
+          "max_hold_ms": 459.2,
+          "outcome": "caught",
+          "red_events": 2,
+          "releases": 22,
+          "toast_score": 0.0
+        },
+        "delta_s": 0.0001,
+        "event": "reel_result",
+        "frame": null,
+        "kind": "result",
+        "line": 69,
+        "mono": 6400288.5709,
+        "seq": 325,
+        "state": "result",
+        "summary": "reel_result caught idle=False",
+        "t": 1796764170.2209,
+        "virtual_s": 27.5294
+      },
+      {
+        "data": {
+          "note": "run_end"
+        },
+        "delta_s": 0.0016,
+        "event": "phase",
+        "frame": null,
+        "kind": "state_transition",
+        "line": 70,
+        "mono": 6400288.5725,
+        "seq": null,
+        "state": "safe",
+        "summary": "phase=safe note=run_end",
+        "t": 1796764170.2225,
+        "virtual_s": 27.531
+      },
+      {
+        "data": {
+          "aborts": 0,
+          "attempts": 1,
+          "bites": 1,
+          "casts": 1,
+          "catches": 0,
+          "idle_returns": 1
+        },
+        "delta_s": 0.0011,
+        "event": "run_end",
+        "frame": null,
+        "kind": "lifecycle",
+        "line": 71,
+        "mono": 6400288.5736,
+        "seq": null,
+        "state": null,
+        "summary": "run_end",
+        "t": 1796764170.2236,
+        "virtual_s": 27.5321
+      }
+    ]
+  },
+  "events": 71,
+  "fingerprints": {
+    "events_sha256": "81e0b5d0b715f5a545dc188e30a4e6b7d71c0f274b863d01d68d0116176b9efe",
+    "frame_set_fingerprint": "53caa3b66ebfb54b110d48f4bcf1a2545f6f23fd9fbaf3b8bc605b894f7feed9",
+    "replay_fingerprint": "6d8f73a8b96c2747eb279957959154fc9aa3159e3975fd91d006495841e3c3d1",
+    "session_fingerprint": "da35c366bf381197fe1e4b31a4091cd02b3bdbfecced5ca5c7e5a743bc9fc845",
+    "summary_sha256": "1f23ce2ae3078f46384aa442f969f8d64b682ced77973b59b8c1811360704b25"
+  },
+  "frames": {
+    "coverage": {
+      "duplicate_stream_seqs": [
+        {
+          "files": [
+            "020_pre_bite_pre15_s81.jpg",
+            "021_bite.jpg"
+          ],
+          "seq": 81
+        }
+      ],
+      "event_linked": 8,
+      "notes": [
+        "log_t is the event-record time, not the frame capture/PTS time.",
+        "The 16 pre_bite JPEGs were dumped from the ring buffer; their individual capture times were not persisted.",
+        "Frame 020_pre_bite_pre15_s81 and 021_bite share stream seq 81: one is the ring copy, the other the annotated bite frame."
+      ],
+      "ring_dumped": 16,
+      "saved_over_processed_ratio": 0.1463,
+      "stream_seq_max": 325,
+      "stream_seq_min": 5,
+      "summary_frames_saved": 24,
+      "summary_processed_frames": 164,
+      "temporal_span_s": 27.5289,
+      "timed_frame_interval_s": {
+        "max": 13.47,
+        "mean": 3.933,
+        "min": 0.096,
+        "n": 7,
+        "p50": 3.627,
+        "p90": 8.457,
+        "sum": 27.529
+      },
+      "total_files": 24,
+      "unique_stream_seqs": 21,
+      "untimed_frames": [
+        "005_pre_bite_pre00_s27.jpg",
+        "006_pre_bite_pre01_s29.jpg",
+        "007_pre_bite_pre02_s31.jpg",
+        "008_pre_bite_pre03_s32.jpg",
+        "009_pre_bite_pre04_s35.jpg",
+        "010_pre_bite_pre05_s38.jpg",
+        "011_pre_bite_pre06_s40.jpg",
+        "012_pre_bite_pre07_s44.jpg",
+        "013_pre_bite_pre08_s46.jpg",
+        "014_pre_bite_pre09_s54.jpg",
+        "015_pre_bite_pre10_s63.jpg",
+        "016_pre_bite_pre11_s67.jpg",
+        "017_pre_bite_pre12_s70.jpg",
+        "018_pre_bite_pre13_s75.jpg",
+        "019_pre_bite_pre14_s77.jpg",
+        "020_pre_bite_pre15_s81.jpg"
+      ],
+      "with_event_log_timestamp": 8,
+      "with_stream_seq": 22,
+      "without_event_log_timestamp": 16,
+      "without_stream_seq": 2
+    },
+    "directory": "frames",
+    "frames": [
+      {
+        "bytes": 67966,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "event": "preflight",
+        "event_line": 2,
+        "event_sha256": null,
+        "event_state": "preflight",
+        "file": "001_preflight.jpg",
+        "frame_no": 1,
+        "height": 640,
+        "linked_by": "event_record",
+        "log_mono": 6400261.0419,
+        "log_t": 1796764142.6919,
+        "path": "frames/001_preflight.jpg",
+        "seq": null,
+        "seq_source": "unknown",
+        "sha256": "bd3cc9198392f49d8d959f455b017b15033addfd1f0702f0e304ce21ce778260",
+        "tag": "preflight",
+        "timestamp_kind": "event_log_time",
+        "width": 1024
+      },
+      {
+        "bytes": 68128,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "event": "frame",
+        "event_line": 5,
+        "event_sha256": null,
+        "event_state": "casting",
+        "file": "002_cast_before.jpg",
+        "frame_no": 2,
+        "height": 640,
+        "linked_by": "event_record",
+        "log_mono": 6400261.1374,
+        "log_t": 1796764142.7874,
+        "path": "frames/002_cast_before.jpg",
+        "seq": 5,
+        "seq_source": "jsonl",
+        "sha256": "828dc80965de2e341b82f3bdf790d42be0940ab1687f597a864ba523bc29cfb5",
+        "tag": "cast_before",
+        "timestamp_kind": "event_log_time",
+        "width": 1024
+      },
+      {
+        "bytes": 67754,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "event": "frame",
+        "event_line": 10,
+        "event_sha256": null,
+        "event_state": "wait_bite",
+        "file": "003_cast_landed.jpg",
+        "frame_no": 3,
+        "height": 640,
+        "linked_by": "event_record",
+        "log_mono": 6400262.3618,
+        "log_t": 1796764144.0118,
+        "path": "frames/003_cast_landed.jpg",
+        "seq": 19,
+        "seq_source": "jsonl",
+        "sha256": "935c3a1a9e6a8019c1631c1ffddca9c08472e6199f2047acd38414208d2c77e7",
+        "tag": "cast_landed",
+        "timestamp_kind": "event_log_time",
+        "width": 1024
+      },
+      {
+        "bytes": 71299,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "event": "waiting",
+        "event_line": 12,
+        "event_sha256": null,
+        "event_state": "wait_bite",
+        "file": "004_waiting.jpg",
+        "frame_no": 4,
+        "height": 640,
+        "linked_by": "event_record",
+        "log_mono": 6400267.4775,
+        "log_t": 1796764149.1275,
+        "path": "frames/004_waiting.jpg",
+        "seq": null,
+        "seq_source": "unknown",
+        "sha256": "32445f3413ae4498e9d1afc2b8d71991df6e89c709ce663db86f877f53d36142",
+        "tag": "waiting",
+        "timestamp_kind": "event_log_time",
+        "width": 1024
+      },
+      {
+        "bytes": 58465,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "005_pre_bite_pre00_s27.jpg",
+        "frame_no": 5,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/005_pre_bite_pre00_s27.jpg",
+        "seq": 27,
+        "seq_source": "filename_suffix",
+        "sha256": "d2340426b69ce6f070b7672923faa2de907be03ef5d8544816f3e0626bfaa9a3",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 58580,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "006_pre_bite_pre01_s29.jpg",
+        "frame_no": 6,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/006_pre_bite_pre01_s29.jpg",
+        "seq": 29,
+        "seq_source": "filename_suffix",
+        "sha256": "de283061dc82837aba8968a2d483b05fb02a736139d17b1a4573e456ba7ba00a",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59124,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "007_pre_bite_pre02_s31.jpg",
+        "frame_no": 7,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/007_pre_bite_pre02_s31.jpg",
+        "seq": 31,
+        "seq_source": "filename_suffix",
+        "sha256": "f1c06885a5bc3c477feece699c1c7c3ecfce36d6bf60dc39f05383e5060f5ebe",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59350,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "008_pre_bite_pre03_s32.jpg",
+        "frame_no": 8,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/008_pre_bite_pre03_s32.jpg",
+        "seq": 32,
+        "seq_source": "filename_suffix",
+        "sha256": "f276ade04d5e97fc2ec6ae141e5e6503c96691bc06234b6004ce93b34e691cd3",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59225,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "009_pre_bite_pre04_s35.jpg",
+        "frame_no": 9,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/009_pre_bite_pre04_s35.jpg",
+        "seq": 35,
+        "seq_source": "filename_suffix",
+        "sha256": "4ef4ea7263cbdae701711fea0fc3c861944677cbaae7b885106592448f6506a1",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59285,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "010_pre_bite_pre05_s38.jpg",
+        "frame_no": 10,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/010_pre_bite_pre05_s38.jpg",
+        "seq": 38,
+        "seq_source": "filename_suffix",
+        "sha256": "6c03721fa5757c443e0c3c2433176d614b8c8c80d75dd2e5dd861f4336c4ff88",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59234,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "011_pre_bite_pre06_s40.jpg",
+        "frame_no": 11,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/011_pre_bite_pre06_s40.jpg",
+        "seq": 40,
+        "seq_source": "filename_suffix",
+        "sha256": "fc1b9509c702c244fa94f822bf0f8b3df1a24b1327300709b4e6ff2e4feec663",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59519,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "012_pre_bite_pre07_s44.jpg",
+        "frame_no": 12,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/012_pre_bite_pre07_s44.jpg",
+        "seq": 44,
+        "seq_source": "filename_suffix",
+        "sha256": "da450a847af991fdea7f91bea7810984554c1d6358c841a12a6a01a243f84a3c",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59639,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "013_pre_bite_pre08_s46.jpg",
+        "frame_no": 13,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/013_pre_bite_pre08_s46.jpg",
+        "seq": 46,
+        "seq_source": "filename_suffix",
+        "sha256": "645eae8f4aca29729200ed40f28dbc4ac7b78ef63703168e5c676efb6cec6596",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59630,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "014_pre_bite_pre09_s54.jpg",
+        "frame_no": 14,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/014_pre_bite_pre09_s54.jpg",
+        "seq": 54,
+        "seq_source": "filename_suffix",
+        "sha256": "8535fff403d85dcf0a0db5b33ec5d1c3d57a1ab516d070095aa5b3bda2554834",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59979,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "015_pre_bite_pre10_s63.jpg",
+        "frame_no": 15,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/015_pre_bite_pre10_s63.jpg",
+        "seq": 63,
+        "seq_source": "filename_suffix",
+        "sha256": "25187d1f8586d29823591a8aa6ff95b7190e0df6dbe98242a125e6fe9f330c2b",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59795,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "016_pre_bite_pre11_s67.jpg",
+        "frame_no": 16,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/016_pre_bite_pre11_s67.jpg",
+        "seq": 67,
+        "seq_source": "filename_suffix",
+        "sha256": "46e19942c149ac763449654949f1214ec3b1e9bf2d6f9d3a772149919665e83e",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 59960,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "017_pre_bite_pre12_s70.jpg",
+        "frame_no": 17,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/017_pre_bite_pre12_s70.jpg",
+        "seq": 70,
+        "seq_source": "filename_suffix",
+        "sha256": "d94c9f29774ef4686a67851fab22af31b33b51d2ec40f05de40a254011ec8052",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 60808,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "018_pre_bite_pre13_s75.jpg",
+        "frame_no": 18,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/018_pre_bite_pre13_s75.jpg",
+        "seq": 75,
+        "seq_source": "filename_suffix",
+        "sha256": "281fb4a46b2a049491304454aa4e5c9cbe0cf1521c62a6563362b9dcfce03ffe",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 61227,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "019_pre_bite_pre14_s77.jpg",
+        "frame_no": 19,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/019_pre_bite_pre14_s77.jpg",
+        "seq": 77,
+        "seq_source": "filename_suffix",
+        "sha256": "6401ece53dcb1d9f402ad88035fb4f7d1bd24ab105f96b41b5d1ad721a4a19e6",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 65490,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "dump_event_line": 14,
+        "dump_note": "Ring-buffer JPEG written while handling the bite; the buffer recorded monotonic times but dump_ring() did not persist them.",
+        "dump_upper_bound_mono": 6400267.8437,
+        "dump_upper_bound_t": 1796764149.4937,
+        "event": null,
+        "event_line": null,
+        "event_state": null,
+        "file": "020_pre_bite_pre15_s81.jpg",
+        "frame_no": 20,
+        "height": 640,
+        "linked_by": "filename_sequence",
+        "log_mono": null,
+        "log_t": null,
+        "path": "frames/020_pre_bite_pre15_s81.jpg",
+        "seq": 81,
+        "seq_source": "filename_suffix",
+        "sha256": "1c32a931b12681cb3ff126d5a1696ebb96b49af59c9b2534751f46d5cbeff1ff",
+        "tag": "pre_bite",
+        "timestamp_kind": "unknown_ring_dump",
+        "width": 1024
+      },
+      {
+        "bytes": 78720,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "event": "frame",
+        "event_line": 13,
+        "event_sha256": null,
+        "event_state": "wait_bite",
+        "file": "021_bite.jpg",
+        "frame_no": 21,
+        "height": 640,
+        "linked_by": "event_record",
+        "log_mono": 6400267.8437,
+        "log_t": 1796764149.4937,
+        "path": "frames/021_bite.jpg",
+        "seq": 81,
+        "seq_source": "jsonl",
+        "sha256": "6cc7461451ae070be2cfabbb3eea6f77b3bbf5eb88287da47c3743a450a0e24f",
+        "tag": "bite",
+        "timestamp_kind": "event_log_time",
+        "width": 1024
+      },
+      {
+        "bytes": 88630,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "event": "frame",
+        "event_line": 29,
+        "event_sha256": null,
+        "event_state": "reel",
+        "file": "022_red_1.jpg",
+        "frame_no": 22,
+        "height": 640,
+        "linked_by": "event_record",
+        "log_mono": 6400271.4744,
+        "log_t": 1796764153.1244,
+        "path": "frames/022_red_1.jpg",
+        "seq": 126,
+        "seq_source": "jsonl",
+        "sha256": "f7daa78730b88e0fe91f0075ec5c700e544f1d18f3f695ededd7030972cb3c6d",
+        "tag": "red_1",
+        "timestamp_kind": "event_log_time",
+        "width": 1024
+      },
+      {
+        "bytes": 92423,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "event": "frame",
+        "event_line": 47,
+        "event_sha256": null,
+        "event_state": "reel",
+        "file": "023_red_2.jpg",
+        "frame_no": 23,
+        "height": 640,
+        "linked_by": "event_record",
+        "log_mono": 6400275.101,
+        "log_t": 1796764156.751,
+        "path": "frames/023_red_2.jpg",
+        "seq": 168,
+        "seq_source": "jsonl",
+        "sha256": "4ef9123467bf95961c7ecb9fd273d540691ce068c1754fccbaac444fbea206fd",
+        "tag": "red_2",
+        "timestamp_kind": "event_log_time",
+        "width": 1024
+      },
+      {
+        "bytes": 73269,
+        "capture_time": null,
+        "capture_time_status": "not_recorded",
+        "decode_status": "header_ok",
+        "event": "frame",
+        "event_line": 68,
+        "event_sha256": null,
+        "event_state": "result",
+        "file": "024_result_caught.jpg",
+        "frame_no": 24,
+        "height": 640,
+        "linked_by": "event_record",
+        "log_mono": 6400288.5708,
+        "log_t": 1796764170.2208,
+        "path": "frames/024_result_caught.jpg",
+        "seq": 325,
+        "seq_source": "jsonl",
+        "sha256": "7a95718dde44ad9e3d7ff1a433bacfa068c60252d8582d3ebe11b0cc9bd867da",
+        "tag": "result_caught",
+        "timestamp_kind": "event_log_time",
+        "width": 1024
+      }
+    ],
+    "intervals_between_timed_frames": [
+      {
+        "class": "short",
+        "delta_s": 0.0955,
+        "from": "001_preflight.jpg",
+        "to": "002_cast_before.jpg"
+      },
+      {
+        "class": "observation",
+        "delta_s": 1.2244,
+        "from": "002_cast_before.jpg",
+        "to": "003_cast_landed.jpg"
+      },
+      {
+        "class": "long",
+        "delta_s": 5.1157,
+        "from": "003_cast_landed.jpg",
+        "to": "004_waiting.jpg"
+      },
+      {
+        "class": "short",
+        "delta_s": 0.3662,
+        "from": "004_waiting.jpg",
+        "to": "021_bite.jpg"
+      },
+      {
+        "class": "long",
+        "delta_s": 3.6307,
+        "from": "021_bite.jpg",
+        "to": "022_red_1.jpg"
+      },
+      {
+        "class": "long",
+        "delta_s": 3.6266,
+        "from": "022_red_1.jpg",
+        "to": "023_red_2.jpg"
+      },
+      {
+        "class": "long",
+        "delta_s": 13.4698,
+        "from": "023_red_2.jpg",
+        "to": "024_result_caught.jpg"
+      }
+    ],
+    "timed_frame_gaps_ge_1s": [
+      {
+        "class": "observation",
+        "delta_s": 1.2244,
+        "from": "002_cast_before.jpg",
+        "to": "003_cast_landed.jpg"
+      },
+      {
+        "class": "long",
+        "delta_s": 5.1157,
+        "from": "003_cast_landed.jpg",
+        "to": "004_waiting.jpg"
+      },
+      {
+        "class": "long",
+        "delta_s": 3.6307,
+        "from": "021_bite.jpg",
+        "to": "022_red_1.jpg"
+      },
+      {
+        "class": "long",
+        "delta_s": 3.6266,
+        "from": "022_red_1.jpg",
+        "to": "023_red_2.jpg"
+      },
+      {
+        "class": "long",
+        "delta_s": 13.4698,
+        "from": "023_red_2.jpg",
+        "to": "024_result_caught.jpg"
+      }
+    ]
+  },
+  "generated_by": "src/petit/offline.py (E00, stdlib only)",
+  "manifest": {
+    "assets": {
+      "assets": [
+        {
+          "availability_note": "Not in the public snapshot; identity/hash comes from config/e00_asset_inventory.json, observed on the private audit checkout. A clean clone cannot re-read the file.",
+          "available_in_private_checkout": true,
+          "bytes": 12706973,
+          "expected_path": "research/MaaPetit/resource/model/fish/fish_det.onnx",
+          "hash_source": "config/e00_asset_inventory.json",
+          "id": "fish_det.onnx",
+          "in_snapshot": false,
+          "kind": "onnx_model",
+          "license": "unresolved; upstream model rights (see NOTICE/08)",
+          "present_on_this_checkout": false,
+          "provenance": "MaaPetit resource/model/fish; not redistributed",
+          "required_for": [
+            "live fish detection",
+            "V04/V07"
+          ],
+          "required_for_offline_event_replay": false,
+          "sha256": "26b8ccf7e129aa44732e392ccc0022da7f71abd86f7b6d8e07a54cbd19fb628c",
+          "version": null,
+          "version_status": "not_recorded"
+        },
+        {
+          "availability_note": "Not in the public snapshot; identity/hash comes from config/e00_asset_inventory.json, observed on the private audit checkout. A clean clone cannot re-read the file.",
+          "available_in_private_checkout": true,
+          "bytes": 7650710,
+          "expected_path": "research/MaaPetit/resource/model/coastal/coastal_seg.onnx",
+          "hash_source": "config/e00_asset_inventory.json",
+          "id": "coastal_seg.onnx",
+          "in_snapshot": false,
+          "kind": "onnx_model",
+          "license": "unresolved; upstream model rights (see NOTICE/08)",
+          "present_on_this_checkout": false,
+          "provenance": "MaaPetit resource/model/coastal; not redistributed",
+          "required_for": [
+            "coastal segmentation",
+            "N15+ (not E00)"
+          ],
+          "required_for_offline_event_replay": false,
+          "sha256": "9c21b8c6908213c690a73dc044442fec20bfa9e43df004440786e5f5dbb50fbe",
+          "version": null,
+          "version_status": "not_recorded"
+        },
+        {
+          "availability_note": "Not in the public snapshot; identity/hash comes from config/e00_asset_inventory.json, observed on the private audit checkout. A clean clone cannot re-read the file.",
+          "available_in_private_checkout": true,
+          "bytes": 224536,
+          "expected_path": "research/MaaPetit/resource/model/coastal/reticle_cls.onnx",
+          "hash_source": "config/e00_asset_inventory.json",
+          "id": "reticle_cls.onnx",
+          "in_snapshot": false,
+          "kind": "onnx_model",
+          "license": "unresolved; upstream model rights (see NOTICE/08)",
+          "present_on_this_checkout": false,
+          "provenance": "MaaPetit resource/model/coastal; not redistributed",
+          "required_for": [
+            "reticle classification",
+            "P12+"
+          ],
+          "required_for_offline_event_replay": false,
+          "sha256": "e7160369df2fa05b7ab35d74a36c7e89321011c8842ce7de990cca0caf87911a",
+          "version": null,
+          "version_status": "not_recorded"
+        },
+        {
+          "availability_note": "Not in the public snapshot; identity/hash comes from config/e00_asset_inventory.json, observed on the private audit checkout. A clean clone cannot re-read the file.",
+          "available_in_private_checkout": true,
+          "bytes": 1136,
+          "expected_path": "research/MaaPetit/resource/image/fishing/bite_icon.png",
+          "hash_source": "config/e00_asset_inventory.json",
+          "id": "bite_icon.png",
+          "in_snapshot": false,
+          "kind": "template",
+          "license": "unresolved; upstream template notice (see NOTICE/08)",
+          "present_on_this_checkout": false,
+          "provenance": "MaaPetit resource/image/fishing; not redistributed",
+          "required_for": [
+            "bite detection",
+            "V04"
+          ],
+          "required_for_offline_event_replay": false,
+          "sha256": "cd18b99a8c5e0f366bd9f8744fbbd882d0c83a8f4caded05d38e9c6e62d03015",
+          "version": null,
+          "version_status": "not_recorded"
+        },
+        {
+          "available_in_private_checkout": true,
+          "bytes": 2948,
+          "expected_path": "config/templates/reticle_ring.png",
+          "hash_source": "file",
+          "id": "reticle_ring.png",
+          "in_snapshot": true,
+          "kind": "template",
+          "license": "project template; provenance declared in README",
+          "present_on_this_checkout": true,
+          "provenance": "Own template per README; creation/author not recorded",
+          "required_for": [
+            "reticle classification",
+            "P12+"
+          ],
+          "required_for_offline_event_replay": false,
+          "sha256": "a94fb26566bb7d34961f5a1606a076b89f7c681ca474cb88716cf04bc109360e",
+          "version": null,
+          "version_status": "not_recorded"
+        }
+      ],
+      "inventory_file": {
+        "note": "Hashes observed on the private audit checkout on 2026-12-08. These assets are deliberately absent from the public snapshot; they are recorded here so a missing asset has an explicit identity instead of an invented version. A clean clone will show present_on_this_checkout=false and available_in_private_checkout=true.",
+        "observed_at": "2026-12-08",
+        "path": "config/e00_asset_inventory.json",
+        "schema": "petit.e00.asset_inventory.v1"
+      },
+      "inventory_note": "Hashes are computed from files present on this checkout. External models/templates are not redistributed and will read as absent in a clean clone; that is an explicit expected state, not a replay dependency.",
+      "missing": [
+        {
+          "id": "raw_h264_or_full_frame_stream",
+          "impact": "Cannot verify the 164-frame latency denominator, PTS identity or gaps between saved JPEGs (V01/V04).",
+          "status": "absent_from_snapshot"
+        },
+        {
+          "id": "ring_frame_capture_timestamps",
+          "impact": "16 pre-bite JPEGs have sequence but no capture time.",
+          "status": "not_persisted"
+        },
+        {
+          "id": "android_motion_event_log",
+          "impact": "Effective Android DOWN/UP durations are not measured; VPS send-return intervals are not device durations.",
+          "status": "absent"
+        },
+        {
+          "id": "device_firmware_and_session_metadata",
+          "impact": "No anonymized device model, firmware, scrcpy-server hash or session id was persisted.",
+          "status": "absent"
+        },
+        {
+          "id": "model_and_template_versions",
+          "impact": "File hashes exist locally for some assets, but semantic versions, training provenance and redistribution rights are unresolved.",
+          "status": "partially_absent"
+        },
+        {
+          "id": "result_evidence_window",
+          "impact": "Only a late result JPEG exists; a catch/escape/line-break cannot be distinguished.",
+          "status": "absent"
+        },
+        {
+          "id": "project_LICENSE",
+          "impact": "No project license; default all-rights-reserved. See NOTICE.md and docs/roadmap/08-riesgos-y-licencias.md.",
+          "status": "absent"
+        }
+      ],
+      "runtime": [
+        {
+          "available_on_this_interpreter": false,
+          "id": "cv2",
+          "in_snapshot": false,
+          "kind": "python_dependency",
+          "license": "Apache-2.0 via pip",
+          "required_for": [
+            "visual analysis / live detection"
+          ],
+          "required_for_offline_event_replay": false,
+          "version": null,
+          "version_status": "not_queried_offline"
+        },
+        {
+          "available_on_this_interpreter": false,
+          "id": "onnxruntime",
+          "in_snapshot": false,
+          "kind": "python_dependency",
+          "license": "MIT via pip",
+          "required_for": [
+            "visual analysis / live detection"
+          ],
+          "required_for_offline_event_replay": false,
+          "version": null,
+          "version_status": "not_queried_offline"
+        },
+        {
+          "available_on_this_interpreter": false,
+          "id": "numpy",
+          "in_snapshot": false,
+          "kind": "python_dependency",
+          "license": "BSD-3-Clause via pip",
+          "required_for": [
+            "visual analysis / live detection"
+          ],
+          "required_for_offline_event_replay": false,
+          "version": null,
+          "version_status": "not_queried_offline"
+        }
+      ],
+      "tools": [
+        {
+          "expected_path": "<home>/tools/scrcpy-linux-x86_64-v5.0.1/scrcpy-server",
+          "id": "scrcpy-server",
+          "in_snapshot": false,
+          "kind": "external_tool",
+          "present_on_this_checkout": true,
+          "required_for": [
+            "live capture/control",
+            "E01+"
+          ],
+          "required_for_offline_event_replay": false,
+          "role": "capture/control server",
+          "sha256": "764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536",
+          "version": "5.0.1",
+          "version_status": "declared by README; hash not recorded in snapshot"
+        },
+        {
+          "expected_path": "adb",
+          "id": "adb",
+          "in_snapshot": false,
+          "kind": "external_tool",
+          "present_on_this_checkout": true,
+          "required_for": [
+            "live capture/control",
+            "E01+"
+          ],
+          "required_for_offline_event_replay": false,
+          "role": "Android transport",
+          "sha256": null,
+          "version": null,
+          "version_status": "not queried offline"
+        },
+        {
+          "expected_path": "ffmpeg",
+          "id": "ffmpeg",
+          "in_snapshot": false,
+          "kind": "external_tool",
+          "present_on_this_checkout": true,
+          "required_for": [
+            "live capture/control",
+            "E01+"
+          ],
+          "required_for_offline_event_replay": false,
+          "role": "H.264 decode",
+          "sha256": null,
+          "version": null,
+          "version_status": "not queried offline"
+        }
+      ]
+    },
+    "code": {
+      "analysis_branch": "e00/linea-base-offline",
+      "analysis_head_sha": "3c828a462f4f050deb0082b248195833c41b18e9",
+      "analysis_module": "src/petit/offline.py",
+      "audit_code_sha": "3c828a462f4f050deb0082b248195833c41b18e9",
+      "audit_docs_sha": "def4c13f5f8551c430d52141e9ed4977284ebffe",
+      "head_source": ".git/refs/heads/e00/linea-base-offline",
+      "worktree_dirty": null,
+      "worktree_dirty_status": "not_evaluated_offline"
+    },
+    "configuration": {
+      "not_recorded": [
+        "cast_hold_s",
+        "bite_timeout_s",
+        "reel_timeout_s",
+        "idle_threshold",
+        "detection thresholds",
+        "scrcpy-server path/hash",
+        "ADB serial",
+        "command-line flags beyond mode/max_attempts/once"
+      ],
+      "recorded": {
+        "capture": {
+          "bitrate": 900000,
+          "height": 640,
+          "max_fps": 12,
+          "video": "VideoInfo(codec_id=1748121140, width=1024, height=640)",
+          "width": 1024
+        },
+        "max_attempts": 1,
+        "mode": "auto",
+        "once": true
+      }
+    },
+    "evidence_requests": {
+      "V00": [
+        "Raw H.264 or the complete decoded-frame index for live_auto_03, with PTS and receive time, to verify the 164-frame denominator and the gaps between saved JPEGs.",
+        "Persist the ring-buffer capture monotonic time for each pre-bite JPEG (currently only seq/order survives).",
+        "Android-side MotionEvent DOWN/UP/CANCEL log for the run, with receipt timestamps, to separate host send-return from device duration.",
+        "Anonymized device model, firmware, scrcpy-server version/hash, capture configuration and CLI timeouts actually used.",
+        "Model/template provenance manifest: semantic version, dataset, license and redistribution permission per asset.",
+        "A consecutive-frame window around the result (before and after losing the side view), to distinguish catch, escape and break.",
+        "Manual annotation of 021/022/023/024 and any masked/overlay regions, by a human, with timestamps."
+      ],
+      "V04": [
+        "Dense consecutive frames (not sparse event JPEGs) covering the bite icon appearance/disappearance, side-view entry, red onset/clear and exit.",
+        "Negative controls: water without a bite, idle HUD, other golden UI, notification/toast unrelated to a catch.",
+        "Per-frame detector scores and timestamps, not only max scores.",
+        "Ground-truth bite interval annotated by a human, with the last negative and first positive frame.",
+        "The exact bite template, model hash and threshold configuration used for the historical run.",
+        "Frame PTS/geometry identity so detector output can be aligned to the action timeline."
+      ],
+      "V05": [
+        "Instrumented actuator A/B measurements on Android: MotionEvent DOWN/UP/CANCEL, start/end and error per command, under the same network, load and resolution.",
+        "Video observation, inference, enqueue, send, Android receipt and visual-effect timestamps for each pulse, with clock uncertainty.",
+        "Frame-gap distribution under load and loss, separate from the nominal 12 fps.",
+        "A/B profiles with identical tactics and a documented release policy; no open-ended pulse queues.",
+        "STOP and transport-loss cases with a pulse active, proving release/cancel in Android.",
+        "If C is needed: observation-only logs first, then a supervised timed pulse, with the device-side clock."
+      ]
+    },
+    "frame_coverage": {
+      "duplicate_stream_seqs": [
+        {
+          "files": [
+            "020_pre_bite_pre15_s81.jpg",
+            "021_bite.jpg"
+          ],
+          "seq": 81
+        }
+      ],
+      "event_linked": 8,
+      "notes": [
+        "log_t is the event-record time, not the frame capture/PTS time.",
+        "The 16 pre_bite JPEGs were dumped from the ring buffer; their individual capture times were not persisted.",
+        "Frame 020_pre_bite_pre15_s81 and 021_bite share stream seq 81: one is the ring copy, the other the annotated bite frame."
+      ],
+      "ring_dumped": 16,
+      "saved_over_processed_ratio": 0.1463,
+      "stream_seq_max": 325,
+      "stream_seq_min": 5,
+      "summary_frames_saved": 24,
+      "summary_processed_frames": 164,
+      "temporal_span_s": 27.5289,
+      "timed_frame_interval_s": {
+        "max": 13.47,
+        "mean": 3.933,
+        "min": 0.096,
+        "n": 7,
+        "p50": 3.627,
+        "p90": 8.457,
+        "sum": 27.529
+      },
+      "total_files": 24,
+      "unique_stream_seqs": 21,
+      "untimed_frames": [
+        "005_pre_bite_pre00_s27.jpg",
+        "006_pre_bite_pre01_s29.jpg",
+        "007_pre_bite_pre02_s31.jpg",
+        "008_pre_bite_pre03_s32.jpg",
+        "009_pre_bite_pre04_s35.jpg",
+        "010_pre_bite_pre05_s38.jpg",
+        "011_pre_bite_pre06_s40.jpg",
+        "012_pre_bite_pre07_s44.jpg",
+        "013_pre_bite_pre08_s46.jpg",
+        "014_pre_bite_pre09_s54.jpg",
+        "015_pre_bite_pre10_s63.jpg",
+        "016_pre_bite_pre11_s67.jpg",
+        "017_pre_bite_pre12_s70.jpg",
+        "018_pre_bite_pre13_s75.jpg",
+        "019_pre_bite_pre14_s77.jpg",
+        "020_pre_bite_pre15_s81.jpg"
+      ],
+      "with_event_log_timestamp": 8,
+      "with_stream_seq": 22,
+      "without_event_log_timestamp": 16,
+      "without_stream_seq": 2
+    },
+    "historical_result": {
+      "confirmed_catches": 0,
+      "legacy_label": "caught",
+      "observed_result": "indeterminate"
+    },
+    "identifiers": {
+      "attempt_id_status": "derived_by_e00_not_original",
+      "attempt_ids": [
+        "attempt_1"
+      ],
+      "device_id": null,
+      "device_id_status": "unknown_not_persisted",
+      "events_sha256": "81e0b5d0b715f5a545dc188e30a4e6b7d71c0f274b863d01d68d0116176b9efe",
+      "frame_set_fingerprint": "53caa3b66ebfb54b110d48f4bcf1a2545f6f23fd9fbaf3b8bc605b894f7feed9",
+      "game_uid": "masked_in_published_frames",
+      "game_uid_status": "declared_by_README_not_independently_verified",
+      "run_id": "live_auto_03",
+      "session_fingerprint": "da35c366bf381197fe1e4b31a4091cd02b3bdbfecced5ca5c7e5a743bc9fc845",
+      "summary_sha256": "1f23ce2ae3078f46384aa442f969f8d64b682ced77973b59b8c1811360704b25"
+    },
+    "provenance": [
+      {
+        "component": "Petit Automation (this repository)",
+        "in_snapshot": true,
+        "license": "no LICENSE file; all rights reserved by default",
+        "role": "project code, scripts, docs, artifacts",
+        "source": "NOTICE.md; audit F07"
+      },
+      {
+        "component": "MaaPetit",
+        "in_snapshot": false,
+        "license": "AGPL-3.0-only (upstream declaration)",
+        "role": "referenced/ported fishing vision and reel algorithms",
+        "source": "NOTICE.md; docs/roadmap/08-riesgos-y-licencias.md"
+      },
+      {
+        "component": "scrcpy",
+        "in_snapshot": false,
+        "license": "Apache-2.0 (upstream)",
+        "role": "H.264 capture and control server",
+        "source": "NOTICE.md; README expected 5.0.1 server"
+      },
+      {
+        "component": "MaaTouch",
+        "in_snapshot": false,
+        "license": "Apache-2.0 (upstream)",
+        "role": "device-side timing reference (not integrated)",
+        "source": "NOTICE.md; docs/roadmap/08"
+      },
+      {
+        "component": "MaaFramework",
+        "in_snapshot": false,
+        "license": "LGPL-3.0 (upstream)",
+        "role": "research / possible future integration",
+        "source": "NOTICE.md; docs/roadmap/08"
+      },
+      {
+        "component": "AzurLaneAutoScript (ALAS)",
+        "in_snapshot": false,
+        "license": "GPL-3.0 (upstream)",
+        "role": "comparative research",
+        "source": "NOTICE.md; docs/roadmap/08"
+      },
+      {
+        "component": "OpenCV",
+        "in_snapshot": false,
+        "license": "Apache-2.0 via pip (build notices apply)",
+        "role": "vision runtime",
+        "source": "NOTICE.md"
+      },
+      {
+        "component": "ONNX Runtime",
+        "in_snapshot": false,
+        "license": "MIT via pip (build notices apply)",
+        "role": "inference runtime",
+        "source": "NOTICE.md"
+      },
+      {
+        "component": "NumPy / SciPy",
+        "in_snapshot": false,
+        "license": "BSD-3-Clause via pip",
+        "role": "numeric runtime",
+        "source": "NOTICE.md"
+      },
+      {
+        "component": "FFmpeg",
+        "in_snapshot": false,
+        "license": "LGPL or GPL depending on build; not determined here",
+        "role": "H.264 decode",
+        "source": "NOTICE.md; docs/roadmap/08"
+      },
+      {
+        "component": "PyAV",
+        "in_snapshot": false,
+        "license": "not declared in NOTICE.md; verify before adoption",
+        "role": "possible future decode path (not used by E00)",
+        "source": "docs/roadmap/08"
+      },
+      {
+        "component": "Game captures / game UI material",
+        "in_snapshot": true,
+        "license": "rights unresolved; UID masking is not a license",
+        "role": "evidence JPEGs",
+        "source": "README privacy note; docs/roadmap/08"
+      }
+    ],
+    "replay_fingerprint": "6d8f73a8b96c2747eb279957959154fc9aa3159e3975fd91d006495841e3c3d1",
+    "repository": "https://github.com/CesarJGB/p.p",
+    "resolution_and_capture": {
+      "bitrate": 900000,
+      "height": 640,
+      "max_fps": 12,
+      "source": "summary.json capture",
+      "video_info": "VideoInfo(codec_id=1748121140, width=1024, height=640)",
+      "width": 1024
+    },
+    "run_id": "live_auto_03",
+    "schema": "petit.e00.manifest.v1",
+    "unknowns": [
+      {
+        "detail": "16 ring JPEGs have sequence/order but no persisted capture time.",
+        "field": "pre_bite_frame_capture_times",
+        "status": "unknown"
+      },
+      {
+        "detail": "No PTS or packet metadata is persisted in the JSONL; event-frame log time is not a capture timestamp.",
+        "field": "frame_pts_identity",
+        "status": "unknown"
+      },
+      {
+        "detail": "No MotionEvent/device receipt log; held_ms is host-side.",
+        "field": "android_effective_touch_durations",
+        "status": "not_measured"
+      },
+      {
+        "detail": "The VPS send log cannot certify Android receipt.",
+        "field": "touch_delivery_per_event",
+        "status": "unknown"
+      },
+      {
+        "detail": "Not persisted in the snapshot.",
+        "field": "device_id_and_firmware",
+        "status": "unknown"
+      },
+      {
+        "detail": "Server 5.0.1 is expected by README; no hash in the snapshot.",
+        "field": "scrcpy_server_hash",
+        "status": "unknown"
+      },
+      {
+        "detail": "Only local file hashes are available; no version manifest.",
+        "field": "model_semantic_versions",
+        "status": "unknown"
+      },
+      {
+        "detail": "t is VPS wall clock; timezone/NTP discipline not recorded.",
+        "field": "wall_clock_timezone_and_ntp",
+        "status": "unknown"
+      },
+      {
+        "detail": "p50/p90 gaps and age_above_best come from LatencyTracker; their raw series is not in the snapshot.",
+        "field": "summary_latency_definition",
+        "status": "historical"
+      },
+      {
+        "detail": "Catch vs escape vs line break vs UI transition cannot be distinguished from the published evidence.",
+        "field": "result_cause",
+        "status": "unknown"
+      },
+      {
+        "detail": "The first pulse of the second segment may include a pre-red hold: True.",
+        "field": "second_red_reaction_time",
+        "status": "ambiguous"
+      },
+      {
+        "detail": "No positive visual evidence; legacy caught is preserved only as history.",
+        "field": "confirmed_captures",
+        "status": "zero"
+      },
+      {
+        "detail": "attempt_1 is an E00 label derived from cast_start ordering.",
+        "field": "attempt_ids",
+        "status": "derived"
+      }
+    ]
+  },
+  "metrics": {
+    "counts": {
+      "bites": 1,
+      "confirmed_catches": 0,
+      "event_parse_errors": 0,
+      "events": 71,
+      "frames_saved": 24,
+      "frames_with_event_timestamp": 8,
+      "frames_without_event_timestamp": 16,
+      "launches": 1,
+      "red_detections": 2,
+      "red_flush_pulses": 8,
+      "second_segment_pulses": 4,
+      "touch_contacts": 24,
+      "touch_events": 48
+    },
+    "detections": {
+      "bite": 1,
+      "bobber": 1,
+      "red": 2,
+      "visual_analysis_note": "E00 does not run detectors or load ONNX models. The frames section is a metadata catalogue only.",
+      "visual_analysis_run": false
+    },
+    "durations": {
+      "android_effective_duration": {
+        "reason": "No device-side receipt log.",
+        "status": "not_measured",
+        "value": null
+      },
+      "host_hold_total_ms": 9290.2,
+      "host_hold_total_note": "Sum of held_ms for all UP events, including auto_cast and the final reel_end hold; intervals between pulses are excluded.",
+      "reel": {
+        "android_effective_reason": "No Android MotionEvent/receipt log. VPS send-return intervals are not device durations.",
+        "android_effective_s": null,
+        "android_effective_status": "not_measured",
+        "derived_definition": "hookset DOWN -> reel_end UP (event t)",
+        "derived_elapsed_s": 10.5382,
+        "recorded_elapsed_s": 10.54
+      },
+      "run": {
+        "derived_span_s": 27.5321,
+        "ended_at": "2026-12-08T15:09:30",
+        "first_event_wall_t": 1796764142.6915,
+        "last_event_wall_t": 1796764170.2236,
+        "started_at": "2026-12-08T15:09:02",
+        "summary_duration_s": 27.5
+      }
+    },
+    "frame_intervals": {
+      "saved_frames": {
+        "intervals": [
+          {
+            "class": "short",
+            "delta_s": 0.0955,
+            "from": "001_preflight.jpg",
+            "to": "002_cast_before.jpg"
+          },
+          {
+            "class": "observation",
+            "delta_s": 1.2244,
+            "from": "002_cast_before.jpg",
+            "to": "003_cast_landed.jpg"
+          },
+          {
+            "class": "long",
+            "delta_s": 5.1157,
+            "from": "003_cast_landed.jpg",
+            "to": "004_waiting.jpg"
+          },
+          {
+            "class": "short",
+            "delta_s": 0.3662,
+            "from": "004_waiting.jpg",
+            "to": "021_bite.jpg"
+          },
+          {
+            "class": "long",
+            "delta_s": 3.6307,
+            "from": "021_bite.jpg",
+            "to": "022_red_1.jpg"
+          },
+          {
+            "class": "long",
+            "delta_s": 3.6266,
+            "from": "022_red_1.jpg",
+            "to": "023_red_2.jpg"
+          },
+          {
+            "class": "long",
+            "delta_s": 13.4698,
+            "from": "023_red_2.jpg",
+            "to": "024_result_caught.jpg"
+          }
+        ],
+        "note": "Intervals between event-log times of saved JPEGs. They are not stream frame intervals and not capture intervals.",
+        "stats": {
+          "max": 13.47,
+          "mean": 3.933,
+          "min": 0.096,
+          "n": 7,
+          "p50": 3.627,
+          "p90": 8.457,
+          "sum": 27.529
+        },
+        "timed": 8
+      },
+      "summary_latency": {
+        "age_above_best_ms_p50": 90.2,
+        "age_above_best_ms_p90": 363.4,
+        "frames": 164,
+        "gap_ms_max": 829.9,
+        "gap_ms_p50": 171.8,
+        "gap_ms_p90": 352.5
+      }
+    },
+    "observation_gaps": {
+      "event_gaps_ge_1s": [
+        {
+          "after_event": "bobber",
+          "after_line": 11,
+          "before_event": "waiting",
+          "before_line": 12,
+          "class": "long",
+          "delta_s": 5.1157
+        },
+        {
+          "after_event": "phase",
+          "after_line": 67,
+          "before_event": "frame",
+          "before_line": 68,
+          "class": "long",
+          "delta_s": 10.1886
+        }
+      ],
+      "frame_gaps_ge_1s": [
+        {
+          "class": "observation",
+          "delta_s": 1.2244,
+          "from": "002_cast_before.jpg",
+          "to": "003_cast_landed.jpg"
+        },
+        {
+          "class": "long",
+          "delta_s": 5.1157,
+          "from": "003_cast_landed.jpg",
+          "to": "004_waiting.jpg"
+        },
+        {
+          "class": "long",
+          "delta_s": 3.6307,
+          "from": "021_bite.jpg",
+          "to": "022_red_1.jpg"
+        },
+        {
+          "class": "long",
+          "delta_s": 3.6266,
+          "from": "022_red_1.jpg",
+          "to": "023_red_2.jpg"
+        },
+        {
+          "class": "long",
+          "delta_s": 13.4698,
+          "from": "023_red_2.jpg",
+          "to": "024_result_caught.jpg"
+        }
+      ],
+      "largest_event_gap_s": 10.1886,
+      "note": "Gaps are preserved, never filled with invented frames. A long gap between event records is not proof that nothing happened.",
+      "observation_gap_threshold_s": 1.0,
+      "result_window": {
+        "gap_s": 10.1886,
+        "note": "Gap between entering RESULT and the only result JPEG. This is an observation gap, not a configured wait time.",
+        "phase_result_line": 67,
+        "result_frame": "frames/024_result_caught.jpg",
+        "result_frame_line": 68
+      },
+      "stale_threshold_s": 0.6,
+      "stream_resumed": [
+        {
+          "gap_s": 0.68,
+          "line": 58
+        }
+      ]
+    },
+    "red": {
+      "detections": 2,
+      "events": [
+        {
+          "event": 1,
+          "held_ms": 400.8,
+          "segment": [
+            334,
+            249,
+            636,
+            313
+          ]
+        },
+        {
+          "event": 2,
+          "held_ms": 212.6,
+          "segment": [
+            283,
+            205,
+            852,
+            315
+          ]
+        }
+      ],
+      "notes": [
+        "A pulse is a touch UP with reason red_flush inside the segment.",
+        "The first pulse of each segment can include a hold that began before the red detection; this is the F02 carry-over."
+      ],
+      "second_segment_pulse_lines": [
+        49,
+        51,
+        53,
+        55
+      ],
+      "second_segment_pulses": 4,
+      "segments": [
+        {
+          "held_ms_at_detection": 400.8,
+          "pulse_count": 4,
+          "pulse_lines": [
+            31,
+            33,
+            35,
+            37
+          ],
+          "pulses": [
+            {
+              "down_line": 28,
+              "down_reason": "heartbeat_rehold",
+              "down_t": 1796764152.7,
+              "down_virtual_s": 10.0085,
+              "host_held_ms": 424.6,
+              "index": 1,
+              "may_include_prior_hold": true,
+              "note": "Hold started before this red detection; reported held_ms includes pre-red time (F02).",
+              "reported_held_ms": 424.7,
+              "up_line": 31,
+              "up_reason": "red_flush",
+              "up_t": 1796764153.1246,
+              "up_virtual_s": 10.4331
+            },
+            {
+              "down_line": 32,
+              "down_reason": "red_rehold",
+              "down_t": 1796764153.1953,
+              "down_virtual_s": 10.5037,
+              "host_held_ms": 411.9,
+              "index": 2,
+              "may_include_prior_hold": false,
+              "note": "Hold started after the previous red flush.",
+              "reported_held_ms": 411.9,
+              "up_line": 33,
+              "up_reason": "red_flush",
+              "up_t": 1796764153.6072,
+              "up_virtual_s": 10.9156
+            },
+            {
+              "down_line": 34,
+              "down_reason": "red_rehold",
+              "down_t": 1796764153.6778,
+              "down_virtual_s": 10.9862,
+              "host_held_ms": 272.1,
+              "index": 3,
+              "may_include_prior_hold": false,
+              "note": "Hold started after the previous red flush.",
+              "reported_held_ms": 272.1,
+              "up_line": 35,
+              "up_reason": "red_flush",
+              "up_t": 1796764153.9499,
+              "up_virtual_s": 11.2584
+            },
+            {
+              "down_line": 36,
+              "down_reason": "red_rehold",
+              "down_t": 1796764154.0205,
+              "down_virtual_s": 11.329,
+              "host_held_ms": 278.1,
+              "index": 4,
+              "may_include_prior_hold": false,
+              "note": "Hold started after the previous red flush.",
+              "reported_held_ms": 278.1,
+              "up_line": 37,
+              "up_reason": "red_flush",
+              "up_t": 1796764154.2986,
+              "up_virtual_s": 11.6071
+            }
+          ],
+          "red_event": 1,
+          "red_line": 30,
+          "red_t": 1796764153.1245,
+          "red_virtual_s": 10.433,
+          "segment": [
+            334,
+            249,
+            636,
+            313
+          ],
+          "segment_end": "next red event line 48",
+          "seq": 126
+        },
+        {
+          "held_ms_at_detection": 212.6,
+          "pulse_count": 4,
+          "pulse_lines": [
+            49,
+            51,
+            53,
+            55
+          ],
+          "pulses": [
+            {
+              "down_line": 46,
+              "down_reason": "heartbeat_rehold",
+              "down_t": 1796764156.5273,
+              "down_virtual_s": 13.8358,
+              "host_held_ms": 224.0,
+              "index": 1,
+              "may_include_prior_hold": true,
+              "note": "Hold started before this red detection; reported held_ms includes pre-red time (F02).",
+              "reported_held_ms": 223.9,
+              "up_line": 49,
+              "up_reason": "red_flush",
+              "up_t": 1796764156.7513,
+              "up_virtual_s": 14.0597
+            },
+            {
+              "down_line": 50,
+              "down_reason": "red_rehold",
+              "down_t": 1796764156.8219,
+              "down_virtual_s": 14.1304,
+              "host_held_ms": 142.5,
+              "index": 2,
+              "may_include_prior_hold": false,
+              "note": "Hold started after the previous red flush.",
+              "reported_held_ms": 142.6,
+              "up_line": 51,
+              "up_reason": "red_flush",
+              "up_t": 1796764156.9644,
+              "up_virtual_s": 14.2729
+            },
+            {
+              "down_line": 52,
+              "down_reason": "red_rehold",
+              "down_t": 1796764157.0352,
+              "down_virtual_s": 14.3437,
+              "host_held_ms": 184.4,
+              "index": 3,
+              "may_include_prior_hold": false,
+              "note": "Hold started after the previous red flush.",
+              "reported_held_ms": 184.4,
+              "up_line": 53,
+              "up_reason": "red_flush",
+              "up_t": 1796764157.2196,
+              "up_virtual_s": 14.5281
+            },
+            {
+              "down_line": 54,
+              "down_reason": "red_rehold",
+              "down_t": 1796764157.2903,
+              "down_virtual_s": 14.5988,
+              "host_held_ms": 286.0,
+              "index": 4,
+              "may_include_prior_hold": false,
+              "note": "Hold started after the previous red flush.",
+              "reported_held_ms": 286.0,
+              "up_line": 55,
+              "up_reason": "red_flush",
+              "up_t": 1796764157.5763,
+              "up_virtual_s": 14.8848
+            }
+          ],
+          "red_event": 2,
+          "red_line": 48,
+          "red_t": 1796764156.7511,
+          "red_virtual_s": 14.0596,
+          "segment": [
+            283,
+            205,
+            852,
+            315
+          ],
+          "segment_end": "reel_end line 66",
+          "seq": 168
+        }
+      ],
+      "total_red_flush_pulses": 8
+    },
+    "touches": {
+      "balanced_contacts": 24,
+      "by_down_reason": {
+        "auto_cast": 1,
+        "bite_hookset": 1,
+        "heartbeat_rehold": 13,
+        "red_rehold": 8,
+        "rehold": 1
+      },
+      "by_up_reason": {
+        "auto_cast": 1,
+        "heartbeat": 13,
+        "red_flush": 8,
+        "reel_end": 1,
+        "stale_probe": 1
+      },
+      "contact_count": 24,
+      "contacts": [
+        {
+          "down_frame_age_rel_ms": 0.0,
+          "down_line": 7,
+          "down_reason": "auto_cast",
+          "down_seq": 5,
+          "down_t": 1796764142.7878,
+          "down_virtual_s": 0.0963,
+          "host_held_ms": 450.4,
+          "reported_held_ms": 450.4,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 0.0,
+          "up_line": 8,
+          "up_reason": "auto_cast",
+          "up_seq": 5,
+          "up_t": 1796764143.2382,
+          "up_virtual_s": 0.5467,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 181.5,
+          "down_line": 16,
+          "down_reason": "bite_hookset",
+          "down_seq": 81,
+          "down_t": 1796764149.4939,
+          "down_virtual_s": 6.8024,
+          "host_held_ms": 450.5,
+          "reported_held_ms": 450.5,
+          "reported_minus_host_ms": -0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 312.1,
+          "up_line": 17,
+          "up_reason": "heartbeat",
+          "up_seq": 87,
+          "up_t": 1796764149.9444,
+          "up_virtual_s": 7.2529,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 312.1,
+          "down_line": 18,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 87,
+          "down_t": 1796764150.0252,
+          "down_virtual_s": 7.3337,
+          "host_held_ms": 452.5,
+          "reported_held_ms": 452.5,
+          "reported_minus_host_ms": -0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 443.8,
+          "up_line": 19,
+          "up_reason": "heartbeat",
+          "up_seq": 88,
+          "up_t": 1796764150.4777,
+          "up_virtual_s": 7.7862,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 456.3,
+          "down_line": 20,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 92,
+          "down_t": 1796764150.5584,
+          "down_virtual_s": 7.8669,
+          "host_held_ms": 460.4,
+          "reported_held_ms": 460.4,
+          "reported_minus_host_ms": -0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 374.0,
+          "up_line": 21,
+          "up_reason": "heartbeat",
+          "up_seq": 99,
+          "up_t": 1796764151.0188,
+          "up_virtual_s": 8.3273,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 374.0,
+          "down_line": 22,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 99,
+          "down_t": 1796764151.0995,
+          "down_virtual_s": 8.408,
+          "host_held_ms": 453.1,
+          "reported_held_ms": 453.1,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 222.8,
+          "up_line": 23,
+          "up_reason": "heartbeat",
+          "up_seq": 105,
+          "up_t": 1796764151.5526,
+          "up_virtual_s": 8.861,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 222.8,
+          "down_line": 24,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 105,
+          "down_t": 1796764151.6332,
+          "down_virtual_s": 8.9417,
+          "host_held_ms": 452.1,
+          "reported_held_ms": 452.0,
+          "reported_minus_host_ms": -0.1,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 230.1,
+          "up_line": 25,
+          "up_reason": "heartbeat",
+          "up_seq": 109,
+          "up_t": 1796764152.0853,
+          "up_virtual_s": 9.3937,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 230.1,
+          "down_line": 26,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 109,
+          "down_t": 1796764152.1659,
+          "down_virtual_s": 9.4744,
+          "host_held_ms": 452.7,
+          "reported_held_ms": 452.7,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 404.5,
+          "up_line": 27,
+          "up_reason": "heartbeat",
+          "up_seq": 113,
+          "up_t": 1796764152.6186,
+          "up_virtual_s": 9.9271,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 404.5,
+          "down_line": 28,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 113,
+          "down_t": 1796764152.7,
+          "down_virtual_s": 10.0085,
+          "host_held_ms": 424.6,
+          "reported_held_ms": 424.7,
+          "reported_minus_host_ms": 0.1,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 224.0,
+          "up_line": 31,
+          "up_reason": "red_flush",
+          "up_seq": 126,
+          "up_t": 1796764153.1246,
+          "up_virtual_s": 10.4331,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 224.0,
+          "down_line": 32,
+          "down_reason": "red_rehold",
+          "down_seq": 126,
+          "down_t": 1796764153.1953,
+          "down_virtual_s": 10.5037,
+          "host_held_ms": 411.9,
+          "reported_held_ms": 411.9,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 260.3,
+          "up_line": 33,
+          "up_reason": "red_flush",
+          "up_seq": 130,
+          "up_t": 1796764153.6072,
+          "up_virtual_s": 10.9156,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 260.3,
+          "down_line": 34,
+          "down_reason": "red_rehold",
+          "down_seq": 130,
+          "down_t": 1796764153.6778,
+          "down_virtual_s": 10.9862,
+          "host_held_ms": 272.1,
+          "reported_held_ms": 272.1,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 269.9,
+          "up_line": 35,
+          "up_reason": "red_flush",
+          "up_seq": 134,
+          "up_t": 1796764153.9499,
+          "up_virtual_s": 11.2584,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 269.9,
+          "down_line": 36,
+          "down_reason": "red_rehold",
+          "down_seq": 134,
+          "down_t": 1796764154.0205,
+          "down_virtual_s": 11.329,
+          "host_held_ms": 278.1,
+          "reported_held_ms": 278.1,
+          "reported_minus_host_ms": -0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 270.8,
+          "up_line": 37,
+          "up_reason": "red_flush",
+          "up_seq": 138,
+          "up_t": 1796764154.2986,
+          "up_virtual_s": 11.6071,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 270.8,
+          "down_line": 38,
+          "down_reason": "red_rehold",
+          "down_seq": 138,
+          "down_t": 1796764154.3693,
+          "down_virtual_s": 11.6778,
+          "host_held_ms": 457.5,
+          "reported_held_ms": 457.6,
+          "reported_minus_host_ms": 0.1,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 204.5,
+          "up_line": 39,
+          "up_reason": "heartbeat",
+          "up_seq": 143,
+          "up_t": 1796764154.8268,
+          "up_virtual_s": 12.1353,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 223.2,
+          "down_line": 40,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 147,
+          "down_t": 1796764154.9077,
+          "down_virtual_s": 12.2162,
+          "host_held_ms": 462.3,
+          "reported_held_ms": 462.3,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 79.1,
+          "up_line": 41,
+          "up_reason": "heartbeat",
+          "up_seq": 155,
+          "up_t": 1796764155.37,
+          "up_virtual_s": 12.6785,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 79.1,
+          "down_line": 42,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 155,
+          "down_t": 1796764155.4511,
+          "down_virtual_s": 12.7596,
+          "host_held_ms": 458.1,
+          "reported_held_ms": 458.2,
+          "reported_minus_host_ms": 0.1,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 97.2,
+          "up_line": 43,
+          "up_reason": "heartbeat",
+          "up_seq": 161,
+          "up_t": 1796764155.9092,
+          "up_virtual_s": 13.2177,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 97.2,
+          "down_line": 44,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 161,
+          "down_t": 1796764155.9898,
+          "down_virtual_s": 13.2983,
+          "host_held_ms": 456.9,
+          "reported_held_ms": 456.9,
+          "reported_minus_host_ms": -0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 179.3,
+          "up_line": 45,
+          "up_reason": "heartbeat",
+          "up_seq": 166,
+          "up_t": 1796764156.4467,
+          "up_virtual_s": 13.7551,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 179.3,
+          "down_line": 46,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 166,
+          "down_t": 1796764156.5273,
+          "down_virtual_s": 13.8358,
+          "host_held_ms": 224.0,
+          "reported_held_ms": 223.9,
+          "reported_minus_host_ms": -0.1,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 193.6,
+          "up_line": 49,
+          "up_reason": "red_flush",
+          "up_seq": 168,
+          "up_t": 1796764156.7513,
+          "up_virtual_s": 14.0597,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 200.7,
+          "down_line": 50,
+          "down_reason": "red_rehold",
+          "down_seq": 170,
+          "down_t": 1796764156.8219,
+          "down_virtual_s": 14.1304,
+          "host_held_ms": 142.5,
+          "reported_held_ms": 142.6,
+          "reported_minus_host_ms": 0.1,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 200.7,
+          "up_line": 51,
+          "up_reason": "red_flush",
+          "up_seq": 170,
+          "up_t": 1796764156.9644,
+          "up_virtual_s": 14.2729,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 200.7,
+          "down_line": 52,
+          "down_reason": "red_rehold",
+          "down_seq": 170,
+          "down_t": 1796764157.0352,
+          "down_virtual_s": 14.3437,
+          "host_held_ms": 184.4,
+          "reported_held_ms": 184.4,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 195.2,
+          "up_line": 53,
+          "up_reason": "red_flush",
+          "up_seq": 174,
+          "up_t": 1796764157.2196,
+          "up_virtual_s": 14.5281,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 195.2,
+          "down_line": 54,
+          "down_reason": "red_rehold",
+          "down_seq": 174,
+          "down_t": 1796764157.2903,
+          "down_virtual_s": 14.5988,
+          "host_held_ms": 286.0,
+          "reported_held_ms": 286.0,
+          "reported_minus_host_ms": -0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 215.5,
+          "up_line": 55,
+          "up_reason": "red_flush",
+          "up_seq": 178,
+          "up_t": 1796764157.5763,
+          "up_virtual_s": 14.8848,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 215.5,
+          "down_line": 56,
+          "down_reason": "red_rehold",
+          "down_seq": 178,
+          "down_t": 1796764157.6469,
+          "down_virtual_s": 14.9554,
+          "host_held_ms": 402.5,
+          "reported_held_ms": 402.5,
+          "reported_minus_host_ms": -0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 215.5,
+          "up_line": 57,
+          "up_reason": "stale_probe",
+          "up_seq": 178,
+          "up_t": 1796764158.0494,
+          "up_virtual_s": 15.3579,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 508.0,
+          "down_line": 59,
+          "down_reason": "rehold",
+          "down_seq": 183,
+          "down_t": 1796764158.1327,
+          "down_virtual_s": 15.4412,
+          "host_held_ms": 457.9,
+          "reported_held_ms": 457.9,
+          "reported_minus_host_ms": -0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 508.0,
+          "up_line": 60,
+          "up_reason": "heartbeat",
+          "up_seq": 183,
+          "up_t": 1796764158.5906,
+          "up_virtual_s": 15.8991,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 431.7,
+          "down_line": 61,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 190,
+          "down_t": 1796764158.6712,
+          "down_virtual_s": 15.9797,
+          "host_held_ms": 456.6,
+          "reported_held_ms": 456.5,
+          "reported_minus_host_ms": -0.1,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 269.2,
+          "up_line": 62,
+          "up_reason": "heartbeat",
+          "up_seq": 196,
+          "up_t": 1796764159.1278,
+          "up_virtual_s": 16.4362,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 269.2,
+          "down_line": 63,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 196,
+          "down_t": 1796764159.2084,
+          "down_virtual_s": 16.5169,
+          "host_held_ms": 457.1,
+          "reported_held_ms": 457.1,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 280.9,
+          "up_line": 64,
+          "up_reason": "heartbeat",
+          "up_seq": 200,
+          "up_t": 1796764159.6655,
+          "up_virtual_s": 16.974,
+          "x": 895.0,
+          "y": 490.2
+        },
+        {
+          "down_frame_age_rel_ms": 203.1,
+          "down_line": 65,
+          "down_reason": "heartbeat_rehold",
+          "down_seq": 205,
+          "down_t": 1796764159.7462,
+          "down_virtual_s": 17.0547,
+          "host_held_ms": 285.9,
+          "reported_held_ms": 285.9,
+          "reported_minus_host_ms": 0.0,
+          "status": "balanced",
+          "up_frame_age_rel_ms": 239.2,
+          "up_line": 66,
+          "up_reason": "reel_end",
+          "up_seq": 209,
+          "up_t": 1796764160.0321,
+          "up_virtual_s": 17.3406,
+          "x": 895.0,
+          "y": 490.2
+        }
+      ],
+      "downs": 24,
+      "events": 48,
+      "host_held_ms": {
+        "max": 462.3,
+        "mean": 387.1,
+        "min": 142.5,
+        "n": 24,
+        "p50": 451.3,
+        "p90": 458.0,
+        "sum": 9290.1
+      },
+      "measurement_note": "held_ms is the host-side interval between touch-send returns (VPS), not the duration received by Android.",
+      "open_at_end": false,
+      "orphan_ups": [],
+      "overlapping_downs": [],
+      "reel_contacts": 23,
+      "reel_host_held_ms": {
+        "max": 462.3,
+        "mean": 384.3,
+        "min": 142.5,
+        "n": 23,
+        "p50": 452.1,
+        "p90": 458.1,
+        "sum": 8839.7
+      },
+      "reel_reported_held_ms": {
+        "max": 462.3,
+        "mean": 384.3,
+        "min": 142.6,
+        "n": 23,
+        "p50": 452.0,
+        "p90": 458.1,
+        "sum": 8839.8
+      },
+      "reported_held_ms": {
+        "max": 462.3,
+        "mean": 387.1,
+        "min": 142.6,
+        "n": 24,
+        "p50": 451.2,
+        "p90": 458.1,
+        "sum": 9290.2
+      },
+      "summary_matches": true,
+      "summary_touch_events": 48,
+      "ups": 24
+    }
+  },
+  "phases": [
+    [
+      1796764142.6944,
+      "idle"
+    ],
+    [
+      1796764142.7843,
+      "auto_cast"
+    ],
+    [
+      1796764144.0066,
+      "bobber_found"
+    ],
+    [
+      1796764149.4938,
+      "reel"
+    ],
+    [
+      1796764160.0322,
+      "caught"
+    ],
+    [
+      1796764170.2225,
+      "run_end"
+    ]
+  ],
+  "red": {
+    "detections": 2,
+    "events": [
+      {
+        "event": 1,
+        "held_ms": 400.8,
+        "segment": [
+          334,
+          249,
+          636,
+          313
+        ]
+      },
+      {
+        "event": 2,
+        "held_ms": 212.6,
+        "segment": [
+          283,
+          205,
+          852,
+          315
+        ]
+      }
+    ],
+    "notes": [
+      "A pulse is a touch UP with reason red_flush inside the segment.",
+      "The first pulse of each segment can include a hold that began before the red detection; this is the F02 carry-over."
+    ],
+    "second_segment_pulse_lines": [
+      49,
+      51,
+      53,
+      55
+    ],
+    "second_segment_pulses": 4,
+    "segments": [
+      {
+        "held_ms_at_detection": 400.8,
+        "pulse_count": 4,
+        "pulse_lines": [
+          31,
+          33,
+          35,
+          37
+        ],
+        "pulses": [
+          {
+            "down_line": 28,
+            "down_reason": "heartbeat_rehold",
+            "down_t": 1796764152.7,
+            "down_virtual_s": 10.0085,
+            "host_held_ms": 424.6,
+            "index": 1,
+            "may_include_prior_hold": true,
+            "note": "Hold started before this red detection; reported held_ms includes pre-red time (F02).",
+            "reported_held_ms": 424.7,
+            "up_line": 31,
+            "up_reason": "red_flush",
+            "up_t": 1796764153.1246,
+            "up_virtual_s": 10.4331
+          },
+          {
+            "down_line": 32,
+            "down_reason": "red_rehold",
+            "down_t": 1796764153.1953,
+            "down_virtual_s": 10.5037,
+            "host_held_ms": 411.9,
+            "index": 2,
+            "may_include_prior_hold": false,
+            "note": "Hold started after the previous red flush.",
+            "reported_held_ms": 411.9,
+            "up_line": 33,
+            "up_reason": "red_flush",
+            "up_t": 1796764153.6072,
+            "up_virtual_s": 10.9156
+          },
+          {
+            "down_line": 34,
+            "down_reason": "red_rehold",
+            "down_t": 1796764153.6778,
+            "down_virtual_s": 10.9862,
+            "host_held_ms": 272.1,
+            "index": 3,
+            "may_include_prior_hold": false,
+            "note": "Hold started after the previous red flush.",
+            "reported_held_ms": 272.1,
+            "up_line": 35,
+            "up_reason": "red_flush",
+            "up_t": 1796764153.9499,
+            "up_virtual_s": 11.2584
+          },
+          {
+            "down_line": 36,
+            "down_reason": "red_rehold",
+            "down_t": 1796764154.0205,
+            "down_virtual_s": 11.329,
+            "host_held_ms": 278.1,
+            "index": 4,
+            "may_include_prior_hold": false,
+            "note": "Hold started after the previous red flush.",
+            "reported_held_ms": 278.1,
+            "up_line": 37,
+            "up_reason": "red_flush",
+            "up_t": 1796764154.2986,
+            "up_virtual_s": 11.6071
+          }
+        ],
+        "red_event": 1,
+        "red_line": 30,
+        "red_t": 1796764153.1245,
+        "red_virtual_s": 10.433,
+        "segment": [
+          334,
+          249,
+          636,
+          313
+        ],
+        "segment_end": "next red event line 48",
+        "seq": 126
+      },
+      {
+        "held_ms_at_detection": 212.6,
+        "pulse_count": 4,
+        "pulse_lines": [
+          49,
+          51,
+          53,
+          55
+        ],
+        "pulses": [
+          {
+            "down_line": 46,
+            "down_reason": "heartbeat_rehold",
+            "down_t": 1796764156.5273,
+            "down_virtual_s": 13.8358,
+            "host_held_ms": 224.0,
+            "index": 1,
+            "may_include_prior_hold": true,
+            "note": "Hold started before this red detection; reported held_ms includes pre-red time (F02).",
+            "reported_held_ms": 223.9,
+            "up_line": 49,
+            "up_reason": "red_flush",
+            "up_t": 1796764156.7513,
+            "up_virtual_s": 14.0597
+          },
+          {
+            "down_line": 50,
+            "down_reason": "red_rehold",
+            "down_t": 1796764156.8219,
+            "down_virtual_s": 14.1304,
+            "host_held_ms": 142.5,
+            "index": 2,
+            "may_include_prior_hold": false,
+            "note": "Hold started after the previous red flush.",
+            "reported_held_ms": 142.6,
+            "up_line": 51,
+            "up_reason": "red_flush",
+            "up_t": 1796764156.9644,
+            "up_virtual_s": 14.2729
+          },
+          {
+            "down_line": 52,
+            "down_reason": "red_rehold",
+            "down_t": 1796764157.0352,
+            "down_virtual_s": 14.3437,
+            "host_held_ms": 184.4,
+            "index": 3,
+            "may_include_prior_hold": false,
+            "note": "Hold started after the previous red flush.",
+            "reported_held_ms": 184.4,
+            "up_line": 53,
+            "up_reason": "red_flush",
+            "up_t": 1796764157.2196,
+            "up_virtual_s": 14.5281
+          },
+          {
+            "down_line": 54,
+            "down_reason": "red_rehold",
+            "down_t": 1796764157.2903,
+            "down_virtual_s": 14.5988,
+            "host_held_ms": 286.0,
+            "index": 4,
+            "may_include_prior_hold": false,
+            "note": "Hold started after the previous red flush.",
+            "reported_held_ms": 286.0,
+            "up_line": 55,
+            "up_reason": "red_flush",
+            "up_t": 1796764157.5763,
+            "up_virtual_s": 14.8848
+          }
+        ],
+        "red_event": 2,
+        "red_line": 48,
+        "red_t": 1796764156.7511,
+        "red_virtual_s": 14.0596,
+        "segment": [
+          283,
+          205,
+          852,
+          315
+        ],
+        "segment_end": "reel_end line 66",
+        "seq": 168
+      }
+    ],
+    "total_red_flush_pulses": 8
+  },
+  "reds": [
+    {
+      "event": 1,
+      "held_ms": 400.8,
+      "segment": [
+        334,
+        249,
+        636,
+        313
+      ]
+    },
+    {
+      "event": 2,
+      "held_ms": 212.6,
+      "segment": [
+        283,
+        205,
+        852,
+        315
+      ]
+    }
+  ],
+  "result": {
+    "confirmed_catches": 0,
+    "historical_label_preserved": true,
+    "historical_label_values": [
+      "caught"
+    ],
+    "historical_labels": [
+      {
+        "source": "events.jsonl phase result line 67",
+        "value": "caught"
+      },
+      {
+        "source": "events.jsonl reel_result line 69",
+        "value": "caught"
+      },
+      {
+        "source": "summary attempt 1 result",
+        "value": "caught"
+      },
+      {
+        "source": "summary attempt 1 reel",
+        "value": "caught"
+      }
+    ],
+    "negative_signals": {
+      "evidence": "none",
+      "idle": false,
+      "toast_score": 0.0
+    },
+    "notes": [
+      "The legacy `caught` label is historical metadata, not a confirmed capture.",
+      "Zero positive visual evidence -> indeterminate, per E00.",
+      "No live reel/result logic is modified by this analysis."
+    ],
+    "observed_capture_confirmed": false,
+    "observed_result": "indeterminate",
+    "positive_signals": [],
+    "primary_historical_label": "caught",
+    "reason_codes": [
+      "legacy_label_only",
+      "no_positive_visual_evidence",
+      "toast_score_zero",
+      "idle_not_confirmed",
+      "reel_reported_evidence_none",
+      "zero_confirmed_captures"
+    ],
+    "summary_reported_catches": 0
+  },
+  "results": [
+    {
+      "blind_releases": 1,
+      "elapsed_s": 10.54,
+      "evidence": "none",
+      "frames": 52,
+      "holds": 23,
+      "idle": false,
+      "max_hold_ms": 459.2,
+      "outcome": "caught",
+      "red_events": 2,
+      "releases": 22,
+      "toast_score": 0.0
+    }
+  ],
+  "run": {
+    "directory": ".",
+    "events_file": "events.jsonl",
+    "run_id": "live_auto_03",
+    "summary_file": "summary.json",
+    "summary_parse_error": null
+  },
+  "schema": "petit.e00.analysis.v1",
+  "summary": {
+    "attempts": [
+      {
+        "ended_at": 1796764170.221,
+        "n": 1,
+        "outcome": {
+          "blind_releases": 1,
+          "elapsed_s": 10.54,
+          "evidence": "none",
+          "frames": 52,
+          "holds": 23,
+          "idle": false,
+          "max_hold_ms": 459.2,
+          "outcome": "caught",
+          "red_events": 2,
+          "releases": 22,
+          "toast_score": 0.0
+        },
+        "reel": {
+          "blind_releases": 1,
+          "elapsed_s": 10.54,
+          "frames": 52,
+          "holds": 23,
+          "max_hold_ms": 459.2,
+          "outcome": "caught",
+          "red_events": 2,
+          "releases": 22
+        },
+        "result": "caught",
+        "started_at": 1796764142.694
+      }
+    ],
+    "capture": {
+      "bitrate": 900000,
+      "height": 640,
+      "max_fps": 12,
+      "video": "VideoInfo(codec_id=1748121140, width=1024, height=640)",
+      "width": 1024
+    },
+    "duration_s": 27.5,
+    "ended_at": "2026-12-08T15:09:30",
+    "frames_saved": 24,
+    "latency": {
+      "age_above_best_ms_p50": 90.2,
+      "age_above_best_ms_p90": 363.4,
+      "frames": 164,
+      "gap_ms_max": 829.9,
+      "gap_ms_p50": 171.8,
+      "gap_ms_p90": 352.5
+    },
+    "mode": "auto",
+    "started_at": "2026-12-08T15:09:02",
+    "totals": {
+      "aborts": 0,
+      "attempts": 1,
+      "bites": 1,
+      "casts": 1,
+      "catches": 0,
+      "idle_returns": 1
+    },
+    "touch_events": 48
+  },
+  "touch_analysis": {
+    "balanced_contacts": 24,
+    "by_down_reason": {
+      "auto_cast": 1,
+      "bite_hookset": 1,
+      "heartbeat_rehold": 13,
+      "red_rehold": 8,
+      "rehold": 1
+    },
+    "by_up_reason": {
+      "auto_cast": 1,
+      "heartbeat": 13,
+      "red_flush": 8,
+      "reel_end": 1,
+      "stale_probe": 1
+    },
+    "contact_count": 24,
+    "contacts": [
+      {
+        "down_frame_age_rel_ms": 0.0,
+        "down_line": 7,
+        "down_reason": "auto_cast",
+        "down_seq": 5,
+        "down_t": 1796764142.7878,
+        "down_virtual_s": 0.0963,
+        "host_held_ms": 450.4,
+        "reported_held_ms": 450.4,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 0.0,
+        "up_line": 8,
+        "up_reason": "auto_cast",
+        "up_seq": 5,
+        "up_t": 1796764143.2382,
+        "up_virtual_s": 0.5467,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 181.5,
+        "down_line": 16,
+        "down_reason": "bite_hookset",
+        "down_seq": 81,
+        "down_t": 1796764149.4939,
+        "down_virtual_s": 6.8024,
+        "host_held_ms": 450.5,
+        "reported_held_ms": 450.5,
+        "reported_minus_host_ms": -0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 312.1,
+        "up_line": 17,
+        "up_reason": "heartbeat",
+        "up_seq": 87,
+        "up_t": 1796764149.9444,
+        "up_virtual_s": 7.2529,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 312.1,
+        "down_line": 18,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 87,
+        "down_t": 1796764150.0252,
+        "down_virtual_s": 7.3337,
+        "host_held_ms": 452.5,
+        "reported_held_ms": 452.5,
+        "reported_minus_host_ms": -0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 443.8,
+        "up_line": 19,
+        "up_reason": "heartbeat",
+        "up_seq": 88,
+        "up_t": 1796764150.4777,
+        "up_virtual_s": 7.7862,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 456.3,
+        "down_line": 20,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 92,
+        "down_t": 1796764150.5584,
+        "down_virtual_s": 7.8669,
+        "host_held_ms": 460.4,
+        "reported_held_ms": 460.4,
+        "reported_minus_host_ms": -0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 374.0,
+        "up_line": 21,
+        "up_reason": "heartbeat",
+        "up_seq": 99,
+        "up_t": 1796764151.0188,
+        "up_virtual_s": 8.3273,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 374.0,
+        "down_line": 22,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 99,
+        "down_t": 1796764151.0995,
+        "down_virtual_s": 8.408,
+        "host_held_ms": 453.1,
+        "reported_held_ms": 453.1,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 222.8,
+        "up_line": 23,
+        "up_reason": "heartbeat",
+        "up_seq": 105,
+        "up_t": 1796764151.5526,
+        "up_virtual_s": 8.861,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 222.8,
+        "down_line": 24,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 105,
+        "down_t": 1796764151.6332,
+        "down_virtual_s": 8.9417,
+        "host_held_ms": 452.1,
+        "reported_held_ms": 452.0,
+        "reported_minus_host_ms": -0.1,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 230.1,
+        "up_line": 25,
+        "up_reason": "heartbeat",
+        "up_seq": 109,
+        "up_t": 1796764152.0853,
+        "up_virtual_s": 9.3937,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 230.1,
+        "down_line": 26,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 109,
+        "down_t": 1796764152.1659,
+        "down_virtual_s": 9.4744,
+        "host_held_ms": 452.7,
+        "reported_held_ms": 452.7,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 404.5,
+        "up_line": 27,
+        "up_reason": "heartbeat",
+        "up_seq": 113,
+        "up_t": 1796764152.6186,
+        "up_virtual_s": 9.9271,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 404.5,
+        "down_line": 28,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 113,
+        "down_t": 1796764152.7,
+        "down_virtual_s": 10.0085,
+        "host_held_ms": 424.6,
+        "reported_held_ms": 424.7,
+        "reported_minus_host_ms": 0.1,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 224.0,
+        "up_line": 31,
+        "up_reason": "red_flush",
+        "up_seq": 126,
+        "up_t": 1796764153.1246,
+        "up_virtual_s": 10.4331,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 224.0,
+        "down_line": 32,
+        "down_reason": "red_rehold",
+        "down_seq": 126,
+        "down_t": 1796764153.1953,
+        "down_virtual_s": 10.5037,
+        "host_held_ms": 411.9,
+        "reported_held_ms": 411.9,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 260.3,
+        "up_line": 33,
+        "up_reason": "red_flush",
+        "up_seq": 130,
+        "up_t": 1796764153.6072,
+        "up_virtual_s": 10.9156,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 260.3,
+        "down_line": 34,
+        "down_reason": "red_rehold",
+        "down_seq": 130,
+        "down_t": 1796764153.6778,
+        "down_virtual_s": 10.9862,
+        "host_held_ms": 272.1,
+        "reported_held_ms": 272.1,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 269.9,
+        "up_line": 35,
+        "up_reason": "red_flush",
+        "up_seq": 134,
+        "up_t": 1796764153.9499,
+        "up_virtual_s": 11.2584,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 269.9,
+        "down_line": 36,
+        "down_reason": "red_rehold",
+        "down_seq": 134,
+        "down_t": 1796764154.0205,
+        "down_virtual_s": 11.329,
+        "host_held_ms": 278.1,
+        "reported_held_ms": 278.1,
+        "reported_minus_host_ms": -0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 270.8,
+        "up_line": 37,
+        "up_reason": "red_flush",
+        "up_seq": 138,
+        "up_t": 1796764154.2986,
+        "up_virtual_s": 11.6071,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 270.8,
+        "down_line": 38,
+        "down_reason": "red_rehold",
+        "down_seq": 138,
+        "down_t": 1796764154.3693,
+        "down_virtual_s": 11.6778,
+        "host_held_ms": 457.5,
+        "reported_held_ms": 457.6,
+        "reported_minus_host_ms": 0.1,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 204.5,
+        "up_line": 39,
+        "up_reason": "heartbeat",
+        "up_seq": 143,
+        "up_t": 1796764154.8268,
+        "up_virtual_s": 12.1353,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 223.2,
+        "down_line": 40,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 147,
+        "down_t": 1796764154.9077,
+        "down_virtual_s": 12.2162,
+        "host_held_ms": 462.3,
+        "reported_held_ms": 462.3,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 79.1,
+        "up_line": 41,
+        "up_reason": "heartbeat",
+        "up_seq": 155,
+        "up_t": 1796764155.37,
+        "up_virtual_s": 12.6785,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 79.1,
+        "down_line": 42,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 155,
+        "down_t": 1796764155.4511,
+        "down_virtual_s": 12.7596,
+        "host_held_ms": 458.1,
+        "reported_held_ms": 458.2,
+        "reported_minus_host_ms": 0.1,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 97.2,
+        "up_line": 43,
+        "up_reason": "heartbeat",
+        "up_seq": 161,
+        "up_t": 1796764155.9092,
+        "up_virtual_s": 13.2177,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 97.2,
+        "down_line": 44,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 161,
+        "down_t": 1796764155.9898,
+        "down_virtual_s": 13.2983,
+        "host_held_ms": 456.9,
+        "reported_held_ms": 456.9,
+        "reported_minus_host_ms": -0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 179.3,
+        "up_line": 45,
+        "up_reason": "heartbeat",
+        "up_seq": 166,
+        "up_t": 1796764156.4467,
+        "up_virtual_s": 13.7551,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 179.3,
+        "down_line": 46,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 166,
+        "down_t": 1796764156.5273,
+        "down_virtual_s": 13.8358,
+        "host_held_ms": 224.0,
+        "reported_held_ms": 223.9,
+        "reported_minus_host_ms": -0.1,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 193.6,
+        "up_line": 49,
+        "up_reason": "red_flush",
+        "up_seq": 168,
+        "up_t": 1796764156.7513,
+        "up_virtual_s": 14.0597,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 200.7,
+        "down_line": 50,
+        "down_reason": "red_rehold",
+        "down_seq": 170,
+        "down_t": 1796764156.8219,
+        "down_virtual_s": 14.1304,
+        "host_held_ms": 142.5,
+        "reported_held_ms": 142.6,
+        "reported_minus_host_ms": 0.1,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 200.7,
+        "up_line": 51,
+        "up_reason": "red_flush",
+        "up_seq": 170,
+        "up_t": 1796764156.9644,
+        "up_virtual_s": 14.2729,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 200.7,
+        "down_line": 52,
+        "down_reason": "red_rehold",
+        "down_seq": 170,
+        "down_t": 1796764157.0352,
+        "down_virtual_s": 14.3437,
+        "host_held_ms": 184.4,
+        "reported_held_ms": 184.4,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 195.2,
+        "up_line": 53,
+        "up_reason": "red_flush",
+        "up_seq": 174,
+        "up_t": 1796764157.2196,
+        "up_virtual_s": 14.5281,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 195.2,
+        "down_line": 54,
+        "down_reason": "red_rehold",
+        "down_seq": 174,
+        "down_t": 1796764157.2903,
+        "down_virtual_s": 14.5988,
+        "host_held_ms": 286.0,
+        "reported_held_ms": 286.0,
+        "reported_minus_host_ms": -0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 215.5,
+        "up_line": 55,
+        "up_reason": "red_flush",
+        "up_seq": 178,
+        "up_t": 1796764157.5763,
+        "up_virtual_s": 14.8848,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 215.5,
+        "down_line": 56,
+        "down_reason": "red_rehold",
+        "down_seq": 178,
+        "down_t": 1796764157.6469,
+        "down_virtual_s": 14.9554,
+        "host_held_ms": 402.5,
+        "reported_held_ms": 402.5,
+        "reported_minus_host_ms": -0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 215.5,
+        "up_line": 57,
+        "up_reason": "stale_probe",
+        "up_seq": 178,
+        "up_t": 1796764158.0494,
+        "up_virtual_s": 15.3579,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 508.0,
+        "down_line": 59,
+        "down_reason": "rehold",
+        "down_seq": 183,
+        "down_t": 1796764158.1327,
+        "down_virtual_s": 15.4412,
+        "host_held_ms": 457.9,
+        "reported_held_ms": 457.9,
+        "reported_minus_host_ms": -0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 508.0,
+        "up_line": 60,
+        "up_reason": "heartbeat",
+        "up_seq": 183,
+        "up_t": 1796764158.5906,
+        "up_virtual_s": 15.8991,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 431.7,
+        "down_line": 61,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 190,
+        "down_t": 1796764158.6712,
+        "down_virtual_s": 15.9797,
+        "host_held_ms": 456.6,
+        "reported_held_ms": 456.5,
+        "reported_minus_host_ms": -0.1,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 269.2,
+        "up_line": 62,
+        "up_reason": "heartbeat",
+        "up_seq": 196,
+        "up_t": 1796764159.1278,
+        "up_virtual_s": 16.4362,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 269.2,
+        "down_line": 63,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 196,
+        "down_t": 1796764159.2084,
+        "down_virtual_s": 16.5169,
+        "host_held_ms": 457.1,
+        "reported_held_ms": 457.1,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 280.9,
+        "up_line": 64,
+        "up_reason": "heartbeat",
+        "up_seq": 200,
+        "up_t": 1796764159.6655,
+        "up_virtual_s": 16.974,
+        "x": 895.0,
+        "y": 490.2
+      },
+      {
+        "down_frame_age_rel_ms": 203.1,
+        "down_line": 65,
+        "down_reason": "heartbeat_rehold",
+        "down_seq": 205,
+        "down_t": 1796764159.7462,
+        "down_virtual_s": 17.0547,
+        "host_held_ms": 285.9,
+        "reported_held_ms": 285.9,
+        "reported_minus_host_ms": 0.0,
+        "status": "balanced",
+        "up_frame_age_rel_ms": 239.2,
+        "up_line": 66,
+        "up_reason": "reel_end",
+        "up_seq": 209,
+        "up_t": 1796764160.0321,
+        "up_virtual_s": 17.3406,
+        "x": 895.0,
+        "y": 490.2
+      }
+    ],
+    "downs": 24,
+    "events": 48,
+    "host_held_ms": {
+      "max": 462.3,
+      "mean": 387.1,
+      "min": 142.5,
+      "n": 24,
+      "p50": 451.3,
+      "p90": 458.0,
+      "sum": 9290.1
+    },
+    "measurement_note": "held_ms is the host-side interval between touch-send returns (VPS), not the duration received by Android.",
+    "open_at_end": false,
+    "orphan_ups": [],
+    "overlapping_downs": [],
+    "reel_contacts": 23,
+    "reel_host_held_ms": {
+      "max": 462.3,
+      "mean": 384.3,
+      "min": 142.5,
+      "n": 23,
+      "p50": 452.1,
+      "p90": 458.1,
+      "sum": 8839.7
+    },
+    "reel_reported_held_ms": {
+      "max": 462.3,
+      "mean": 384.3,
+      "min": 142.6,
+      "n": 23,
+      "p50": 452.0,
+      "p90": 458.1,
+      "sum": 8839.8
+    },
+    "reported_held_ms": {
+      "max": 462.3,
+      "mean": 387.1,
+      "min": 142.6,
+      "n": 24,
+      "p50": 451.2,
+      "p90": 458.1,
+      "sum": 9290.2
+    },
+    "summary_matches": true,
+    "summary_touch_events": 48,
+    "ups": 24
+  },
+  "touches": [
+    {
+      "action": "down",
+      "frame_age_rel_ms": 0.0,
+      "reason": "auto_cast",
+      "seq": 5,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 0.0,
+      "held_ms": 450.4,
+      "reason": "auto_cast",
+      "seq": 5,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 181.5,
+      "reason": "bite_hookset",
+      "seq": 81,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 312.1,
+      "held_ms": 450.5,
+      "reason": "heartbeat",
+      "seq": 87,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 312.1,
+      "reason": "heartbeat_rehold",
+      "seq": 87,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 443.8,
+      "held_ms": 452.5,
+      "reason": "heartbeat",
+      "seq": 88,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 456.3,
+      "reason": "heartbeat_rehold",
+      "seq": 92,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 374.0,
+      "held_ms": 460.4,
+      "reason": "heartbeat",
+      "seq": 99,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 374.0,
+      "reason": "heartbeat_rehold",
+      "seq": 99,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 222.8,
+      "held_ms": 453.1,
+      "reason": "heartbeat",
+      "seq": 105,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 222.8,
+      "reason": "heartbeat_rehold",
+      "seq": 105,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 230.1,
+      "held_ms": 452.0,
+      "reason": "heartbeat",
+      "seq": 109,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 230.1,
+      "reason": "heartbeat_rehold",
+      "seq": 109,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 404.5,
+      "held_ms": 452.7,
+      "reason": "heartbeat",
+      "seq": 113,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 404.5,
+      "reason": "heartbeat_rehold",
+      "seq": 113,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 224.0,
+      "held_ms": 424.7,
+      "reason": "red_flush",
+      "seq": 126,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 224.0,
+      "reason": "red_rehold",
+      "seq": 126,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 260.3,
+      "held_ms": 411.9,
+      "reason": "red_flush",
+      "seq": 130,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 260.3,
+      "reason": "red_rehold",
+      "seq": 130,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 269.9,
+      "held_ms": 272.1,
+      "reason": "red_flush",
+      "seq": 134,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 269.9,
+      "reason": "red_rehold",
+      "seq": 134,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 270.8,
+      "held_ms": 278.1,
+      "reason": "red_flush",
+      "seq": 138,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 270.8,
+      "reason": "red_rehold",
+      "seq": 138,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 204.5,
+      "held_ms": 457.6,
+      "reason": "heartbeat",
+      "seq": 143,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 223.2,
+      "reason": "heartbeat_rehold",
+      "seq": 147,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 79.1,
+      "held_ms": 462.3,
+      "reason": "heartbeat",
+      "seq": 155,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 79.1,
+      "reason": "heartbeat_rehold",
+      "seq": 155,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 97.2,
+      "held_ms": 458.2,
+      "reason": "heartbeat",
+      "seq": 161,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 97.2,
+      "reason": "heartbeat_rehold",
+      "seq": 161,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 179.3,
+      "held_ms": 456.9,
+      "reason": "heartbeat",
+      "seq": 166,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 179.3,
+      "reason": "heartbeat_rehold",
+      "seq": 166,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 193.6,
+      "held_ms": 223.9,
+      "reason": "red_flush",
+      "seq": 168,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 200.7,
+      "reason": "red_rehold",
+      "seq": 170,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 200.7,
+      "held_ms": 142.6,
+      "reason": "red_flush",
+      "seq": 170,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 200.7,
+      "reason": "red_rehold",
+      "seq": 170,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 195.2,
+      "held_ms": 184.4,
+      "reason": "red_flush",
+      "seq": 174,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 195.2,
+      "reason": "red_rehold",
+      "seq": 174,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 215.5,
+      "held_ms": 286.0,
+      "reason": "red_flush",
+      "seq": 178,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 215.5,
+      "reason": "red_rehold",
+      "seq": 178,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 215.5,
+      "held_ms": 402.5,
+      "reason": "stale_probe",
+      "seq": 178,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 508.0,
+      "reason": "rehold",
+      "seq": 183,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 508.0,
+      "held_ms": 457.9,
+      "reason": "heartbeat",
+      "seq": 183,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 431.7,
+      "reason": "heartbeat_rehold",
+      "seq": 190,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 269.2,
+      "held_ms": 456.5,
+      "reason": "heartbeat",
+      "seq": 196,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 269.2,
+      "reason": "heartbeat_rehold",
+      "seq": 196,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 280.9,
+      "held_ms": 457.1,
+      "reason": "heartbeat",
+      "seq": 200,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "down",
+      "frame_age_rel_ms": 203.1,
+      "reason": "heartbeat_rehold",
+      "seq": 205,
+      "x": 895.0,
+      "y": 490.2
+    },
+    {
+      "action": "up",
+      "frame_age_rel_ms": 239.2,
+      "held_ms": 285.9,
+      "reason": "reel_end",
+      "seq": 209,
+      "x": 895.0,
+      "y": 490.2
+    }
+  ]
+}

@@ -1,0 +1,548 @@
+{
+  "assets": {
+    "assets": [
+      {
+        "availability_note": "Not in the public snapshot; identity/hash comes from config/e00_asset_inventory.json, observed on the private audit checkout. A clean clone cannot re-read the file.",
+        "available_in_private_checkout": true,
+        "bytes": 12706973,
+        "expected_path": "research/MaaPetit/resource/model/fish/fish_det.onnx",
+        "hash_source": "config/e00_asset_inventory.json",
+        "id": "fish_det.onnx",
+        "in_snapshot": false,
+        "kind": "onnx_model",
+        "license": "unresolved; upstream model rights (see NOTICE/08)",
+        "present_on_this_checkout": false,
+        "provenance": "MaaPetit resource/model/fish; not redistributed",
+        "required_for": [
+          "live fish detection",
+          "V04/V07"
+        ],
+        "required_for_offline_event_replay": false,
+        "sha256": "26b8ccf7e129aa44732e392ccc0022da7f71abd86f7b6d8e07a54cbd19fb628c",
+        "version": null,
+        "version_status": "not_recorded"
+      },
+      {
+        "availability_note": "Not in the public snapshot; identity/hash comes from config/e00_asset_inventory.json, observed on the private audit checkout. A clean clone cannot re-read the file.",
+        "available_in_private_checkout": true,
+        "bytes": 7650710,
+        "expected_path": "research/MaaPetit/resource/model/coastal/coastal_seg.onnx",
+        "hash_source": "config/e00_asset_inventory.json",
+        "id": "coastal_seg.onnx",
+        "in_snapshot": false,
+        "kind": "onnx_model",
+        "license": "unresolved; upstream model rights (see NOTICE/08)",
+        "present_on_this_checkout": false,
+        "provenance": "MaaPetit resource/model/coastal; not redistributed",
+        "required_for": [
+          "coastal segmentation",
+          "N15+ (not E00)"
+        ],
+        "required_for_offline_event_replay": false,
+        "sha256": "9c21b8c6908213c690a73dc044442fec20bfa9e43df004440786e5f5dbb50fbe",
+        "version": null,
+        "version_status": "not_recorded"
+      },
+      {
+        "availability_note": "Not in the public snapshot; identity/hash comes from config/e00_asset_inventory.json, observed on the private audit checkout. A clean clone cannot re-read the file.",
+        "available_in_private_checkout": true,
+        "bytes": 224536,
+        "expected_path": "research/MaaPetit/resource/model/coastal/reticle_cls.onnx",
+        "hash_source": "config/e00_asset_inventory.json",
+        "id": "reticle_cls.onnx",
+        "in_snapshot": false,
+        "kind": "onnx_model",
+        "license": "unresolved; upstream model rights (see NOTICE/08)",
+        "present_on_this_checkout": false,
+        "provenance": "MaaPetit resource/model/coastal; not redistributed",
+        "required_for": [
+          "reticle classification",
+          "P12+"
+        ],
+        "required_for_offline_event_replay": false,
+        "sha256": "e7160369df2fa05b7ab35d74a36c7e89321011c8842ce7de990cca0caf87911a",
+        "version": null,
+        "version_status": "not_recorded"
+      },
+      {
+        "availability_note": "Not in the public snapshot; identity/hash comes from config/e00_asset_inventory.json, observed on the private audit checkout. A clean clone cannot re-read the file.",
+        "available_in_private_checkout": true,
+        "bytes": 1136,
+        "expected_path": "research/MaaPetit/resource/image/fishing/bite_icon.png",
+        "hash_source": "config/e00_asset_inventory.json",
+        "id": "bite_icon.png",
+        "in_snapshot": false,
+        "kind": "template",
+        "license": "unresolved; upstream template notice (see NOTICE/08)",
+        "present_on_this_checkout": false,
+        "provenance": "MaaPetit resource/image/fishing; not redistributed",
+        "required_for": [
+          "bite detection",
+          "V04"
+        ],
+        "required_for_offline_event_replay": false,
+        "sha256": "cd18b99a8c5e0f366bd9f8744fbbd882d0c83a8f4caded05d38e9c6e62d03015",
+        "version": null,
+        "version_status": "not_recorded"
+      },
+      {
+        "available_in_private_checkout": true,
+        "bytes": 2948,
+        "expected_path": "config/templates/reticle_ring.png",
+        "hash_source": "file",
+        "id": "reticle_ring.png",
+        "in_snapshot": true,
+        "kind": "template",
+        "license": "project template; provenance declared in README",
+        "present_on_this_checkout": true,
+        "provenance": "Own template per README; creation/author not recorded",
+        "required_for": [
+          "reticle classification",
+          "P12+"
+        ],
+        "required_for_offline_event_replay": false,
+        "sha256": "a94fb26566bb7d34961f5a1606a076b89f7c681ca474cb88716cf04bc109360e",
+        "version": null,
+        "version_status": "not_recorded"
+      }
+    ],
+    "inventory_file": {
+      "note": "Hashes observed on the private audit checkout on 2026-12-08. These assets are deliberately absent from the public snapshot; they are recorded here so a missing asset has an explicit identity instead of an invented version. A clean clone will show present_on_this_checkout=false and available_in_private_checkout=true.",
+      "observed_at": "2026-12-08",
+      "path": "config/e00_asset_inventory.json",
+      "schema": "petit.e00.asset_inventory.v1"
+    },
+    "inventory_note": "Hashes are computed from files present on this checkout. External models/templates are not redistributed and will read as absent in a clean clone; that is an explicit expected state, not a replay dependency.",
+    "missing": [
+      {
+        "id": "raw_h264_or_full_frame_stream",
+        "impact": "Cannot verify the 164-frame latency denominator, PTS identity or gaps between saved JPEGs (V01/V04).",
+        "status": "absent_from_snapshot"
+      },
+      {
+        "id": "ring_frame_capture_timestamps",
+        "impact": "16 pre-bite JPEGs have sequence but no capture time.",
+        "status": "not_persisted"
+      },
+      {
+        "id": "android_motion_event_log",
+        "impact": "Effective Android DOWN/UP durations are not measured; VPS send-return intervals are not device durations.",
+        "status": "absent"
+      },
+      {
+        "id": "device_firmware_and_session_metadata",
+        "impact": "No anonymized device model, firmware, scrcpy-server hash or session id was persisted.",
+        "status": "absent"
+      },
+      {
+        "id": "model_and_template_versions",
+        "impact": "File hashes exist locally for some assets, but semantic versions, training provenance and redistribution rights are unresolved.",
+        "status": "partially_absent"
+      },
+      {
+        "id": "result_evidence_window",
+        "impact": "Only a late result JPEG exists; a catch/escape/line-break cannot be distinguished.",
+        "status": "absent"
+      },
+      {
+        "id": "project_LICENSE",
+        "impact": "No project license; default all-rights-reserved. See NOTICE.md and docs/roadmap/08-riesgos-y-licencias.md.",
+        "status": "absent"
+      }
+    ],
+    "runtime": [
+      {
+        "available_on_this_interpreter": false,
+        "id": "cv2",
+        "in_snapshot": false,
+        "kind": "python_dependency",
+        "license": "Apache-2.0 via pip",
+        "required_for": [
+          "visual analysis / live detection"
+        ],
+        "required_for_offline_event_replay": false,
+        "version": null,
+        "version_status": "not_queried_offline"
+      },
+      {
+        "available_on_this_interpreter": false,
+        "id": "onnxruntime",
+        "in_snapshot": false,
+        "kind": "python_dependency",
+        "license": "MIT via pip",
+        "required_for": [
+          "visual analysis / live detection"
+        ],
+        "required_for_offline_event_replay": false,
+        "version": null,
+        "version_status": "not_queried_offline"
+      },
+      {
+        "available_on_this_interpreter": false,
+        "id": "numpy",
+        "in_snapshot": false,
+        "kind": "python_dependency",
+        "license": "BSD-3-Clause via pip",
+        "required_for": [
+          "visual analysis / live detection"
+        ],
+        "required_for_offline_event_replay": false,
+        "version": null,
+        "version_status": "not_queried_offline"
+      }
+    ],
+    "tools": [
+      {
+        "expected_path": "<home>/tools/scrcpy-linux-x86_64-v5.0.1/scrcpy-server",
+        "id": "scrcpy-server",
+        "in_snapshot": false,
+        "kind": "external_tool",
+        "present_on_this_checkout": true,
+        "required_for": [
+          "live capture/control",
+          "E01+"
+        ],
+        "required_for_offline_event_replay": false,
+        "role": "capture/control server",
+        "sha256": "764eb6f79811d5211fe9df341120882ba9994c7a61b897d7bf3fb662e53bc536",
+        "version": "5.0.1",
+        "version_status": "declared by README; hash not recorded in snapshot"
+      },
+      {
+        "expected_path": "adb",
+        "id": "adb",
+        "in_snapshot": false,
+        "kind": "external_tool",
+        "present_on_this_checkout": true,
+        "required_for": [
+          "live capture/control",
+          "E01+"
+        ],
+        "required_for_offline_event_replay": false,
+        "role": "Android transport",
+        "sha256": null,
+        "version": null,
+        "version_status": "not queried offline"
+      },
+      {
+        "expected_path": "ffmpeg",
+        "id": "ffmpeg",
+        "in_snapshot": false,
+        "kind": "external_tool",
+        "present_on_this_checkout": true,
+        "required_for": [
+          "live capture/control",
+          "E01+"
+        ],
+        "required_for_offline_event_replay": false,
+        "role": "H.264 decode",
+        "sha256": null,
+        "version": null,
+        "version_status": "not queried offline"
+      }
+    ]
+  },
+  "code": {
+    "analysis_branch": "e00/linea-base-offline",
+    "analysis_head_sha": "3c828a462f4f050deb0082b248195833c41b18e9",
+    "analysis_module": "src/petit/offline.py",
+    "audit_code_sha": "3c828a462f4f050deb0082b248195833c41b18e9",
+    "audit_docs_sha": "def4c13f5f8551c430d52141e9ed4977284ebffe",
+    "head_source": ".git/refs/heads/e00/linea-base-offline",
+    "worktree_dirty": null,
+    "worktree_dirty_status": "not_evaluated_offline"
+  },
+  "configuration": {
+    "not_recorded": [
+      "cast_hold_s",
+      "bite_timeout_s",
+      "reel_timeout_s",
+      "idle_threshold",
+      "detection thresholds",
+      "scrcpy-server path/hash",
+      "ADB serial",
+      "command-line flags beyond mode/max_attempts/once"
+    ],
+    "recorded": {
+      "capture": {
+        "bitrate": 900000,
+        "height": 640,
+        "max_fps": 12,
+        "video": "VideoInfo(codec_id=1748121140, width=1024, height=640)",
+        "width": 1024
+      },
+      "max_attempts": 1,
+      "mode": "auto",
+      "once": true
+    }
+  },
+  "evidence_requests": {
+    "V00": [
+      "Raw H.264 or the complete decoded-frame index for live_auto_03, with PTS and receive time, to verify the 164-frame denominator and the gaps between saved JPEGs.",
+      "Persist the ring-buffer capture monotonic time for each pre-bite JPEG (currently only seq/order survives).",
+      "Android-side MotionEvent DOWN/UP/CANCEL log for the run, with receipt timestamps, to separate host send-return from device duration.",
+      "Anonymized device model, firmware, scrcpy-server version/hash, capture configuration and CLI timeouts actually used.",
+      "Model/template provenance manifest: semantic version, dataset, license and redistribution permission per asset.",
+      "A consecutive-frame window around the result (before and after losing the side view), to distinguish catch, escape and break.",
+      "Manual annotation of 021/022/023/024 and any masked/overlay regions, by a human, with timestamps."
+    ],
+    "V04": [
+      "Dense consecutive frames (not sparse event JPEGs) covering the bite icon appearance/disappearance, side-view entry, red onset/clear and exit.",
+      "Negative controls: water without a bite, idle HUD, other golden UI, notification/toast unrelated to a catch.",
+      "Per-frame detector scores and timestamps, not only max scores.",
+      "Ground-truth bite interval annotated by a human, with the last negative and first positive frame.",
+      "The exact bite template, model hash and threshold configuration used for the historical run.",
+      "Frame PTS/geometry identity so detector output can be aligned to the action timeline."
+    ],
+    "V05": [
+      "Instrumented actuator A/B measurements on Android: MotionEvent DOWN/UP/CANCEL, start/end and error per command, under the same network, load and resolution.",
+      "Video observation, inference, enqueue, send, Android receipt and visual-effect timestamps for each pulse, with clock uncertainty.",
+      "Frame-gap distribution under load and loss, separate from the nominal 12 fps.",
+      "A/B profiles with identical tactics and a documented release policy; no open-ended pulse queues.",
+      "STOP and transport-loss cases with a pulse active, proving release/cancel in Android.",
+      "If C is needed: observation-only logs first, then a supervised timed pulse, with the device-side clock."
+    ]
+  },
+  "frame_coverage": {
+    "duplicate_stream_seqs": [
+      {
+        "files": [
+          "020_pre_bite_pre15_s81.jpg",
+          "021_bite.jpg"
+        ],
+        "seq": 81
+      }
+    ],
+    "event_linked": 8,
+    "notes": [
+      "log_t is the event-record time, not the frame capture/PTS time.",
+      "The 16 pre_bite JPEGs were dumped from the ring buffer; their individual capture times were not persisted.",
+      "Frame 020_pre_bite_pre15_s81 and 021_bite share stream seq 81: one is the ring copy, the other the annotated bite frame."
+    ],
+    "ring_dumped": 16,
+    "saved_over_processed_ratio": 0.1463,
+    "stream_seq_max": 325,
+    "stream_seq_min": 5,
+    "summary_frames_saved": 24,
+    "summary_processed_frames": 164,
+    "temporal_span_s": 27.5289,
+    "timed_frame_interval_s": {
+      "max": 13.47,
+      "mean": 3.933,
+      "min": 0.096,
+      "n": 7,
+      "p50": 3.627,
+      "p90": 8.457,
+      "sum": 27.529
+    },
+    "total_files": 24,
+    "unique_stream_seqs": 21,
+    "untimed_frames": [
+      "005_pre_bite_pre00_s27.jpg",
+      "006_pre_bite_pre01_s29.jpg",
+      "007_pre_bite_pre02_s31.jpg",
+      "008_pre_bite_pre03_s32.jpg",
+      "009_pre_bite_pre04_s35.jpg",
+      "010_pre_bite_pre05_s38.jpg",
+      "011_pre_bite_pre06_s40.jpg",
+      "012_pre_bite_pre07_s44.jpg",
+      "013_pre_bite_pre08_s46.jpg",
+      "014_pre_bite_pre09_s54.jpg",
+      "015_pre_bite_pre10_s63.jpg",
+      "016_pre_bite_pre11_s67.jpg",
+      "017_pre_bite_pre12_s70.jpg",
+      "018_pre_bite_pre13_s75.jpg",
+      "019_pre_bite_pre14_s77.jpg",
+      "020_pre_bite_pre15_s81.jpg"
+    ],
+    "with_event_log_timestamp": 8,
+    "with_stream_seq": 22,
+    "without_event_log_timestamp": 16,
+    "without_stream_seq": 2
+  },
+  "historical_result": {
+    "confirmed_catches": 0,
+    "legacy_label": "caught",
+    "observed_result": "indeterminate"
+  },
+  "identifiers": {
+    "attempt_id_status": "derived_by_e00_not_original",
+    "attempt_ids": [
+      "attempt_1"
+    ],
+    "device_id": null,
+    "device_id_status": "unknown_not_persisted",
+    "events_sha256": "81e0b5d0b715f5a545dc188e30a4e6b7d71c0f274b863d01d68d0116176b9efe",
+    "frame_set_fingerprint": "53caa3b66ebfb54b110d48f4bcf1a2545f6f23fd9fbaf3b8bc605b894f7feed9",
+    "game_uid": "masked_in_published_frames",
+    "game_uid_status": "declared_by_README_not_independently_verified",
+    "run_id": "live_auto_03",
+    "session_fingerprint": "da35c366bf381197fe1e4b31a4091cd02b3bdbfecced5ca5c7e5a743bc9fc845",
+    "summary_sha256": "1f23ce2ae3078f46384aa442f969f8d64b682ced77973b59b8c1811360704b25"
+  },
+  "provenance": [
+    {
+      "component": "Petit Automation (this repository)",
+      "in_snapshot": true,
+      "license": "no LICENSE file; all rights reserved by default",
+      "role": "project code, scripts, docs, artifacts",
+      "source": "NOTICE.md; audit F07"
+    },
+    {
+      "component": "MaaPetit",
+      "in_snapshot": false,
+      "license": "AGPL-3.0-only (upstream declaration)",
+      "role": "referenced/ported fishing vision and reel algorithms",
+      "source": "NOTICE.md; docs/roadmap/08-riesgos-y-licencias.md"
+    },
+    {
+      "component": "scrcpy",
+      "in_snapshot": false,
+      "license": "Apache-2.0 (upstream)",
+      "role": "H.264 capture and control server",
+      "source": "NOTICE.md; README expected 5.0.1 server"
+    },
+    {
+      "component": "MaaTouch",
+      "in_snapshot": false,
+      "license": "Apache-2.0 (upstream)",
+      "role": "device-side timing reference (not integrated)",
+      "source": "NOTICE.md; docs/roadmap/08"
+    },
+    {
+      "component": "MaaFramework",
+      "in_snapshot": false,
+      "license": "LGPL-3.0 (upstream)",
+      "role": "research / possible future integration",
+      "source": "NOTICE.md; docs/roadmap/08"
+    },
+    {
+      "component": "AzurLaneAutoScript (ALAS)",
+      "in_snapshot": false,
+      "license": "GPL-3.0 (upstream)",
+      "role": "comparative research",
+      "source": "NOTICE.md; docs/roadmap/08"
+    },
+    {
+      "component": "OpenCV",
+      "in_snapshot": false,
+      "license": "Apache-2.0 via pip (build notices apply)",
+      "role": "vision runtime",
+      "source": "NOTICE.md"
+    },
+    {
+      "component": "ONNX Runtime",
+      "in_snapshot": false,
+      "license": "MIT via pip (build notices apply)",
+      "role": "inference runtime",
+      "source": "NOTICE.md"
+    },
+    {
+      "component": "NumPy / SciPy",
+      "in_snapshot": false,
+      "license": "BSD-3-Clause via pip",
+      "role": "numeric runtime",
+      "source": "NOTICE.md"
+    },
+    {
+      "component": "FFmpeg",
+      "in_snapshot": false,
+      "license": "LGPL or GPL depending on build; not determined here",
+      "role": "H.264 decode",
+      "source": "NOTICE.md; docs/roadmap/08"
+    },
+    {
+      "component": "PyAV",
+      "in_snapshot": false,
+      "license": "not declared in NOTICE.md; verify before adoption",
+      "role": "possible future decode path (not used by E00)",
+      "source": "docs/roadmap/08"
+    },
+    {
+      "component": "Game captures / game UI material",
+      "in_snapshot": true,
+      "license": "rights unresolved; UID masking is not a license",
+      "role": "evidence JPEGs",
+      "source": "README privacy note; docs/roadmap/08"
+    }
+  ],
+  "replay_fingerprint": "6d8f73a8b96c2747eb279957959154fc9aa3159e3975fd91d006495841e3c3d1",
+  "repository": "https://github.com/CesarJGB/p.p",
+  "resolution_and_capture": {
+    "bitrate": 900000,
+    "height": 640,
+    "max_fps": 12,
+    "source": "summary.json capture",
+    "video_info": "VideoInfo(codec_id=1748121140, width=1024, height=640)",
+    "width": 1024
+  },
+  "run_id": "live_auto_03",
+  "schema": "petit.e00.manifest.v1",
+  "unknowns": [
+    {
+      "detail": "16 ring JPEGs have sequence/order but no persisted capture time.",
+      "field": "pre_bite_frame_capture_times",
+      "status": "unknown"
+    },
+    {
+      "detail": "No PTS or packet metadata is persisted in the JSONL; event-frame log time is not a capture timestamp.",
+      "field": "frame_pts_identity",
+      "status": "unknown"
+    },
+    {
+      "detail": "No MotionEvent/device receipt log; held_ms is host-side.",
+      "field": "android_effective_touch_durations",
+      "status": "not_measured"
+    },
+    {
+      "detail": "The VPS send log cannot certify Android receipt.",
+      "field": "touch_delivery_per_event",
+      "status": "unknown"
+    },
+    {
+      "detail": "Not persisted in the snapshot.",
+      "field": "device_id_and_firmware",
+      "status": "unknown"
+    },
+    {
+      "detail": "Server 5.0.1 is expected by README; no hash in the snapshot.",
+      "field": "scrcpy_server_hash",
+      "status": "unknown"
+    },
+    {
+      "detail": "Only local file hashes are available; no version manifest.",
+      "field": "model_semantic_versions",
+      "status": "unknown"
+    },
+    {
+      "detail": "t is VPS wall clock; timezone/NTP discipline not recorded.",
+      "field": "wall_clock_timezone_and_ntp",
+      "status": "unknown"
+    },
+    {
+      "detail": "p50/p90 gaps and age_above_best come from LatencyTracker; their raw series is not in the snapshot.",
+      "field": "summary_latency_definition",
+      "status": "historical"
+    },
+    {
+      "detail": "Catch vs escape vs line break vs UI transition cannot be distinguished from the published evidence.",
+      "field": "result_cause",
+      "status": "unknown"
+    },
+    {
+      "detail": "The first pulse of the second segment may include a pre-red hold: True.",
+      "field": "second_red_reaction_time",
+      "status": "ambiguous"
+    },
+    {
+      "detail": "No positive visual evidence; legacy caught is preserved only as history.",
+      "field": "confirmed_captures",
+      "status": "zero"
+    },
+    {
+      "detail": "attempt_1 is an E00 label derived from cast_start ordering.",
+      "field": "attempt_ids",
+      "status": "derived"
+    }
+  ]
+}

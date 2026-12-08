@@ -1,0 +1,196 @@
+{
+  "schema": "petit.v01.fixture.v1",
+  "name": "bframes_64x48",
+  "width": 64,
+  "height": 48,
+  "fps": 10,
+  "codec": "h264",
+  "profile": "high",
+  "time_base_us": 1,
+  "gop": 5,
+  "bframes": 2,
+  "config_file": "bframes_64x48.config",
+  "stream_file": "bframes_64x48.h264",
+  "config_sha256": "7ece6296f9bb60a2756497964f23c1796afc0a897fe22f268238845878513ad6",
+  "stream_sha256": "cfdd19d20fcc499538a3049882962f20d9197e0f85a462d1402b95cfa334fa14",
+  "packets": [
+    {
+      "offset": 0,
+      "size": 1407,
+      "pts_us": 0,
+      "dts_us": -200000,
+      "keyframe": true
+    },
+    {
+      "offset": 1407,
+      "size": 26,
+      "pts_us": 200000,
+      "dts_us": -100000,
+      "keyframe": false
+    },
+    {
+      "offset": 1433,
+      "size": 50,
+      "pts_us": 100000,
+      "dts_us": 0,
+      "keyframe": false
+    },
+    {
+      "offset": 1483,
+      "size": 44,
+      "pts_us": 300000,
+      "dts_us": 100000,
+      "keyframe": false
+    },
+    {
+      "offset": 1527,
+      "size": 54,
+      "pts_us": 400000,
+      "dts_us": 200000,
+      "keyframe": false
+    },
+    {
+      "offset": 1581,
+      "size": 76,
+      "pts_us": 500000,
+      "dts_us": 300000,
+      "keyframe": true
+    },
+    {
+      "offset": 1657,
+      "size": 25,
+      "pts_us": 700000,
+      "dts_us": 400000,
+      "keyframe": false
+    },
+    {
+      "offset": 1682,
+      "size": 35,
+      "pts_us": 600000,
+      "dts_us": 500000,
+      "keyframe": false
+    },
+    {
+      "offset": 1717,
+      "size": 32,
+      "pts_us": 900000,
+      "dts_us": 600000,
+      "keyframe": false
+    },
+    {
+      "offset": 1749,
+      "size": 43,
+      "pts_us": 800000,
+      "dts_us": 700000,
+      "keyframe": false
+    }
+  ],
+  "expected_frames": [
+    {
+      "pts_us": 0,
+      "rgb": [
+        253,
+        0,
+        0
+      ]
+    },
+    {
+      "pts_us": 100000,
+      "rgb": [
+        0,
+        255,
+        0
+      ]
+    },
+    {
+      "pts_us": 200000,
+      "rgb": [
+        0,
+        0,
+        254
+      ]
+    },
+    {
+      "pts_us": 300000,
+      "rgb": [
+        253,
+        253,
+        0
+      ]
+    },
+    {
+      "pts_us": 400000,
+      "rgb": [
+        254,
+        0,
+        253
+      ]
+    },
+    {
+      "pts_us": 500000,
+      "rgb": [
+        0,
+        255,
+        255
+      ]
+    },
+    {
+      "pts_us": 600000,
+      "rgb": [
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "pts_us": 700000,
+      "rgb": [
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "pts_us": 800000,
+      "rgb": [
+        254,
+        127,
+        0
+      ]
+    },
+    {
+      "pts_us": 900000,
+      "rgb": [
+        127,
+        0,
+        254
+      ]
+    }
+  ],
+  "feed_pts_us": [
+    0,
+    200000,
+    100000,
+    300000,
+    400000,
+    500000,
+    700000,
+    600000,
+    900000,
+    800000
+  ],
+  "presentation_pts_us": [
+    0,
+    100000,
+    200000,
+    300000,
+    400000,
+    500000,
+    600000,
+    700000,
+    800000,
+    900000
+  ],
+  "reordered": true,
+  "source_command": "ffmpeg rawvideo rgb24 -> libx264 high, bf=2, gop=5, repeat-headers=1"
+}

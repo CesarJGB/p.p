@@ -1,7 +1,13 @@
 # E00 — Línea base offline reproducible
 
+> **Nota E01:** este documento conserva el estado y la evidencia de E00. E01
+> sustituye el camino de captura por PyAV con PTS explícito y añade V01 en
+> [`docs/e01-captura-reloj-cuadros.md`](e01-captura-reloj-cuadros.md). Las
+> afirmaciones de E00 sobre `FrameGrabber`, PTS y limpieza describen el árbol
+> E00, no el nuevo camino E01.
+
 **Estado:** PASS offline (V00). No se tocó la tablet, ADB, scrcpy, los umbrales de
-detección ni la política de recobrado. No se implementó E01.
+detección ni la política de recobrado. En E00 no se implementó E01.
 
 | Dato | Valor |
 | --- | --- |

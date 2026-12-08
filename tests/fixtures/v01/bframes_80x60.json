@@ -1,0 +1,128 @@
+{
+  "schema": "petit.v01.fixture.v1",
+  "name": "bframes_80x60",
+  "width": 80,
+  "height": 60,
+  "fps": 10,
+  "codec": "h264",
+  "profile": "high",
+  "time_base_us": 1,
+  "gop": 3,
+  "bframes": 2,
+  "config_file": "bframes_80x60.config",
+  "stream_file": "bframes_80x60.h264",
+  "config_sha256": "e508b378804d44875720f517d6e3acdfb122102be96199e719ce71ff7716c1df",
+  "stream_sha256": "2a54e41b541e6bc1f7ec40529c4e07adeed708113beba4d180bb0b71754a52b9",
+  "packets": [
+    {
+      "offset": 0,
+      "size": 1413,
+      "pts_us": 0,
+      "dts_us": -200000,
+      "keyframe": true
+    },
+    {
+      "offset": 1413,
+      "size": 26,
+      "pts_us": 200000,
+      "dts_us": -100000,
+      "keyframe": false
+    },
+    {
+      "offset": 1439,
+      "size": 56,
+      "pts_us": 100000,
+      "dts_us": 0,
+      "keyframe": false
+    },
+    {
+      "offset": 1495,
+      "size": 82,
+      "pts_us": 300000,
+      "dts_us": 100000,
+      "keyframe": true
+    },
+    {
+      "offset": 1577,
+      "size": 50,
+      "pts_us": 400000,
+      "dts_us": 200000,
+      "keyframe": false
+    },
+    {
+      "offset": 1627,
+      "size": 55,
+      "pts_us": 500000,
+      "dts_us": 300000,
+      "keyframe": false
+    }
+  ],
+  "expected_frames": [
+    {
+      "pts_us": 0,
+      "rgb": [
+        253,
+        0,
+        0
+      ]
+    },
+    {
+      "pts_us": 100000,
+      "rgb": [
+        0,
+        255,
+        0
+      ]
+    },
+    {
+      "pts_us": 200000,
+      "rgb": [
+        0,
+        0,
+        254
+      ]
+    },
+    {
+      "pts_us": 300000,
+      "rgb": [
+        253,
+        253,
+        0
+      ]
+    },
+    {
+      "pts_us": 400000,
+      "rgb": [
+        254,
+        0,
+        253
+      ]
+    },
+    {
+      "pts_us": 500000,
+      "rgb": [
+        0,
+        255,
+        255
+      ]
+    }
+  ],
+  "feed_pts_us": [
+    0,
+    200000,
+    100000,
+    300000,
+    400000,
+    500000
+  ],
+  "presentation_pts_us": [
+    0,
+    100000,
+    200000,
+    300000,
+    400000,
+    500000
+  ],
+  "reordered": true,
+  "source_command": "ffmpeg rawvideo rgb24 -> libx264 high, bf=2, gop=3, repeat-headers=1"
+}

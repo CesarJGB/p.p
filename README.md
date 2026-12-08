@@ -22,6 +22,8 @@ de referencia de MaaPetit, los modelos ONNX ni las grabaciones masivas.
    proyecto (Fase 2).
 6. [`docs/e00-linea-base-offline.md`](docs/e00-linea-base-offline.md) — E00:
    replay offline del run `live_auto_03`, manifiesto y criterios V00.
+7. [`docs/e01-captura-reloj-cuadros.md`](docs/e01-captura-reloj-cuadros.md) —
+   E01: PTS H.264 con PyAV, contrato de cuadro, geometría/sesión y V01.
 
 ## Estado en una frase
 
@@ -56,11 +58,27 @@ Genera `manifest.json`, `analysis.json` y `replay.jsonl` dentro del run. El
 detalle y las limitaciones están en
 [`docs/e00-linea-base-offline.md`](docs/e00-linea-base-offline.md).
 
+## E01 — captura y reloj de cuadros (offline)
+
+La decodificación H.264 usa PyAV con PTS explícito; no hay subproceso FFmpeg ni
+PTS “prestado”. El verificador V01 no necesita tablet:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+PYTHONPATH=src .venv/bin/python scripts/e01_verify.py
+```
+
+Evidencia en `artifacts/e01/v01_report.json`; diseño y límites en
+[`docs/e01-captura-reloj-cuadros.md`](docs/e01-captura-reloj-cuadros.md).
+
 ## Ejecución (requiere tablet, ADB y modelos)
 
-El código asume `adb` y `ffmpeg` en el PATH, un `scrcpy-server` 5.0.1 en
+El código asume `adb` en el PATH, un `scrcpy-server` 5.0.1 en
 `~/tools/scrcpy-linux-x86_64-v5.0.1/`, y los modelos de MaaPetit en
-`research/MaaPetit/resource/model/` (no incluidos por tamaño/licencia).
+`research/MaaPetit/resource/model/` (no incluidos por tamaño/licencia). PyAV
+incluye su propio FFmpeg; no se usa el binario `ffmpeg` del sistema para
+decodificar.
 
 ```bash
 python3 -m venv .venv

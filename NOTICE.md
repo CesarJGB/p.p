@@ -16,6 +16,8 @@ redistribuirlo o aceptar contribuciones, el titular debería elegir una licencia
 | OpenCV | Visión | Apache-2.0 | vía pip |
 | ONNX Runtime | Inferencia | MIT | vía pip |
 | NumPy / SciPy | Cálculo | BSD-3-Clause | vía pip |
+| PyAV | Decodificación H.264 E01 | BSD-3-Clause | vía pip (`av==19.0.2`) |
+| FFmpeg | Códec embebido en el wheel de PyAV | LGPL/GPL según build | no se redistribuye el wheel |
 
 Los modelos ONNX (`fish_det.onnx`, `coastal_seg.onnx`, `reticle_cls.onnx`) y las
 plantillas de MaaPetit **no se redistribuyen** en este repositorio. Consulte

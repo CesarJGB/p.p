@@ -51,6 +51,7 @@ import numpy as np
 from .android_vision import (ACTION_BTN, AndroidFishingVision, BiteHit,
                              TOOL_BTN, draw_overlay)
 from .scrcpy import ScrcpyClient
+from .video import CaptureUnavailable, FramePacket, PTS_VERIFIED
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_STOP = REPO / "artifacts" / "STOP"
@@ -83,18 +84,6 @@ class Phase(StrEnum):
 
 
 @dataclass
-class FramePacket:
-    img: np.ndarray
-    seq: int
-    pts_us: int
-    arrived_at: float
-
-    @property
-    def mono(self) -> float:
-        return self.arrived_at
-
-
-@dataclass
 class ReelResult:
     outcome: str                  # caught | timeout | stopped | stream_lost
     red_events: int = 0
@@ -113,47 +102,142 @@ class ReelResult:
 # Telemetry
 # --------------------------------------------------------------------------
 class LatencyTracker:
-    """Frame-gap and relative frame-age statistics.
+    """Separate receive, decode and consumption statistics.
 
-    `age_above_best_ms` is `(arrival - pts) - min(arrival - pts)`: how much
-    older the frame is than the fastest frame seen this session.  It cannot
-    measure the absolute cable/encode delay without a device clock sync, so it
-    is reported as a relative queueing figure, not as end-to-end latency.
+    E01 removed the old ``arrival - PTS`` offset: it mixed the host wall clock
+    with the Android MediaCodec clock and could not prove that a PTS belonged
+    to the image being measured.  The new tracker uses only fields from the
+    immutable :class:`petit.video.FramePacket`:
+
+    * ``recv_gaps_ms``: complete-packet receipt intervals (monotonic VPS).
+    * ``decode_gaps_ms``: intervals between decoder outputs (monotonic VPS).
+    * ``consume_gaps_ms``: intervals between consumer reads (monotonic VPS).
+    * ``pts_gaps_ms``: original PTS deltas, relative stream arithmetic only.
+    * ``recv_to_decode_ms``: decoder queueing delay.
+    * ``decode_to_consume_ms``: relative frame age at consumption.
+
+    ``gap_ms_*`` and ``age_above_best_ms_*`` are kept as compatibility aliases
+    for the old summary keys; they now mean consume gaps and decode-to-consume
+    age respectively.
     """
 
     def __init__(self, window: int = 180) -> None:
-        self.gaps_ms: collections.deque[float] = collections.deque(maxlen=window)
-        self.offsets: collections.deque[float] = collections.deque(maxlen=window)
-        self._last_arrival: float | None = None
+        self.recv_gaps_ms: collections.deque[float] = collections.deque(maxlen=window)
+        self.decode_gaps_ms: collections.deque[float] = collections.deque(maxlen=window)
+        self.consume_gaps_ms: collections.deque[float] = collections.deque(maxlen=window)
+        self.pts_gaps_ms: collections.deque[float] = collections.deque(maxlen=window)
+        self.recv_to_decode_ms: collections.deque[float] = collections.deque(maxlen=window)
+        self.decode_to_consume_ms: collections.deque[float] = collections.deque(maxlen=window)
+        self._last_recv: float | None = None
+        self._last_decode: float | None = None
+        self._last_consume: float | None = None
+        self._last_pts: int | None = None
         self.frames = 0
+        self.pts_verified = 0
+        self.pts_missing = 0
+        self.pts_ambiguous = 0
+        self.pts_unmapped = 0
+        self.stream_gap_count = 0
+        self.stream_gap_max_ms = 0.0
 
-    def observe(self, seq: int, pts_us: int, arrived_at: float) -> None:
+    def observe(self, packet: FramePacket) -> None:
         self.frames += 1
-        if self._last_arrival is not None:
-            gap = (arrived_at - self._last_arrival) * 1000.0
-            if 0.0 <= gap < 5000.0:
-                self.gaps_ms.append(gap)
-        self._last_arrival = arrived_at
-        if pts_us > 0:
-            self.offsets.append(arrived_at - pts_us / 1_000_000.0)
+        recv = packet.recv_mono
+        if recv is not None:
+            if self._last_recv is not None:
+                gap = max(0.0, recv - self._last_recv) * 1000.0
+                self.recv_gaps_ms.append(gap)
+                if gap > 500.0:
+                    self.stream_gap_count += 1
+                    self.stream_gap_max_ms = max(self.stream_gap_max_ms, gap)
+            self._last_recv = recv
+        if self._last_decode is not None:
+            self.decode_gaps_ms.append(
+                max(0.0, packet.decode_mono - self._last_decode) * 1000.0)
+        self._last_decode = packet.decode_mono
+        if packet.consume_mono is not None:
+            if self._last_consume is not None:
+                self.consume_gaps_ms.append(
+                    max(0.0, packet.consume_mono - self._last_consume) * 1000.0)
+            self._last_consume = packet.consume_mono
+            self.decode_to_consume_ms.append(
+                max(0.0, packet.consume_mono - packet.decode_mono) * 1000.0)
+        if recv is not None:
+            self.recv_to_decode_ms.append(
+                max(0.0, packet.decode_mono - recv) * 1000.0)
+        if packet.pts_us is not None:
+            if self._last_pts is not None and packet.pts_us >= self._last_pts:
+                self.pts_gaps_ms.append((packet.pts_us - self._last_pts) / 1000.0)
+            self._last_pts = packet.pts_us
+        if packet.pts_identity == PTS_VERIFIED:
+            self.pts_verified += 1
+        elif packet.pts_identity == "ambiguous":
+            self.pts_ambiguous += 1
+        elif packet.pts_identity == "unmapped":
+            self.pts_unmapped += 1
+        else:
+            self.pts_missing += 1
 
     @staticmethod
-    def _pct(values: collections.deque[float], p: float) -> float | None:
+    def _summary(values: collections.deque[float]) -> dict:
         if not values:
-            return None
+            return {"n": 0, "p50": None, "p90": None, "max": None}
         arr = np.asarray(values, dtype=np.float64)
-        return float(np.percentile(arr, p))
+        return {
+            "n": int(arr.size),
+            "p50": round(float(np.percentile(arr, 50)), 1),
+            "p90": round(float(np.percentile(arr, 90)), 1),
+            "max": round(float(arr.max()), 1),
+        }
 
     def stats(self) -> dict:
-        base = min(self.offsets) if self.offsets else None
-        age = [((o - base) * 1000.0) for o in self.offsets] if base is not None else []
+        recv = self._summary(self.recv_gaps_ms)
+        decode = self._summary(self.decode_gaps_ms)
+        consume = self._summary(self.consume_gaps_ms)
+        pts = self._summary(self.pts_gaps_ms)
+        r2d = self._summary(self.recv_to_decode_ms)
+        d2c = self._summary(self.decode_to_consume_ms)
+        total = (self.pts_verified + self.pts_missing
+                 + self.pts_ambiguous + self.pts_unmapped)
         return {
             "frames": self.frames,
-            "gap_ms_p50": None if not self.gaps_ms else round(self._pct(self.gaps_ms, 50), 1),
-            "gap_ms_p90": None if not self.gaps_ms else round(self._pct(self.gaps_ms, 90), 1),
-            "gap_ms_max": None if not self.gaps_ms else round(max(self.gaps_ms), 1),
-            "age_above_best_ms_p50": round(float(np.percentile(age, 50)), 1) if age else None,
-            "age_above_best_ms_p90": round(float(np.percentile(age, 90)), 1) if age else None,
+            # Compatibility keys: old consumers printed these.
+            "gap_ms_p50": consume["p50"],
+            "gap_ms_p90": consume["p90"],
+            "gap_ms_max": consume["max"],
+            "age_above_best_ms_p50": d2c["p50"],
+            "age_above_best_ms_p90": d2c["p90"],
+            # E01 instrumentation.
+            "recv_gap_ms": recv,
+            "decode_gap_ms": decode,
+            "consume_gap_ms": consume,
+            "pts_gap_ms": pts,
+            "recv_to_decode_ms": r2d,
+            "decode_to_consume_ms": d2c,
+            "stream_gap_count": self.stream_gap_count,
+            "stream_gap_max_ms": round(self.stream_gap_max_ms, 1),
+            "pts_identity": {
+                "verified": self.pts_verified,
+                "missing": self.pts_missing,
+                "ambiguous": self.pts_ambiguous,
+                "unmapped": self.pts_unmapped,
+                "total": total,
+                "fraction_verified": (None if not total
+                                      else round(self.pts_verified / total, 4)),
+            },
+            "pts_resolution_us": 1,
+            "temporal_uncertainty": (
+                "no frames" if not total else
+                "PTS identity verified per frame; monotonic VPS intervals; "
+                "1 us PTS quantization; absolute device age not measured"
+                if self.pts_verified == total else
+                "unknown PTS identity present; relative age is unknown"
+            ),
+            "clock_domain": {
+                "intervals": "host CLOCK_MONOTONIC",
+                "pts": "Android MediaCodec microseconds (relative per epoch)",
+                "absolute_age": "not measured",
+            },
         }
 
 
@@ -312,13 +396,14 @@ class SemiAutoFisher:
         return self._abort or self.stop_file.exists()
 
     def _packet(self) -> FramePacket | None:
-        img, seq, pts_us, arrived = self.client.packet()
-        if img is None:
+        # Rich E01 frame: PTS is only present when the decoder proved its
+        # identity; geometry/session invalidation is already applied here.
+        pkt = self.client.frame_packet()
+        if pkt is None:
             return None
-        pkt = FramePacket(img, seq, pts_us, arrived)
-        if seq != self._last_seq:
-            self.lat.observe(seq, pts_us, arrived)
-            self._last_seq = seq
+        if pkt.seq != self._last_seq:
+            self.lat.observe(pkt)
+            self._last_seq = pkt.seq
         self._last_pkt = pkt
         return pkt
 
@@ -343,7 +428,17 @@ class SemiAutoFisher:
         if self._down:
             return
         x, y = self._btn_xy()
-        self.client.hold_start(x, y)
+        try:
+            self.client.hold_start(x, y)
+        except CaptureUnavailable as exc:
+            # E01 safety: never inject a new contact against an expired
+            # session or geometry.  Stop this attempt instead of retrying.
+            self.rec.log("capture_invalid", state=self._phase.value,
+                         data={"action": "down", "reason": reason,
+                               "error": str(exc)})
+            self.log(f"ERROR: captura no accionable ({exc.reason}); parando.")
+            self._abort = True
+            return
         self._down = True
         self._down_at = time.monotonic()
         self._down_xy = (x, y)
@@ -357,7 +452,14 @@ class SemiAutoFisher:
         if not self._down:
             return
         x, y = self._down_xy or self._btn_xy()
-        self.client.hold_end(x, y)
+        try:
+            self.client.hold_end(x, y)
+        except CaptureUnavailable as exc:
+            self.rec.log("capture_invalid", state=self._phase.value,
+                         data={"action": "up", "reason": reason,
+                               "error": str(exc), "release": "uncertain"})
+            self.log(f"ERROR: no se pudo confirmar la liberación ({exc.reason}).")
+            self._abort = True
         self._down = False
         self._touch_events += 1
         self.rec.log("touch", state=self._phase.value,
@@ -367,13 +469,16 @@ class SemiAutoFisher:
                            "frame_age_rel_ms": self._age_rel_ms()})
 
     def _age_rel_ms(self) -> float | None:
-        if self._last_pkt is None or self._last_pkt.pts_us <= 0:
+        """Monotonic age of the consumed frame since decode.
+
+        This replaces the old wall-clock/PTS offset.  It is a relative VPS
+        queueing age, not an absolute end-to-end latency: E01 does not mix the
+        Android and VPS clocks.
+        """
+        pkt = self._last_pkt
+        if pkt is None or pkt.consume_mono is None or not pkt.time_valid:
             return None
-        offsets = self.lat.offsets
-        if not offsets:
-            return None
-        return round((self._last_pkt.arrived_at - self._last_pkt.pts_us / 1e6
-                      - min(offsets)) * 1000.0, 1)
+        return round((pkt.consume_mono - pkt.decode_mono) * 1000.0, 1)
 
     def _is_idle(self, frame: np.ndarray) -> bool:
         return self.vision.tool_panel_score(frame) >= self.idle_threshold
@@ -402,6 +507,10 @@ class SemiAutoFisher:
             "width": int(pkt.img.shape[1]), "height": int(pkt.img.shape[0]),
             "video": str(self.client.info), "max_fps": self.client.max_fps,
             "bitrate": self.client.bitrate,
+            "session_id": pkt.session_id,
+            "geometry_id": pkt.geometry_id,
+            "pts_identity": pkt.pts_identity,
+            "pts_time_base": list(pkt.time_base),
         }
         deadline = time.monotonic() + wait_idle_s
         score = self.vision.tool_panel_score(pkt.img)

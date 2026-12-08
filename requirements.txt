@@ -1,4 +1,6 @@
 # Python dependencies (snapshot .venv, 2026-12-08)
+# E01: H.264 decode with explicit PTS (wheel bundles its own FFmpeg)
+av==19.0.2
 flatbuffers==25.12.19
 ml_dtypes==0.7.0
 numpy==2.5.5

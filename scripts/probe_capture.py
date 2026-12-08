@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Probe the headless scrcpy capture path: fps, bitrate, end-to-end latency.
+"""Probe the headless scrcpy capture path: fps, bitrate and E01 intervals.
 
 Usage:
   PYTHONPATH=src .venv/bin/python scripts/probe_capture.py --seconds 10 \
       --out artifacts/capture/probe
+
+E01 replaces the old "end-to-end latency" figure (which subtracted a device
+uptime reading from a raw PTS) with monotonic receive/decode/consume segments.
 """
 from __future__ import annotations
 
@@ -20,6 +23,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from petit.scrcpy import ScrcpyClient  # noqa: E402
 
 
+def _summary(values: list[float]) -> dict:
+    if not values:
+        return {"n": 0, "p50": None, "p90": None, "max": None}
+    arr = np.asarray(values, dtype=np.float64)
+    return {"n": int(arr.size), "p50": round(float(np.percentile(arr, 50)), 1),
+            "p90": round(float(np.percentile(arr, 90)), 1),
+            "max": round(float(arr.max()), 1)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seconds", type=float, default=10.0)
@@ -33,50 +45,66 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    t_start = time.time()
+    t_start = time.monotonic()
     client = ScrcpyClient(serial=args.serial, max_size=args.max_size,
                           max_fps=args.max_fps, bitrate=args.bitrate).start()
-    t_ready = time.time()
+    t_ready = time.monotonic()
     print(f"[probe] video={client.info.width}x{client.info.height} "
           f"codec={client.info.codec} startup={t_ready - t_start:.2f}s")
 
-    seqs: list[tuple[float, int]] = []
-    latencies: list[float] = []
+    consume: list[float] = []
+    recv: list[float] = []
+    decode: list[float] = []
+    pts: list[float] = []
+    r2d: list[float] = []
+    d2c: list[float] = []
+    identities = {"verified": 0, "missing": 0, "ambiguous": 0, "unmapped": 0}
     saved = 0
     last_seq = 0
-    deadline = t_ready + args.seconds
-    while time.time() < deadline:
-        frame, seq = client.wait_frame(timeout=1.0, after_seq=last_seq)
-        if frame is None:
+    deadline = time.monotonic() + args.seconds
+    while time.monotonic() < deadline:
+        pkt = client.wait_frame_packet(timeout=1.0, after_seq=last_seq)
+        if pkt is None:
             continue
-        last_seq = seq
-        now = time.time()
-        seqs.append((now, seq))
-        lat = client.e2e_latency_s()
-        if lat is not None:
-            latencies.append(lat)
-        if saved < 3 and (not seqs or len(seqs) % 20 == 1):
-            cv2.imwrite(str(out / f"frame_{saved:02d}.png"), frame)
+        last_seq = pkt.seq
+        if pkt.consume_mono is not None:
+            consume.append(pkt.consume_mono)
+            d2c.append(max(0.0, pkt.consume_mono - pkt.decode_mono) * 1000.0)
+        if pkt.recv_mono is not None:
+            recv.append(pkt.recv_mono)
+            r2d.append(max(0.0, pkt.decode_mono - pkt.recv_mono) * 1000.0)
+        decode.append(pkt.decode_mono)
+        if pkt.pts_us is not None:
+            pts.append(float(pkt.pts_us))
+        identities[pkt.pts_identity] = identities.get(pkt.pts_identity, 0) + 1
+        if saved < 3 and len(consume) % 20 == 1:
+            cv2.imwrite(str(out / f"frame_{saved:02d}.png"), pkt.img)
             saved += 1
 
     stats = client.stats()
     client.close()
 
-    elapsed = seqs[-1][0] - seqs[0][0] if len(seqs) > 1 else 1.0
-    fps = (len(seqs) - 1) / elapsed if elapsed > 0 else 0.0
-    inter = np.diff([t for t, _ in seqs]) if len(seqs) > 2 else np.array([0.0])
+    def gaps(values: list[float]) -> list[float]:
+        return [max(0.0, b - a) * 1000.0 for a, b in zip(values, values[1:])]
+
     result = {
         "video": stats["video"],
         "startup_s": round(t_ready - t_start, 2),
-        "frames": len(seqs),
-        "fps": round(fps, 2),
+        "frames": len(consume),
+        "fps": round(len(consume) / max(1e-6, consume[-1] - consume[0]), 2)
+        if len(consume) > 1 else None,
         "kbps": stats["kbps"],
         "decode_fps": stats["decode_fps"],
-        "e2e_latency_ms_median": round(float(np.median(latencies)) * 1000, 1) if latencies else None,
-        "e2e_latency_ms_p90": round(float(np.percentile(latencies, 90)) * 1000, 1) if latencies else None,
-        "e2e_latency_ms_min": round(float(np.min(latencies)) * 1000, 1) if latencies else None,
-        "frame_interval_ms_median": round(float(np.median(inter)) * 1000, 1),
-        "frame_interval_ms_max": round(float(np.max(inter)) * 1000, 1),
+        "recv_interval_ms": _summary(gaps(recv)),
+        "decode_interval_ms": _summary(gaps(decode)),
+        "consume_interval_ms": _summary(gaps(consume)),
+        "pts_interval_ms": _summary(gaps(pts)),
+        "recv_to_decode_ms": _summary(r2d),
+        "decode_to_consume_ms": _summary(d2c),
+        "stream_gap_count_gt_500ms": sum(1 for gap in gaps(recv) if gap > 500.0),
+        "pts_identity": identities,
+        "e2e_latency_ms": None,
+        "e2e_latency_status": "clock_domain_unverified",
         "keyframes": stats["keyframes"],
         "config_packets": stats["config_packets"],
     }

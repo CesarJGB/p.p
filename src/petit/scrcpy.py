@@ -1,32 +1,24 @@
 """Minimal scrcpy client: H.264 video capture + touch control over ADB.
 
-Why not `scrcpy` itself? scrcpy is a GUI-oriented program. We only need the
-device-side streamer (`scrcpy-server`) plus its two sockets:
+Protocol pinned to **scrcpy-server 5.0.1**; framing and flags are parsed by
+:mod:`petit.protocol` and contrasted with upstream ``app/src/demuxer.c`` and
+``server/.../device/Streamer.java``.  Decoding is done by PyAV with an explicit
+microsecond time base (see :mod:`petit.video`).  The old FFmpeg subprocess that
+borrowed ``_last_pts_seen`` for whatever frame happened to be ready has been
+removed: it could not prove PTS-to-frame identity.
 
-  * video socket  -> H.264 elementary stream (decoded locally by ffmpeg)
-  * control socket -> low-latency touch/key injection (~1 RTT, no per-tap
-    `adb shell input` process spawn)
+  * video socket  -> H.264 elementary stream, 12-byte header + payload
+  * control socket -> low-latency touch/key injection
 
-Wire protocol (scrcpy 5.0.1, verified against upstream sources
-`app/src/demuxer.c`, `app/src/control_msg.c`, `server/.../Streamer.java`):
-
-  video: [codec_id u32be] [session packet: 12B] [packet: 12B header + payload]...
-     session packet = 1<<63 | width u32be | height u32be ... (header[4:8],[8:12])
-     media packet   = pts_flags u64be (bit63 session, bit62 config, bit61 key)
-                      size u32be, then `size` bytes of H.264 (annex-b)
-
-  control: 1 byte type + payload, big endian
-     touch event (32B) = type 2 | action u8 | pointer_id u64 | x i32 | y i32
-                         | screen_w u16 | screen_h u16 | pressure u16fp
-                         | action_button u32 | buttons u32
-
-No GUI toolkit, no X server, no v4l2 loopback required.
+The client never runs a global process kill.  Its device-side jar and server
+PID are scoped by a random, per-session ``scid``; cleanup only targets that
+``scid`` and verifies ``/proc/<pid>/cmdline`` before sending a signal.
 """
 from __future__ import annotations
 
 import collections
 import os
-import shutil
+import secrets
 import socket
 import struct
 import subprocess
@@ -38,29 +30,51 @@ from pathlib import Path
 
 import numpy as np
 
+from .protocol import (
+    ACTION_DOWN,
+    ACTION_MOVE,
+    ACTION_UP,
+    CODEC_H264,
+    MSG_BACK_OR_SCREEN_ON,
+    MSG_KEYCODE,
+    MSG_TOUCH,
+    ProtocolError,
+    parse_codec_id,
+    parse_video_header,
+)
+from .video import (
+    CaptureUnavailable,
+    FrameGrabber,
+    FramePacket,
+    STREAM_EOF,
+    STREAM_FORMAT_ERROR,
+    STREAM_LIVE,
+    STREAM_LOST,
+    STREAM_RECONFIGURING,
+    STREAM_STARTING,
+)
+
 SCRCPY_RELEASE = Path.home() / "tools" / "scrcpy-linux-x86_64-v5.0.1"
 SERVER_JAR = SCRCPY_RELEASE / "scrcpy-server"
 SC_VERSION = "5.0.1"
+#: Legacy shared path.  New sessions use a per-scid path in /data/local/tmp;
+#: the constant is kept so old diagnostics can still refer to the pinned jar.
 DEVICE_JAR = "/data/local/tmp/scrcpy-server.jar"
 
 # --- control message types (enum order in app/src/control_msg.h) -----------
-MSG_KEYCODE = 0
 MSG_TEXT = 1
-MSG_TOUCH = 2
 MSG_SCROLL = 3
-MSG_BACK_OR_SCREEN_ON = 4
-
-ACTION_DOWN = 0
-ACTION_UP = 1
-ACTION_MOVE = 2
 
 # --- android keycodes ------------------------------------------------------
 KEY_BACK = 4
 KEY_HOME = 3
 KEY_APP_SWITCH = 187
 
+#: Longest time a touch path waits for the first decoded frame before failing.
+FIRST_FRAME_TIMEOUT_S = 15.0
 
-@dataclass
+
+@dataclass(frozen=True)
 class VideoInfo:
     codec_id: int
     width: int
@@ -72,9 +86,17 @@ class VideoInfo:
             self.codec_id, f"unknown(0x{self.codec_id:08x})"
         )
 
+    def as_dict(self) -> dict:
+        return {"codec_id": f"0x{self.codec_id:08x}", "codec": self.codec,
+                "width": self.width, "height": self.height}
+
 
 class AdbError(RuntimeError):
     pass
+
+
+class VideoStreamError(AdbError):
+    """The video stream ended or violated the protocol."""
 
 
 def adb(*args: str, serial: str | None = None, timeout: float = 60.0,
@@ -93,144 +115,13 @@ def adb(*args: str, serial: str | None = None, timeout: float = 60.0,
 
 
 def device_uptime_s(serial: str | None) -> float:
-    """Seconds since boot, using the device's monotonic clock (CLOCK_MONOTONIC)."""
+    """Diagnostic only: seconds since boot on the device clock.
+
+    Never used for frame age or deadlines.  Android's uptime and the VPS
+    ``CLOCK_MONOTONIC`` are different epochs; E01 does not mix them.
+    """
     out = adb("shell", "cat", "/proc/uptime", serial=serial).stdout.decode().split()
     return float(out[0])
-
-
-class FrameGrabber:
-    """Decodes the H.264 stream in a subprocess and keeps only the newest frame.
-
-    `latest()` never returns a frame older than what the network already
-    delivered: the decoder thread overwrites a single slot, so the consumer
-    always sees the most recent image. No accumulation of delay.
-    """
-
-    def __init__(self, width: int, height: int, *, threads: int = 2,
-                 ffmpeg_bin: str = "ffmpeg") -> None:
-        self.width = width
-        self.height = height
-        self.frame_bytes = width * height * 3
-        self._lock = threading.Lock()
-        self._frame: np.ndarray | None = None
-        self._seq = 0
-        self._pts_us = 0
-        self._arrived_at = 0.0
-        self._stop = threading.Event()
-        self._stderr: collections.deque[str] = collections.deque(maxlen=40)
-        self.decoded_frames = 0
-        self._last_pts_seen = 0
-
-        # NOTE: `-fflags nobuffer` makes the raw h264 demuxer emit *nothing* on a
-        # pipe (measured: 0 bytes out), so it is deliberately not used here.
-        cmd = [
-            ffmpeg_bin, "-hide_banner", "-loglevel", "error",
-            "-probesize", "64", "-analyzeduration", "0",
-            "-flags", "low_delay",
-            "-f", "h264", "-i", "pipe:0",
-            "-an", "-f", "rawvideo", "-pix_fmt", "bgr24", "-vsync", "0",
-            "-threads", str(threads),
-            "pipe:1",
-        ]
-        self._proc = subprocess.Popen(
-            cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, bufsize=0,
-        )
-        self._reader = threading.Thread(target=self._read_loop, daemon=True,
-                                       name="ffmpeg-decode")
-        self._reader.start()
-        self._err_thread = threading.Thread(target=self._drain_stderr, daemon=True,
-                                            name="ffmpeg-err")
-        self._err_thread.start()
-
-    def _drain_stderr(self) -> None:
-        assert self._proc.stderr is not None
-        for line in iter(self._proc.stderr.readline, b""):
-            text = line.decode("utf-8", "replace").rstrip()
-            if text:
-                self._stderr.append(text)
-
-    def _read_loop(self) -> None:
-        assert self._proc.stdout is not None
-        buf = bytearray(self.frame_bytes)
-        view = memoryview(buf)
-        got = 0
-        while not self._stop.is_set():
-            try:
-                n = self._proc.stdout.readinto(view[got:])
-            except (ValueError, OSError):
-                break
-            if not n:
-                break
-            got += n
-            if got >= self.frame_bytes:
-                frame = np.frombuffer(buf, dtype=np.uint8).reshape(
-                    self.height, self.width, 3
-                ).copy()
-                with self._lock:
-                    self._frame = frame
-                    self._seq += 1
-                    self._pts_us = self._last_pts_seen
-                    self._arrived_at = time.time()
-                    self.decoded_frames += 1
-                got = 0
-        self._stop.set()
-
-    def feed(self, data: bytes) -> None:
-        stdin = self._proc.stdin
-        if stdin is None:
-            return
-        try:
-            stdin.write(data)
-            stdin.flush()
-        except (BrokenPipeError, ValueError, OSError):
-            self._stop.set()
-
-    def note_pts(self, pts_us: int) -> None:
-        self._last_pts_seen = pts_us
-
-    def latest(self, *, max_age_s: float | None = None) -> tuple[np.ndarray | None, int]:
-        with self._lock:
-            frame = self._frame
-            seq = self._seq
-            if frame is not None and max_age_s is not None:
-                if time.time() - self._arrived_at > max_age_s:
-                    return None, seq
-        return frame, seq
-
-    def latest_packet(self) -> tuple[np.ndarray | None, int, int, float]:
-        """Atomic (frame, seq, pts_us, arrived_at) so age and frame match.
-
-        `arrived_at` is the host wall clock when the decoder finished this exact
-        frame; `pts_us` is the device-side capture timestamp carried in the
-        scrcpy packet.  Using both avoids pairing a frame with the arrival time
-        of a newer/older one.
-        """
-        with self._lock:
-            return self._frame, self._seq, self._pts_us, self._arrived_at
-
-    def snapshot(self) -> dict:
-        with self._lock:
-            return {
-                "seq": self._seq,
-                "decoded": self.decoded_frames,
-                "pts_us": self._pts_us,
-                "arrived_at": self._arrived_at,
-                "stderr": list(self._stderr),
-            }
-
-    def close(self) -> None:
-        self._stop.set()
-        try:
-            if self._proc.stdin:
-                self._proc.stdin.close()
-        except OSError:
-            pass
-        try:
-            self._proc.terminate()
-            self._proc.wait(timeout=5)
-        except Exception:
-            self._proc.kill()
 
 
 class ScrcpyClient:
@@ -243,14 +134,20 @@ class ScrcpyClient:
         max_size: int = 1280,
         max_fps: int = 12,
         bitrate: int = 1_500_000,
-        scid: int = 0x0AB1E,
+        scid: int | None = None,
         log_level: str = "info",
     ) -> None:
         self.serial = serial
         self.max_size = max_size
         self.max_fps = max_fps
         self.bitrate = bitrate
-        self.scid = scid
+        # A random scid is both the scrcpy abstract-socket name and the
+        # cooperative device-side session token.  It avoids the historical
+        # fixed 0x0AB1E collision between two clients.
+        self.scid = (secrets.randbelow(0x7FFFFFFF - 1) + 1
+                     if scid is None else int(scid))
+        self.session_id = f"s-{uuid4_hex()}"
+        self.device_jar = f"/data/local/tmp/petit-scrcpy-{self.scid:08x}.jar"
         self.log_level = log_level
         self.info: VideoInfo | None = None
         self.grabber: FrameGrabber | None = None
@@ -261,30 +158,59 @@ class ScrcpyClient:
         self._stop = threading.Event()
         self._port = 0
         self._control_lock = threading.Lock()
+        self._active_hold_geometry = None
+        self._stream_state = STREAM_STARTING
+        self._stream_invalid_reason: str | None = None
         self.packets = 0
         self.config_packets = 0
         self.keyframes = 0
         self.bytes_rx = 0
+        self.resizes = 0
         self.started_at = 0.0
-        self.clock_offset_s = 0.0  # host_time - device_uptime
         self._packet_log: collections.deque[tuple[float, int]] = collections.deque(maxlen=600)
         self._server_stderr: list[str] = []
+        self._last_packet_mono: float | None = None
+        self._started_once = False
 
     # ---------------------------------------------------------------- setup
-    def kill_stale_servers(self, *, wait_s: float = 6.0) -> None:
-        """Kill device-side servers and wait until the abstract socket is free.
+    def _scid_pattern(self) -> str:
+        # [a]pp_process avoids pgrep matching its own command line.
+        return f"[a]pp_process.*com.genymobile.scrcpy.Server.*scid={self.scid:08x}"
 
-        `pkill` returns before the JVM has actually exited, and the abstract
-        socket name stays bound until then. Starting a new server without
-        waiting yields "Address already in use" and a closed video socket.
+    def _session_pids(self) -> list[int]:
+        """Return device PIDs that belong to this scid, never to another one."""
+        proc = adb("shell", "pgrep", "-f", self._scid_pattern(),
+                   serial=self.serial, check=False, timeout=20)
+        if proc.returncode not in (0, 1):
+            return []
+        pids: list[int] = []
+        for token in proc.stdout.decode("utf-8", "replace").split():
+            try:
+                pids.append(int(token))
+            except ValueError:
+                continue
+        return pids
+
+    def kill_session_servers(self, *, wait_s: float = 6.0) -> None:
+        """Stop only the device server owned by this session's scid.
+
+        The official server calls ``setsid()``, so killing the local ``adb
+        shell`` client is not enough.  A global process-name kill could hit an
+        unrelated scrcpy session.  Here each PID is read from ``pgrep``
+        restricted to our random scid, its ``/proc/<pid>/cmdline`` is verified,
+        and only that PID receives ``kill -TERM``.
         """
-        adb("shell", "pkill -f com.genymobile.scrcpy.Server", serial=self.serial,
-            check=False, timeout=20)
-        deadline = time.time() + wait_s
-        while time.time() < deadline:
-            proc = adb("shell", "pgrep -f com.genymobile.scrcpy.Server",
-                       serial=self.serial, check=False, timeout=20)
-            if proc.returncode != 0 or not proc.stdout.strip():
+        for pid in self._session_pids():
+            cmdline = adb("shell", "cat", f"/proc/{pid}/cmdline",
+                          serial=self.serial, check=False, timeout=20)
+            text = cmdline.stdout.decode("utf-8", "replace")
+            if f"scid={self.scid:08x}" not in text:
+                continue
+            adb("shell", "kill", "-TERM", str(pid), serial=self.serial,
+                check=False, timeout=20)
+        deadline = time.monotonic() + max(0.0, wait_s)
+        while time.monotonic() < deadline:
+            if not self._session_pids():
                 return
             time.sleep(0.2)
 
@@ -293,20 +219,28 @@ class ScrcpyClient:
             s.bind(("127.0.0.1", 0))
             return s.getsockname()[1]
 
-    def start(self, *, wait_first_frame_s: float = 15.0) -> "ScrcpyClient":
+    def start(self, *, wait_first_frame_s: float = FIRST_FRAME_TIMEOUT_S) -> "ScrcpyClient":
+        if self._started_once:
+            # A restarted client is a new temporal epoch; never reuse the old
+            # session identity or its relative PTS origin.
+            self.session_id = f"s-{uuid4_hex()}"
+            self.packets = self.config_packets = self.keyframes = self.bytes_rx = 0
+            self.resizes = 0
+            self._stop.clear()
+        self._started_once = True
         if not SERVER_JAR.is_file():
             raise AdbError(f"missing scrcpy-server: {SERVER_JAR}")
-        adb("push", str(SERVER_JAR), DEVICE_JAR, serial=self.serial)
-        # A killed local adb client leaves the device-side server running and
-        # holding the abstract socket; clear any stale instance first.
-        self.kill_stale_servers()
+        adb("push", str(SERVER_JAR), self.device_jar, serial=self.serial)
+        # A previous crash may have left our own scid bound; do not touch any
+        # other scid.
+        self.kill_session_servers()
 
         self._port = self._pick_port()
         abstract = f"scrcpy_{self.scid:08x}"
         adb("forward", f"tcp:{self._port}", f"localabstract:{abstract}", serial=self.serial)
 
         params = [
-            "CLASSPATH=" + DEVICE_JAR,
+            "CLASSPATH=" + self.device_jar,
             "app_process", "/", "com.genymobile.scrcpy.Server", SC_VERSION,
             f"scid={self.scid:08x}",
             f"log_level={self.log_level}",
@@ -330,37 +264,39 @@ class ScrcpyClient:
                 info = self._handshake(timeout=15)
                 break
             except AdbError as exc:
-                # A failed handshake makes the server exit; relaunch and retry.
                 self._stop_server()
                 if attempt == 2:
                     raise AdbError(f"could not attach to scrcpy-server: {exc}") from exc
                 time.sleep(0.6)
         assert info is not None
         self.info = info
-        width, height = info.width, info.height
 
-        self.grabber = FrameGrabber(width, height)
-        self.started_at = time.time()
-        # clock sync for true end-to-end latency measurement
-        t0 = time.time()
-        uptime = device_uptime_s(self.serial)
-        self.clock_offset_s = t0 - uptime
+        self.grabber = FrameGrabber(info.width, info.height,
+                                    session_id=self.session_id)
+        self.started_at = time.monotonic()
+        self._stream_state = STREAM_STARTING
+        self._stream_invalid_reason = None
 
+        assert self._video_sock is not None
         self._video_sock.settimeout(None)
         self._net_thread = threading.Thread(target=self._net_loop, daemon=True,
                                            name="scrcpy-video")
         self._net_thread.start()
 
-        deadline = time.time() + wait_first_frame_s
-        while time.time() < deadline:
-            frame, _ = self.grabber.latest()
-            if frame is not None:
+        deadline = time.monotonic() + max(0.1, wait_first_frame_s)
+        while time.monotonic() < deadline:
+            if self.grabber.is_ready:
+                self._stream_state = STREAM_LIVE
                 return self
-            if self._server_proc.poll() is not None:
+            if self.grabber.state in (STREAM_EOF, STREAM_LOST, STREAM_FORMAT_ERROR):
+                raise VideoStreamError(
+                    f"video decoder failed before first frame: "
+                    f"{self.grabber.invalid_reason}")
+            if self._server_proc is not None and self._server_proc.poll() is not None:
                 err = (self._server_proc.stderr.read() or b"").decode("utf-8", "replace")
                 raise AdbError(f"scrcpy-server exited: {err[-600:]}")
-            time.sleep(0.05)
-        raise AdbError("no first frame within timeout")
+            time.sleep(0.02)
+        raise AdbError(f"no first frame within {wait_first_frame_s}s")
 
     def _drain_server_stderr(self) -> None:
         proc = self._server_proc
@@ -391,7 +327,15 @@ class ScrcpyClient:
             except subprocess.TimeoutExpired:
                 proc.kill()
         self._server_proc = None
-        self.kill_stale_servers(wait_s=4.0)
+        try:
+            self.kill_session_servers(wait_s=4.0)
+        except Exception:
+            pass
+        try:
+            adb("shell", "rm", "-f", self.device_jar, serial=self.serial,
+                check=False, timeout=20)
+        except Exception:
+            pass
 
     def _handshake(self, timeout: float = 25.0) -> VideoInfo:
         """Open the video+control sockets and read the stream header.
@@ -403,10 +347,10 @@ class ScrcpyClient:
         The server accepts every socket (video, then control) before it starts
         streaming, so both connections must be open before reading the header.
         """
-        deadline = time.time() + timeout
+        deadline = time.monotonic() + timeout
         last_error = "unknown"
         attempt = 0
-        while time.time() < deadline:
+        while time.monotonic() < deadline:
             attempt += 1
             video = control = None
             try:
@@ -414,18 +358,18 @@ class ScrcpyClient:
                 video.settimeout(6.0)
                 control = self._connect_retry(timeout=5.0)
                 control.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-                codec, sess = self._recv_from(video, 4), self._recv_from(video, 12)
-                codec_id = struct.unpack(">I", codec)[0]
-                # session packet: 4B flag (0x80000000) + 4B width + 4B height
-                flag, width, height = struct.unpack(">III", sess)
-                if (codec_id != 0x68323634 or flag != 0x80000000
-                        or not (0 < width <= 8192) or not (0 < height <= 8192)):
-                    raise AdbError(
-                        f"bad header codec=0x{codec_id:08x} flag=0x{flag:08x} {width}x{height}")
+                codec_raw = self._recv_from(video, 4)
+                codec_id = parse_codec_id(codec_raw)
+                if codec_id != CODEC_H264:
+                    raise ProtocolError(
+                        f"expected H.264 (0x{CODEC_H264:08x}), got 0x{codec_id:08x}")
+                header = parse_video_header(self._recv_from(video, 12))
+                if not header.is_session:
+                    raise ProtocolError("first video header is not a session packet")
                 self._video_sock = video
                 self._control_sock = control
-                return VideoInfo(codec_id, width, height)
-            except (OSError, AdbError) as exc:
+                return VideoInfo(codec_id, int(header.width), int(header.height))
+            except (OSError, AdbError, ProtocolError) as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
                 for sock in (video, control):
                     try:
@@ -448,9 +392,9 @@ class ScrcpyClient:
         )
 
     def _connect_retry(self, timeout: float = 20.0) -> socket.socket:
-        deadline = time.time() + timeout
+        deadline = time.monotonic() + timeout
         last: Exception | None = None
-        while time.time() < deadline:
+        while time.monotonic() < deadline:
             try:
                 s = socket.create_connection(("127.0.0.1", self._port), timeout=3.0)
                 s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
@@ -470,16 +414,6 @@ class ScrcpyClient:
             out += chunk
         return bytes(out)
 
-    def _recv_exact(self, n: int) -> bytes:
-        assert self._video_sock is not None
-        out = bytearray()
-        while len(out) < n:
-            chunk = self._video_sock.recv(n - len(out))
-            if not chunk:
-                raise AdbError("video socket closed during handshake")
-            out += chunk
-        return bytes(out)
-
     # ---------------------------------------------------------------- stream
     def _net_loop(self) -> None:
         sock = self._video_sock
@@ -487,38 +421,85 @@ class ScrcpyClient:
         assert sock is not None and grabber is not None
         try:
             while not self._stop.is_set():
-                header = self._recv_n(sock, 12)
-                if header is None:
+                header_raw = self._recv_n(sock, 12)
+                if header_raw is None:
+                    self._invalidate_stream("video_socket_eof")
                     break
-                pts_flags = struct.unpack(">Q", header[:8])[0]
-                size = struct.unpack(">I", header[8:12])[0]
-                if pts_flags & (1 << 63):  # session packet (resize)
-                    self.info = VideoInfo(self.info.codec_id if self.info else 0x68323634,
-                                          struct.unpack(">I", header[4:8])[0],
-                                          struct.unpack(">I", header[8:12])[0])
+                try:
+                    header = parse_video_header(header_raw)
+                except ProtocolError as exc:
+                    self._invalidate_stream(f"invalid_video_header: {exc}")
+                    break
+                if header.is_session:
+                    self._on_session_header(header)
                     continue
-                data = self._recv_n(sock, size) if size else b""
+                assert header.size is not None
+                data = self._recv_n(sock, header.size)
                 if data is None:
+                    self._invalidate_stream("video_socket_eof_mid_payload")
                     break
-                self.bytes_rx += size
+                recv_mono = time.monotonic()
+                self.bytes_rx += header.size
                 self.packets += 1
-                if pts_flags & (1 << 62):  # codec config (SPS/PPS)
+                self._last_packet_mono = recv_mono
+                if header.config:
                     self.config_packets += 1
-                    grabber.feed(data)
-                    continue
-                if pts_flags & (1 << 61):
+                elif header.keyframe:
                     self.keyframes += 1
-                pts = pts_flags & ((1 << 61) - 1)
-                grabber.note_pts(pts)
-                self._packet_log.append((time.time(), size))
-                grabber.feed(data)
-        except OSError:
-            pass
+                self._packet_log.append((recv_mono, header.size))
+                if not grabber.feed(
+                    data,
+                    pts_us=header.pts_us,
+                    recv_mono=recv_mono,
+                    keyframe=header.keyframe,
+                    config=header.config,
+                    packet_seq=self.packets,
+                ):
+                    self._invalidate_stream("decoder_rejected_packet")
+                    break
+        except OSError as exc:
+            self._invalidate_stream(f"video_socket_error: {exc}")
+        except Exception as exc:  # pragma: no cover - defensive
+            self._invalidate_stream(f"video_loop_error: {exc}")
         finally:
-            self._stop.set()
+            if not self._stop.is_set() and self._stream_state not in (
+                    STREAM_EOF, STREAM_LOST, STREAM_FORMAT_ERROR):
+                self._invalidate_stream("video_loop_ended")
 
-    @staticmethod
-    def _recv_n(sock: socket.socket, n: int) -> bytes | None:
+    def _on_session_header(self, header) -> None:
+        """Handle a scrcpy session/resize packet."""
+        if self.info is None:
+            return
+        new_w, new_h = int(header.width), int(header.height)
+        if (new_w, new_h) == (self.info.width, self.info.height):
+            # Same size: no geometry generation change, but keep the latest
+            # session metadata (e.g. client_resized) visible.
+            return
+        self.info = VideoInfo(self.info.codec_id, new_w, new_h)
+        self.resizes += 1
+        self._stream_state = STREAM_RECONFIGURING
+        self._stream_invalid_reason = "resize"
+        if self.grabber is not None:
+            self.grabber.reconfigure(new_w, new_h, reason="resize")
+
+    def _invalidate_stream(self, reason: str) -> None:
+        if (self._stream_state in (STREAM_EOF, STREAM_LOST, STREAM_FORMAT_ERROR)
+                and self._stream_invalid_reason is not None):
+            return
+        reason_text = str(reason)
+        if "eof" in reason_text or reason_text == "stream_eof":
+            state = STREAM_EOF
+        elif any(token in reason_text for token in
+                 ("format", "invalid", "decoder", "header")):
+            state = STREAM_FORMAT_ERROR
+        else:
+            state = STREAM_LOST
+        self._stream_state = state
+        self._stream_invalid_reason = reason_text
+        if self.grabber is not None:
+            self.grabber.invalidate(reason_text, terminal=True)
+
+    def _recv_n(self, sock: socket.socket, n: int) -> bytes | None:
         out = bytearray()
         while len(out) < n:
             try:
@@ -534,53 +515,87 @@ class ScrcpyClient:
     def _send_control(self, payload: bytes) -> None:
         sock = self._control_sock
         if sock is None:
-            raise AdbError("control socket not connected")
+            raise CaptureUnavailable("control socket not connected",
+                                     session_id=self.session_id)
         with self._control_lock:
             sock.sendall(payload)
 
+    def _require_geometry(self, max_age_s: float | None = None):
+        if self.grabber is None:
+            raise CaptureUnavailable("capture not started", session_id=self.session_id,
+                                     state=self.stream_state)
+        return self.grabber.actionable_frame(max_age_s=max_age_s).geometry_id
+
+    def _geometry_for_touch(self):
+        """Return the live geometry object, or raise without side effects."""
+        if self.grabber is None:
+            raise CaptureUnavailable("capture not started", session_id=self.session_id,
+                                     state=self.stream_state)
+        pkt = self.grabber.actionable_frame()
+        return self.grabber.geometry
+
     def _touch(self, action: int, x: float, y: float, *, pointer_id: int = 0,
-               pressure: float = 1.0) -> None:
-        assert self.info is not None
-        sx = int(max(0, min(self.info.width - 1, round(x))))
-        sy = int(max(0, min(self.info.height - 1, round(y))))
+               pressure: float = 1.0, geometry=None) -> None:
+        geom = geometry if geometry is not None else self._geometry_for_touch()
+        sx = int(max(0, min(geom.width - 1, round(x))))
+        sy = int(max(0, min(geom.height - 1, round(y))))
         payload = struct.pack(
             ">BBQiiHHHII",
             MSG_TOUCH, action, pointer_id, sx, sy,
-            self.info.width, self.info.height,
+            geom.width, geom.height,
             int(round(max(0.0, min(1.0, pressure)) * 65535)),
             0, 0,
         )
         self._send_control(payload)
 
     def tap(self, x: float, y: float, *, hold_s: float = 0.06) -> None:
-        self._touch(ACTION_DOWN, x, y)
+        # Capture one geometry for DOWN and UP.  If a resize happens during the
+        # hold, the UP still uses the dimensions that created the contact; the
+        # next action is blocked by the geometry gate.
+        geom = self._geometry_for_touch()
+        self._touch(ACTION_DOWN, x, y, geometry=geom)
         if hold_s > 0:
             time.sleep(hold_s)
-        self._touch(ACTION_UP, x, y, pressure=0.0)
+        self._touch(ACTION_UP, x, y, pressure=0.0, geometry=geom)
 
     def swipe(self, x1: float, y1: float, x2: float, y2: float, *,
               duration_s: float = 0.30, steps: int = 12) -> None:
         """Linear drag from A to B, keeping one pointer down the whole time."""
         steps = max(2, steps)
-        self._touch(ACTION_DOWN, x1, y1)
-        t0 = time.perf_counter()
+        geom = self._geometry_for_touch()
+        self._touch(ACTION_DOWN, x1, y1, geometry=geom)
+        t0 = time.monotonic()
         for i in range(1, steps + 1):
             target = t0 + duration_s * i / steps
-            now = time.perf_counter()
+            now = time.monotonic()
             if target > now:
                 time.sleep(target - now)
             f = i / steps
-            self._touch(ACTION_MOVE, x1 + (x2 - x1) * f, y1 + (y2 - y1) * f)
-        self._touch(ACTION_UP, x2, y2, pressure=0.0)
+            self._touch(ACTION_MOVE, x1 + (x2 - x1) * f, y1 + (y2 - y1) * f,
+                        geometry=geom)
+        self._touch(ACTION_UP, x2, y2, pressure=0.0, geometry=geom)
 
     def hold_start(self, x: float, y: float) -> None:
-        self._touch(ACTION_DOWN, x, y)
+        geom = self._geometry_for_touch()
+        self._active_hold_geometry = geom
+        self._touch(ACTION_DOWN, x, y, geometry=geom)
 
     def hold_move(self, x: float, y: float) -> None:
-        self._touch(ACTION_MOVE, x, y)
+        geom = self._active_hold_geometry or self._geometry_for_touch()
+        self._touch(ACTION_MOVE, x, y, geometry=geom)
 
     def hold_end(self, x: float, y: float) -> None:
-        self._touch(ACTION_UP, x, y, pressure=0.0)
+        # Release must not depend on the stream still being valid.
+        geom = self._active_hold_geometry
+        if geom is None:
+            try:
+                geom = self._geometry_for_touch()
+            except CaptureUnavailable:
+                if self.info is None:
+                    raise
+                geom = self.info
+        self._touch(ACTION_UP, x, y, pressure=0.0, geometry=geom)
+        self._active_hold_geometry = None
 
     def key(self, keycode: int, *, action: int = ACTION_DOWN) -> None:
         self._send_control(struct.pack(">BBIII", MSG_KEYCODE, action, keycode, 0, 0))
@@ -594,52 +609,107 @@ class ScrcpyClient:
         self._send_control(struct.pack(">BB", MSG_BACK_OR_SCREEN_ON, ACTION_UP))
 
     # ---------------------------------------------------------------- misc
+    @property
+    def stream_state(self) -> str:
+        if self.grabber is not None:
+            state = self.grabber.state
+            if state != STREAM_STARTING:
+                return state
+        return self._stream_state
+
+    @property
+    def capture_ready(self) -> bool:
+        if self.grabber is None or self.info is None:
+            return False
+        geom = self.grabber.geometry
+        pkt = self.grabber.latest_frame(consume=False)
+        return (self.grabber.is_ready and pkt is not None and pkt.time_valid
+                and pkt.geometry_id == geom.geometry_id
+                and geom.width == self.info.width
+                and geom.height == self.info.height)
+
     def frame(self, *, max_age_s: float | None = None) -> np.ndarray | None:
-        assert self.grabber is not None
-        return self.grabber.latest(max_age_s=max_age_s)[0]
+        if self.grabber is None:
+            return None
+        pkt = self.grabber.latest_frame(max_age_s=max_age_s, consume=False)
+        return None if pkt is None else pkt.img
+
+    def latest_frame(self, *, max_age_s: float | None = None,
+                     consume: bool = True) -> FramePacket | None:
+        if self.grabber is None:
+            return None
+        return self.grabber.latest_frame(max_age_s=max_age_s, consume=consume)
+
+    def frame_packet(self, *, max_age_s: float | None = None) -> FramePacket | None:
+        """Rich, immutable frame for E01 consumers (records consumption)."""
+        return self.latest_frame(max_age_s=max_age_s, consume=True)
+
+    def wait_frame_packet(self, *, timeout: float = 3.0,
+                          after_seq: int = 0) -> FramePacket | None:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            pkt = self.frame_packet()
+            if pkt is not None and pkt.seq > after_seq:
+                return pkt
+            time.sleep(0.005)
+        return None
 
     def packet(self) -> tuple[np.ndarray | None, int, int, float]:
-        """Newest frame plus its sequence, device PTS (µs) and host arrival time."""
-        assert self.grabber is not None
+        """Legacy tuple.
+
+        New code must use :meth:`frame_packet`; this tuple retains integer PTS
+        as ``0`` when unknown and therefore cannot express temporal identity.
+        """
+        if self.grabber is None:
+            return None, 0, 0, 0.0
         return self.grabber.latest_packet()
 
     def wait_frame(self, *, timeout: float = 3.0, after_seq: int = 0) -> tuple[np.ndarray | None, int]:
-        assert self.grabber is not None
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            frame, seq = self.grabber.latest()
-            if frame is not None and seq > after_seq:
-                return frame, seq
-            time.sleep(0.005)
-        return None, after_seq
+        pkt = self.wait_frame_packet(timeout=timeout, after_seq=after_seq)
+        if pkt is None:
+            return None, after_seq
+        return pkt.img, pkt.seq
 
     def e2e_latency_s(self) -> float | None:
-        """Age of the newest decoded frame, from device capture time to now."""
-        if self.grabber is None:
-            return None
-        snap = self.grabber.snapshot()
-        pts = snap["pts_us"]
-        if not pts:
-            return None
-        device_now = time.time() - self.clock_offset_s
-        return device_now - (pts / 1_000_000.0)
+        """Not measured: the VPS and Android clocks are not synchronized.
+
+        The old implementation subtracted a single ``/proc/uptime`` reading
+        plus a raw PTS, which mixed both clocks and claimed a precision it did
+        not have.  E01 deliberately returns ``None``; use the monotonic
+        ``recv_mono`` / ``decode_mono`` fields for intervals.
+        """
+        return None
 
     def stats(self) -> dict:
-        elapsed = max(1e-6, time.time() - self.started_at)
+        elapsed = max(1e-6, time.monotonic() - self.started_at) if self.started_at else 0.0
         grab = self.grabber.snapshot() if self.grabber else {}
         return {
-            "elapsed_s": round(elapsed, 2),
+            "session_id": self.session_id,
+            "scid": f"{self.scid:08x}",
+            "elapsed_s": round(elapsed, 3),
+            "stream_state": self.stream_state,
+            "capture_ready": self.capture_ready,
+            "stream_invalid_reason": self._stream_invalid_reason,
+            "resizes": self.resizes,
             "packets": self.packets,
-            "keyframes": self.keyframes,
             "config_packets": self.config_packets,
+            "keyframes": self.keyframes,
             "bytes_rx": self.bytes_rx,
-            "kbps": round(self.bytes_rx * 8 / 1000 / elapsed, 1),
+            "kbps": round(self.bytes_rx * 8 / 1000 / elapsed, 1) if elapsed else 0.0,
             "decoded_frames": grab.get("decoded", 0),
-            "decode_fps": round(grab.get("decoded", 0) / elapsed, 2),
-            "e2e_latency_s": (round(self.e2e_latency_s(), 3)
-                              if self.e2e_latency_s() is not None else None),
+            "decode_fps": round(grab.get("decoded", 0) / elapsed, 2) if elapsed else 0.0,
+            "e2e_latency_s": None,
+            "e2e_latency_status": "clock_domain_unverified",
+            "clock_domain": {
+                "intervals": "host CLOCK_MONOTONIC",
+                "pts": "Android MediaCodec microseconds (relative per epoch)",
+                "absolute": "not measured",
+            },
             "video": (f"{self.info.width}x{self.info.height} {self.info.codec}"
                       if self.info else None),
+            "geometry": grab.get("geometry"),
+            "frames": grab.get("metrics"),
+            "last_packet_mono": self._last_packet_mono,
         }
 
     def close(self) -> None:
@@ -650,6 +720,8 @@ class ScrcpyClient:
                     sock.close()
             except OSError:
                 pass
+        self._video_sock = None
+        self._control_sock = None
         if self.grabber:
             self.grabber.close()
         try:
@@ -664,3 +736,8 @@ class ScrcpyClient:
 
     def __exit__(self, *exc) -> None:
         self.close()
+
+
+def uuid4_hex() -> str:
+    import uuid
+    return uuid.uuid4().hex[:12]

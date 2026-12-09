@@ -6,7 +6,7 @@ utilizó la tablet, ADB, scrcpy, el juego ni inyección táctil real.**
 | Dato | Valor |
 | --- | --- |
 | SHA inicial obligatorio | `ed505efd08f231cd239da54606d0cb7c4528adb3` |
-| SHA de implementación | `3c5f2b374e3ff56cb5c7e603d4b17faa95f66b18` |
+| SHA de implementación | `93909ecf73083176b1bec43a1091944b75929733` |
 | Rama | `p14-1/apuntado-autonomo-anzuelo` |
 | Verificador | [`scripts/p12_1_verify.py`](../scripts/p12_1_verify.py) |
 | Informe | [`artifacts/p12/p12_1_verify_report.json`](../artifacts/p12/p12_1_verify_report.json) |

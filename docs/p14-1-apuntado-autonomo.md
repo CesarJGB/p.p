@@ -8,7 +8,7 @@ retículos reales suficientes para declarar precisión/recall.
 | Dato | Valor |
 | --- | --- |
 | SHA inicial | `ed505efd08f231cd239da54606d0cb7c4528adb3` |
-| SHA de implementación | `3c5f2b374e3ff56cb5c7e603d4b17faa95f66b18` |
+| SHA de implementación | `93909ecf73083176b1bec43a1091944b75929733` |
 | Rama | `p14-1/apuntado-autonomo-anzuelo` |
 | Verificador | [`scripts/p14_1_verify.py`](../scripts/p14_1_verify.py) |
 | Replay | [`scripts/p14_1_replay.py`](../scripts/p14_1_replay.py) |

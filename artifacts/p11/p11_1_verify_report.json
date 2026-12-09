@@ -1,0 +1,122 @@
+{
+  "schema": "petit.p11_1.verify.v1",
+  "offline_only": true,
+  "tablet_used": false,
+  "model_used": false,
+  "fixtures_are_semantic_only": true,
+  "checks": [
+    {
+      "check": "f01_last_seen_is_observation_time",
+      "ok": true,
+      "detail": {
+        "last_seen": 1000.1,
+        "processing_now": 1000.9
+      }
+    },
+    {
+      "check": "f01_age_uses_current_instant",
+      "ok": true,
+      "detail": {
+        "age": 0.8001395735889218,
+        "expected": 0.8
+      }
+    },
+    {
+      "check": "f01_velocity_uses_observation_dt",
+      "ok": true,
+      "detail": {
+        "vx": 0.1099999999999751,
+        "expected": 0.11
+      }
+    },
+    {
+      "check": "f01_valid_until_is_observation_based",
+      "ok": true,
+      "detail": {
+        "valid_until": 1001.1,
+        "expected": 1001.1
+      }
+    },
+    {
+      "check": "f01_old_observation_is_stale_even_if_processed_now",
+      "ok": true,
+      "detail": {
+        "status": "stale",
+        "age": 1.1999999999999318
+      }
+    },
+    {
+      "check": "f01_future_observation_time_is_rejected",
+      "ok": true,
+      "detail": {
+        "anomalies": 1,
+        "detail": "updated; rejected_observation_time=1"
+      }
+    },
+    {
+      "check": "f01_unknown_timestamp_is_not_tracked",
+      "ok": true,
+      "detail": {
+        "status": "invalid_time"
+      }
+    },
+    {
+      "check": "f02_slow_inference_is_stale_after_inference",
+      "ok": true,
+      "detail": {
+        "status": "stale",
+        "age": {
+          "observation_mono": 1000.1,
+          "processing_mono": 1001.350432,
+          "age_before_inference_s": 0.1,
+          "age_after_inference_s": 1.250432,
+          "inference_ms": 1150.2482,
+          "expired_during_inference": true,
+          "identity_rechecked": false,
+          "post_status": "stale",
+          "post_reason": "frame_expired_during_inference"
+        }
+      }
+    },
+    {
+      "check": "f02_slow_inference_target_is_not_actionable",
+      "ok": true,
+      "detail": {
+        "reason": "result_not_actionable",
+        "target_status": null,
+        "selection": "abstained"
+      }
+    },
+    {
+      "check": "f02_stale_frame_does_not_advance_frontier",
+      "ok": true,
+      "detail": {
+        "stale": "stale",
+        "stale_again": "stale",
+        "fresh": "ok",
+        "old": "out_of_order"
+      }
+    },
+    {
+      "check": "f02_identity_change_during_inference_blocks_action",
+      "ok": true,
+      "detail": {
+        "status": "identity_changed",
+        "calls": 3
+      }
+    },
+    {
+      "check": "f02_actionable_at_consumption",
+      "ok": true,
+      "detail": {
+        "now": "ok",
+        "late": "frame_stale",
+        "session": "session_changed"
+      }
+    }
+  ],
+  "passed": 12,
+  "failed": 0,
+  "verdict": "PASS",
+  "timestamp": "2026-12-09T14:02:48-0600"
+}

@@ -155,7 +155,7 @@
       "ok": true,
       "detail": {
         "speed_norm_s": 0.055,
-        "track_quality": 0.9325,
+        "track_quality": 0.932491,
         "range_model": "unavailable",
         "throwable": "unknown"
       }
@@ -211,5 +211,5 @@
   "passed": 21,
   "failed": 0,
   "verdict": "PASS",
-  "timestamp": "2026-12-09T13:02:08-0600"
+  "timestamp": "2026-12-09T14:02:49-0600"
 }

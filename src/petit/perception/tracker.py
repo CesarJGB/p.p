@@ -24,9 +24,9 @@ import time
 from dataclasses import dataclass, field, replace
 from typing import Any, Iterable
 
-from .types import (Detection, FishClass, FrameIdentity, FrameStatus,
-                    TrackSnapshot, TrackState, _bbox_area, _bbox_center,
-                    bbox_iou)
+from .types import (CameraMotionHint, Detection, FishClass, FrameIdentity,
+                    FrameStatus, TrackSnapshot, TrackState, _bbox_area,
+                    _bbox_center, bbox_iou)
 
 
 @dataclass(frozen=True)
@@ -97,8 +97,17 @@ class _Track:
     reacquired: bool = False
     class_history: list[str] = field(default_factory=list)
     last_hit_mono: float = 0.0
+    #: dt (observation clock) used for the last valid velocity measurement.
+    velocity_dt_s: float = 0.0
+    #: False when the last interval had no trustworthy camera-motion evidence,
+    #: so the velocity was deliberately not updated.
+    velocity_comparable: bool = True
+    timestamp_anomalies: int = 0
 
     def snapshot(self, now_mono: float, config: TrackerConfig) -> TrackSnapshot:
+        # now_mono is the *processing* instant.  last_seen_mono is the
+        # observation clock, so this age is the true observation age, not the
+        # time since the tracker saw the detection.
         age = max(0.0, now_mono - self.last_seen_mono)
         uncertainty = min(
             config.max_uncertainty_norm,
@@ -133,7 +142,10 @@ class _Track:
             observation_age_s=age,
             track_age_s=max(0.0, now_mono - self.first_seen_mono),
             reacquired=self.reacquired,
-            extra={"class_history": tuple(self.class_history[-5:])},
+            velocity_comparable=self.velocity_comparable,
+            extra={"class_history": tuple(self.class_history[-5:]),
+                   "velocity_dt_s": round(self.velocity_dt_s, 6),
+                   "timestamp_anomalies": self.timestamp_anomalies},
         )
 
     @property
@@ -188,9 +200,14 @@ class FishTracker:
         self._identity_key: tuple[str, str, str] | None = None
         self._last_frame_id: str | None = None
         self._last_seq: int | None = None
-        self._last_decode_mono: float | None = None
+        self._last_observation_mono: float | None = None
         self._last_update: TrackUpdate | None = None
         self.reset_reason = ""
+        #: Diagnostics: intervals where velocity was suppressed because camera
+        #: motion was unknown, and observations with an inconsistent clock.
+        self.motion_unavailable_intervals = 0
+        self.motion_compensated_intervals = 0
+        self.timestamp_anomalies = 0
 
     # -- identity helpers -------------------------------------------------
     def reset(self, *, reason: str = "reset") -> None:
@@ -198,11 +215,11 @@ class FishTracker:
         self._identity_key = None
         self._last_frame_id = None
         self._last_seq = None
-        self._last_decode_mono = None
+        self._last_observation_mono = None
         self._last_update = None
         self.reset_reason = reason
 
-    def _new_track(self, det: Detection, now_mono: float) -> _Track:
+    def _new_track(self, det: Detection, observed_mono: float) -> _Track:
         track = _Track(
             track_id=f"trk-{self._next_id:04d}",
             fish_class=det.fish_class,
@@ -212,12 +229,12 @@ class FishTracker:
             confidence=det.confidence,
             hits=1,
             misses=0,
-            first_seen_mono=now_mono,
-            last_seen_mono=now_mono,
+            first_seen_mono=observed_mono,
+            last_seen_mono=observed_mono,
             last_frame_id=det.frame.frame_id,
             last_frame_seq=det.frame.seq,
             state=TrackState.TENTATIVE,
-            last_hit_mono=now_mono,
+            last_hit_mono=observed_mono,
         )
         self._next_id += 1
         track.class_history.append(det.fish_class.value)
@@ -248,16 +265,32 @@ class FishTracker:
                     * max(0.0, lost_age_s))
         return min(cfg.max_gate_norm * cfg.lost_gate_scale, gate)
 
-    def _associate(self, dets: list[Detection], dt_s: float,
-                   now_mono: float) -> tuple[list[tuple[int, int, float]],
-                                             list[int], list[int]]:
+    @staticmethod
+    def _motion_matches(motion: CameraMotionHint, dt_s: float) -> bool:
+        if not motion.comparable:
+            return False
+        if motion.interval_s <= 0.0:
+            return True
+        tolerance = max(0.08, 0.35 * max(0.0, dt_s))
+        return abs(max(0.0, dt_s) - motion.interval_s) <= tolerance
+
+    def _associate(self, dets: list[Detection], observed_now: float,
+                   motion: CameraMotionHint | None
+                   ) -> tuple[list[tuple[int, int, float]],
+                              list[int], list[int]]:
         cfg = self.config
         pairs: list[tuple[float, int, int]] = []
         for ti, track in enumerate(self._tracks):
             if track.state == TrackState.EXPIRED:
                 continue
-            lost_age = max(0.0, now_mono - track.last_seen_mono)
-            gate = self._gate(track, dt_s, lost_age)
+            lost_age = max(0.0, observed_now - track.last_seen_mono)
+            # Only compensate when the hint actually describes this interval.
+            # A multi-frame gap has unobserved camera motion in between.
+            if motion is not None and self._motion_matches(motion, lost_age):
+                shift = (motion.dx_norm, motion.dy_norm)
+            else:
+                shift = (0.0, 0.0)
+            gate = self._gate(track, lost_age, lost_age)
             # Extrapolating a noisy velocity over a long gap lands nowhere
             # useful.  Use a short prediction horizon and also consider the
             # last observed center; the closer of the two is the robust
@@ -267,9 +300,15 @@ class FishTracker:
             for di, det in enumerate(dets):
                 if det.confidence < cfg.min_detection_confidence:
                     continue
-                dist = min(self._distance(predicted, det.center_norm),
-                           self._distance(track.center_norm, det.center_norm))
-                iou = bbox_iou(track.bbox_norm, det.bbox_norm)
+                center_c = (det.center_norm[0] - shift[0],
+                            det.center_norm[1] - shift[1])
+                bbox_c = (det.bbox_norm[0] - shift[0],
+                          det.bbox_norm[1] - shift[1],
+                          det.bbox_norm[2] - shift[0],
+                          det.bbox_norm[3] - shift[1])
+                dist = min(self._distance(predicted, center_c),
+                           self._distance(track.center_norm, center_c))
+                iou = bbox_iou(track.bbox_norm, bbox_c)
                 if dist > gate and iou < cfg.iou_gate:
                     continue
                 class_penalty = (0.0 if det.fish_class == track.fish_class
@@ -295,12 +334,37 @@ class FishTracker:
         return matches, unmatched_t, unmatched_d
 
     def _update_track(self, track: _Track, det: Detection,
-                      now_mono: float) -> None:
+                      observed_mono: float,
+                      motion: CameraMotionHint | None) -> bool:
+        """Apply one observation, using observation time for all intervals.
+
+        Returns ``False`` when the observation timestamp is inconsistent with
+        the track history; the track is left untouched in that case.
+        """
         cfg = self.config
-        dt = max(1e-3, now_mono - track.last_seen_mono)
-        if dt >= cfg.min_motion_dt_s:
-            measured_vx = (det.center_norm[0] - track.center_norm[0]) / dt
-            measured_vy = (det.center_norm[1] - track.center_norm[1]) / dt
+        dt = observed_mono - track.last_seen_mono
+        if dt <= 1e-9:
+            track.timestamp_anomalies += 1
+            self.timestamp_anomalies += 1
+            return False
+        comparable = True
+        if motion is not None:
+            if not self._motion_matches(motion, dt):
+                comparable = False
+            else:
+                self.motion_compensated_intervals += 1
+        if not comparable:
+            self.motion_unavailable_intervals += 1
+        delta_x = det.center_norm[0] - track.center_norm[0]
+        delta_y = det.center_norm[1] - track.center_norm[1]
+        if comparable and motion is not None and motion.comparable:
+            # Background shift previous -> current; remove it before charging
+            # the residual displacement to the fish.
+            delta_x -= motion.dx_norm
+            delta_y -= motion.dy_norm
+        if comparable and dt >= cfg.min_motion_dt_s:
+            measured_vx = delta_x / dt
+            measured_vy = delta_y / dt
             speed = math.hypot(measured_vx, measured_vy)
             if speed > cfg.max_speed_norm_s:
                 scale = cfg.max_speed_norm_s / speed
@@ -311,6 +375,8 @@ class FishTracker:
                 alpha * measured_vx + (1.0 - alpha) * track.velocity_norm_s[0],
                 alpha * measured_vy + (1.0 - alpha) * track.velocity_norm_s[1],
             )
+            track.velocity_dt_s = dt
+        track.velocity_comparable = comparable
         track.center_norm = det.center_norm
         track.bbox_norm = det.bbox_norm
         track.confidence = (cfg.confidence_alpha * det.confidence
@@ -323,16 +389,36 @@ class FishTracker:
         track.state = (TrackState.CONFIRMED
                        if track.hits >= cfg.confirm_hits else TrackState.TENTATIVE)
         track.reacquired = bool(was_lost)
-        track.last_seen_mono = now_mono
-        track.last_hit_mono = now_mono
+        track.last_seen_mono = observed_mono
+        track.last_hit_mono = observed_mono
         track.last_frame_id = det.frame.frame_id
         track.last_frame_seq = det.frame.seq
+        return True
 
     def update(self, identity: FrameIdentity, detections: Iterable[Detection],
-               *, now_mono: float | None = None) -> TrackUpdate:
+               *, now_mono: float | None = None,
+               motion: CameraMotionHint | None = None) -> TrackUpdate:
+        # ``now`` is the processing clock and is only used for snapshot ages /
+        # uncertainty.  Association, velocity, misses and expiry use the
+        # observation clock carried by the frame identity, so a slow inference
+        # or a delayed batch cannot rejuvenate an old observation.
         now = float(now_mono if now_mono is not None else time.monotonic())
         cfg = self.config
-        dets = [d for d in detections if d.valid and d.frame.frame_id == identity.frame_id]
+        observed_now = float(identity.decode_mono)
+        raw_dets = [d for d in detections
+                    if d.valid and d.frame.frame_id == identity.frame_id]
+        dets: list[Detection] = []
+        det_obs: list[float] = []
+        rejected_time = 0
+        for det in raw_dets:
+            t = det.observed_mono
+            if (t is None or not math.isfinite(float(t)) or float(t) <= 0.0
+                    or abs(float(t) - observed_now) > 1e-3):
+                rejected_time += 1
+                self.timestamp_anomalies += 1
+                continue
+            dets.append(det)
+            det_obs.append(float(t))
 
         if not identity.geometry_valid:
             return self._no_update(identity, FrameStatus.INVALID_GEOMETRY,
@@ -340,18 +426,18 @@ class FishTracker:
         if identity.stream_state != "live":
             return self._no_update(identity, FrameStatus.STREAM_NOT_LIVE,
                                    f"stream {identity.stream_state}")
-        if not identity.tracking_time_allowed or not identity.time_valid:
-            # Replay frames use an explicit replay provenance; for live frames
-            # a missing PTS is a hard no-update, preserving E01.
-            if not identity.tracking_time_allowed:
-                return self._no_update(identity, FrameStatus.INVALID_TIME,
-                                       "frame time invalid")
+        if not identity.tracking_time_allowed:
+            return self._no_update(identity, FrameStatus.INVALID_TIME,
+                                   "frame time invalid")
+        if not math.isfinite(observed_now) or observed_now <= 0.0:
+            return self._no_update(identity, FrameStatus.INVALID_TIME,
+                                   "observation time unusable")
         if self._identity_key is not None and identity.identity_key != self._identity_key:
             self._tracks.clear()
             self._identity_key = identity.identity_key
             self._last_frame_id = None
             self._last_seq = None
-            self._last_decode_mono = None
+            self._last_observation_mono = None
             identity_changed = True
         else:
             identity_changed = False
@@ -361,35 +447,37 @@ class FishTracker:
                      or identity.seq == self._last_seq)):
             return self._no_update(identity, FrameStatus.DUPLICATE,
                                    "duplicate frame_id/seq", duplicate=True)
-        if (not identity_changed and self._last_decode_mono is not None
-                and identity.decode_mono < self._last_decode_mono - 1e-9):
+        if (not identity_changed and self._last_observation_mono is not None
+                and observed_now < self._last_observation_mono - 1e-9):
             return self._no_update(identity, FrameStatus.OUT_OF_ORDER,
-                                   "decode_mono went backwards",
+                                   "observation time went backwards",
                                    out_of_order=True)
 
-        dt_s = 0.0 if self._last_decode_mono is None else max(
-            0.0, identity.decode_mono - self._last_decode_mono)
-        # A large gap is still real time: predictions use dt, but velocity is
-        # not extrapolated through an unbounded gap.
-        effective_dt = min(dt_s, 2.0)
+        dt_s = 0.0 if self._last_observation_mono is None else max(
+            0.0, observed_now - self._last_observation_mono)
         matches, unmatched_t, unmatched_d = self._associate(
-            dets, effective_dt, now)
+            dets, observed_now, motion)
 
         new_ids: list[str] = []
         lost_ids: list[str] = []
         expired_ids: list[str] = []
         reacquired_ids: list[str] = []
+        applied = 0
+        time_rejected = 0
         for ti, di, _cost in matches:
             track = self._tracks[ti]
             was_lost = track.state == TrackState.LOST
-            self._update_track(track, dets[di], now)
-            if was_lost:
-                reacquired_ids.append(track.track_id)
+            if self._update_track(track, dets[di], det_obs[di], motion):
+                applied += 1
+                if was_lost:
+                    reacquired_ids.append(track.track_id)
+            else:
+                time_rejected += 1
 
         for ti in unmatched_t:
             track = self._tracks[ti]
             track.misses += 1
-            age_lost = now - track.last_seen_mono
+            age_lost = max(0.0, observed_now - track.last_seen_mono)
             track.velocity_norm_s = (track.velocity_norm_s[0] * 0.75,
                                      track.velocity_norm_s[1] * 0.75)
             if track.hits >= cfg.confirm_hits:
@@ -409,14 +497,14 @@ class FishTracker:
         for di in unmatched_d:
             if len([t for t in self._tracks if t.state != TrackState.EXPIRED]) >= cfg.max_tracks:
                 break
-            track = self._new_track(dets[di], now)
+            track = self._new_track(dets[di], det_obs[di])
             self._tracks.append(track)
             new_ids.append(track.track_id)
 
         self._tracks = [t for t in self._tracks if t.state != TrackState.EXPIRED]
         self._last_frame_id = identity.frame_id
         self._last_seq = identity.seq
-        self._last_decode_mono = identity.decode_mono
+        self._last_observation_mono = observed_now
         snapshots = self._snapshot_all(now)
         counts = {
             "active": len(snapshots),
@@ -425,14 +513,21 @@ class FishTracker:
             "tentative": sum(1 for s in snapshots
                              if s.state == TrackState.TENTATIVE),
             "lost": sum(1 for s in snapshots if s.state == TrackState.LOST),
+            "motion_compensated": self.motion_compensated_intervals,
+            "motion_unavailable": self.motion_unavailable_intervals,
+            "timestamp_anomalies": self.timestamp_anomalies,
         }
+        detail = "updated"
+        if rejected_time or time_rejected:
+            detail = (f"updated; rejected_observation_time="
+                      f"{rejected_time + time_rejected}")
         update = TrackUpdate(
             frame=identity, status=FrameStatus.OK, tracks=snapshots,
             new_track_ids=tuple(new_ids), lost_track_ids=tuple(lost_ids),
             expired_track_ids=tuple(expired_ids),
             reacquired_track_ids=tuple(reacquired_ids),
             identity_changed=identity_changed, dt_s=dt_s,
-            detail="updated", counts=counts)
+            detail=detail, counts=counts)
         self._last_update = update
         return update
 

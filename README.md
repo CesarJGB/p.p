@@ -37,6 +37,13 @@ de referencia de MaaPetit, los modelos ONNX ni las grabaciones masivas.
 13. [`docs/p11-investigacion-externa.md`](docs/p11-investigacion-externa.md) y
    [`docs/p11-portabilidad-android.md`](docs/p11-portabilidad-android.md) —
    procedencia, licencias y decisión abierta de runtime móvil.
+14. [`docs/p11-1-integridad-temporal.md`](docs/p11-1-integridad-temporal.md) —
+   P11.1: tiempo de observación, caducidad post-inferencia y frontera temporal.
+15. [`docs/p12-orientacion-camara.md`](docs/p12-orientacion-camara.md) —
+   P12: movimiento de cámara, controlador de orientación y contrato P14.
+16. [`docs/p12-investigacion-externa.md`](docs/p12-investigacion-externa.md) y
+   [`docs/p12-portabilidad-android.md`](docs/p12-portabilidad-android.md) —
+   MaaPetit/OpenCV/IBVS y reparto Android, con vectores portables.
 
 ## Estado en una frase
 
@@ -49,20 +56,26 @@ liberación local en STOP/EOF. La **captura automatizada verificable** sigue
 pendiente de E05–E08; la captura observada en E03 se conserva como evidencia
 manual para E07. E04.1 añade un deadline Android acotado y cancelación de
 comandos pendientes. P11 implementa percepción, seguimiento y selección
-**offline**; la efectividad dentro del juego y el apuntado (P12/P14) siguen
-pendientes. El detalle está en `AUDIT.md`, `docs/04-resultados.md`,
-`docs/e03-estados-observables.md`, `docs/e04-actuador-recobrado.md` y
-`docs/p11-percepcion-peces.md`.
+**offline**; P11.1 corrige la procedencia temporal de las observaciones y la
+caducidad durante la inferencia. P12 añade estimación de movimiento de cámara,
+un controlador de orientación de lazo cerrado con actuador virtual, abstención
+y un contrato estable para P14. La efectividad dentro del juego y el apuntado
+fino (P14) siguen pendientes. El detalle está en `AUDIT.md`,
+`docs/04-resultados.md`, `docs/e03-estados-observables.md`,
+`docs/e04-actuador-recobrado.md`, `docs/p11-percepcion-peces.md`,
+`docs/p11-1-integridad-temporal.md` y `docs/p12-orientacion-camara.md`.
 
 ## Estructura
 
 ```
-src/petit/          scrcpy, visión, detectores Android, recobrado, semiauto
-scripts/            sesión interactiva, benchmarks, prototipos de pesca
-config/templates/   plantillas propias (retículo)
-docs/               arquitectura, port y resultados medidos
-artifacts/          evidencias seleccionadas (UID enmascarado)
-research/           investigación externa (docs + notas de issues)
+src/petit/            scrcpy, visión, detectores Android, recobrado, semiauto
+src/petit/perception/ detector, tracker, selector y contrato P11
+src/petit/orientation/ movimiento de cámara, controlador y actuador virtual P12
+scripts/              sesión interactiva, benchmarks, replays y verificadores
+config/templates/     plantillas propias (retículo)
+docs/                 arquitectura, port y resultados medidos
+artifacts/            evidencias seleccionadas (UID enmascarado)
+research/             investigación externa (docs + notas de issues)
 ```
 
 ## E00 — análisis offline (sin tablet)

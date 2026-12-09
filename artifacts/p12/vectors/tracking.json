@@ -1,0 +1,378 @@
+{
+  "expected": [
+    {
+      "dt_s": 0.0,
+      "status": "ok",
+      "tracks": [
+        {
+          "bbox_norm": [
+            0.47,
+            0.465,
+            0.53,
+            0.535
+          ],
+          "center_norm": [
+            0.5,
+            0.5
+          ],
+          "class": "fish",
+          "confidence": 0.88,
+          "evidence": "observed",
+          "extra": {
+            "class_history": [
+              "fish"
+            ],
+            "timestamp_anomalies": 0,
+            "velocity_dt_s": 0.0
+          },
+          "first_seen_mono": 1000.0,
+          "hits": 1,
+          "last_frame_id": "v0",
+          "last_frame_seq": 0,
+          "last_seen_mono": 1000.0,
+          "misses": 0,
+          "observation_age_s": 0.0,
+          "position_uncertainty_norm": 0.006,
+          "predicted_center_norm": [
+            0.5,
+            0.5
+          ],
+          "prediction_horizon_s": 0.25,
+          "quality": 0.946,
+          "reacquired": false,
+          "schema": "petit.p11.track.v1",
+          "speed_norm_s": 0.0,
+          "state": "tentative",
+          "track_age_s": 0.0,
+          "track_id": "trk-0001",
+          "velocity_comparable": true,
+          "velocity_norm_s": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "dt_s": 0.2,
+      "status": "ok",
+      "tracks": [
+        {
+          "bbox_norm": [
+            0.57,
+            0.465,
+            0.63,
+            0.535
+          ],
+          "center_norm": [
+            0.6,
+            0.5
+          ],
+          "class": "fish",
+          "confidence": 0.88,
+          "evidence": "observed",
+          "extra": {
+            "class_history": [
+              "fish",
+              "fish"
+            ],
+            "timestamp_anomalies": 0,
+            "velocity_dt_s": 0.2
+          },
+          "first_seen_mono": 1000.0,
+          "hits": 2,
+          "last_frame_id": "v1",
+          "last_frame_seq": 1,
+          "last_seen_mono": 1000.2,
+          "misses": 0,
+          "observation_age_s": 0.0,
+          "position_uncertainty_norm": 0.006,
+          "predicted_center_norm": [
+            0.6,
+            0.5
+          ],
+          "prediction_horizon_s": 0.25,
+          "quality": 0.946,
+          "reacquired": false,
+          "schema": "petit.p11.track.v1",
+          "speed_norm_s": 0.0,
+          "state": "confirmed",
+          "track_age_s": 0.2,
+          "track_id": "trk-0001",
+          "velocity_comparable": true,
+          "velocity_norm_s": [
+            -0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "dt_s": 0.2,
+      "status": "ok",
+      "tracks": [
+        {
+          "bbox_norm": [
+            0.595,
+            0.47,
+            0.655,
+            0.54
+          ],
+          "center_norm": [
+            0.625,
+            0.505
+          ],
+          "class": "fish",
+          "confidence": 0.88,
+          "evidence": "observed",
+          "extra": {
+            "class_history": [
+              "fish",
+              "fish",
+              "fish"
+            ],
+            "timestamp_anomalies": 0,
+            "velocity_dt_s": 0.2
+          },
+          "first_seen_mono": 1000.0,
+          "hits": 3,
+          "last_frame_id": "v2",
+          "last_frame_seq": 2,
+          "last_seen_mono": 1000.4,
+          "misses": 0,
+          "observation_age_s": 0.0,
+          "position_uncertainty_norm": 0.006,
+          "predicted_center_norm": [
+            0.625,
+            0.505
+          ],
+          "prediction_horizon_s": 0.25,
+          "quality": 0.946,
+          "reacquired": false,
+          "schema": "petit.p11.track.v1",
+          "speed_norm_s": 0.0,
+          "state": "confirmed",
+          "track_age_s": 0.4,
+          "track_id": "trk-0001",
+          "velocity_comparable": true,
+          "velocity_norm_s": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "dt_s": 0.2,
+      "status": "ok",
+      "tracks": [
+        {
+          "bbox_norm": [
+            0.67,
+            0.475,
+            0.73,
+            0.545
+          ],
+          "center_norm": [
+            0.7,
+            0.51
+          ],
+          "class": "fish",
+          "confidence": 0.88,
+          "evidence": "observed",
+          "extra": {
+            "class_history": [
+              "fish",
+              "fish",
+              "fish",
+              "fish"
+            ],
+            "timestamp_anomalies": 0,
+            "velocity_dt_s": 0.2
+          },
+          "first_seen_mono": 1000.0,
+          "hits": 4,
+          "last_frame_id": "v3",
+          "last_frame_seq": 3,
+          "last_seen_mono": 1000.6,
+          "misses": 0,
+          "observation_age_s": 0.0,
+          "position_uncertainty_norm": 0.006,
+          "predicted_center_norm": [
+            0.7,
+            0.51
+          ],
+          "prediction_horizon_s": 0.25,
+          "quality": 0.946,
+          "reacquired": false,
+          "schema": "petit.p11.track.v1",
+          "speed_norm_s": 0.0,
+          "state": "confirmed",
+          "track_age_s": 0.6,
+          "track_id": "trk-0001",
+          "velocity_comparable": false,
+          "velocity_norm_s": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "dt_s": 0.2,
+      "status": "ok",
+      "tracks": [
+        {
+          "bbox_norm": [
+            0.7,
+            0.475,
+            0.76,
+            0.545
+          ],
+          "center_norm": [
+            0.73,
+            0.51
+          ],
+          "class": "fish",
+          "confidence": 0.88,
+          "evidence": "observed",
+          "extra": {
+            "class_history": [
+              "fish",
+              "fish",
+              "fish",
+              "fish",
+              "fish"
+            ],
+            "timestamp_anomalies": 0,
+            "velocity_dt_s": 0.2
+          },
+          "first_seen_mono": 1000.0,
+          "hits": 5,
+          "last_frame_id": "v4",
+          "last_frame_seq": 4,
+          "last_seen_mono": 1000.8,
+          "misses": 0,
+          "observation_age_s": 0.0,
+          "position_uncertainty_norm": 0.011156,
+          "predicted_center_norm": [
+            0.750625,
+            0.51
+          ],
+          "prediction_horizon_s": 0.25,
+          "quality": 0.946,
+          "reacquired": false,
+          "schema": "petit.p11.track.v1",
+          "speed_norm_s": 0.0825,
+          "state": "confirmed",
+          "track_age_s": 0.8,
+          "track_id": "trk-0001",
+          "velocity_comparable": true,
+          "velocity_norm_s": [
+            0.0825,
+            0.0
+          ]
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "bbox_norm": [
+        0.47,
+        0.465,
+        0.53,
+        0.535
+      ],
+      "camera_motion": null,
+      "confidence": 0.88,
+      "frame_id": "v0",
+      "observation_mono": 1000.0,
+      "seq": 0
+    },
+    {
+      "bbox_norm": [
+        0.57,
+        0.465,
+        0.63,
+        0.535
+      ],
+      "camera_motion": {
+        "comparable": true,
+        "dx_norm": 0.1,
+        "dy_norm": 0.0,
+        "interval_s": 0.0,
+        "model": "similarity",
+        "quality": 0.9,
+        "status": "valid"
+      },
+      "confidence": 0.88,
+      "frame_id": "v1",
+      "observation_mono": 1000.2,
+      "seq": 1
+    },
+    {
+      "bbox_norm": [
+        0.595,
+        0.47,
+        0.655,
+        0.54
+      ],
+      "camera_motion": {
+        "comparable": true,
+        "dx_norm": 0.025,
+        "dy_norm": 0.005,
+        "interval_s": 0.0,
+        "model": "similarity",
+        "quality": 0.9,
+        "status": "valid"
+      },
+      "confidence": 0.88,
+      "frame_id": "v2",
+      "observation_mono": 1000.4,
+      "seq": 2
+    },
+    {
+      "bbox_norm": [
+        0.67,
+        0.475,
+        0.73,
+        0.545
+      ],
+      "camera_motion": {
+        "comparable": false,
+        "dx_norm": 0.0,
+        "dy_norm": 0.0,
+        "interval_s": 0.0,
+        "model": "none",
+        "quality": 0.0,
+        "status": "unknown"
+      },
+      "confidence": 0.88,
+      "frame_id": "v3",
+      "observation_mono": 1000.6,
+      "seq": 3
+    },
+    {
+      "bbox_norm": [
+        0.7,
+        0.475,
+        0.76,
+        0.545
+      ],
+      "camera_motion": {
+        "comparable": true,
+        "dx_norm": 0.0,
+        "dy_norm": 0.0,
+        "interval_s": 0.0,
+        "model": "similarity",
+        "quality": 0.9,
+        "status": "valid"
+      },
+      "confidence": 0.88,
+      "frame_id": "v4",
+      "observation_mono": 1000.8,
+      "seq": 4
+    }
+  ]
+}

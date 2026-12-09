@@ -1,0 +1,214 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "error_magnitude_norm": 0.0,
+        "error_norm": [
+          0.0,
+          0.0
+        ],
+        "within_deadband": true,
+        "within_exit_band": true
+      },
+      "inputs": {
+        "position_norm": [
+          0.5,
+          0.57
+        ],
+        "space": {
+          "calibration": "provisional",
+          "deadband_norm": [
+            0.035,
+            0.03
+          ],
+          "desired_center_norm": [
+            0.5,
+            0.57
+          ],
+          "drag_origin_norm": [
+            0.55,
+            0.44
+          ],
+          "drag_zone_norm": [
+            0.3,
+            0.24,
+            0.78,
+            0.68
+          ],
+          "exit_deadband_norm": [
+            0.07,
+            0.06
+          ]
+        }
+      }
+    },
+    {
+      "expected": {
+        "error_magnitude_norm": 0.122066,
+        "error_norm": [
+          0.1,
+          -0.07
+        ],
+        "within_deadband": false,
+        "within_exit_band": false
+      },
+      "inputs": {
+        "position_norm": [
+          0.6,
+          0.5
+        ],
+        "space": {
+          "calibration": "provisional",
+          "deadband_norm": [
+            0.035,
+            0.03
+          ],
+          "desired_center_norm": [
+            0.5,
+            0.57
+          ],
+          "drag_origin_norm": [
+            0.55,
+            0.44
+          ],
+          "drag_zone_norm": [
+            0.3,
+            0.24,
+            0.78,
+            0.68
+          ],
+          "exit_deadband_norm": [
+            0.07,
+            0.06
+          ]
+        }
+      }
+    },
+    {
+      "expected": {
+        "error_magnitude_norm": 0.053852,
+        "error_norm": [
+          -0.02,
+          0.05
+        ],
+        "within_deadband": false,
+        "within_exit_band": true
+      },
+      "inputs": {
+        "position_norm": [
+          0.48,
+          0.62
+        ],
+        "space": {
+          "calibration": "provisional",
+          "deadband_norm": [
+            0.035,
+            0.03
+          ],
+          "desired_center_norm": [
+            0.5,
+            0.57
+          ],
+          "drag_origin_norm": [
+            0.55,
+            0.44
+          ],
+          "drag_zone_norm": [
+            0.3,
+            0.24,
+            0.78,
+            0.68
+          ],
+          "exit_deadband_norm": [
+            0.07,
+            0.06
+          ]
+        }
+      }
+    },
+    {
+      "expected": {
+        "error_magnitude_norm": 0.044721,
+        "error_norm": [
+          0.04,
+          0.02
+        ],
+        "within_deadband": false,
+        "within_exit_band": true
+      },
+      "inputs": {
+        "position_norm": [
+          0.54,
+          0.59
+        ],
+        "space": {
+          "calibration": "provisional",
+          "deadband_norm": [
+            0.035,
+            0.03
+          ],
+          "desired_center_norm": [
+            0.5,
+            0.57
+          ],
+          "drag_origin_norm": [
+            0.55,
+            0.44
+          ],
+          "drag_zone_norm": [
+            0.3,
+            0.24,
+            0.78,
+            0.68
+          ],
+          "exit_deadband_norm": [
+            0.07,
+            0.06
+          ]
+        }
+      }
+    },
+    {
+      "expected": {
+        "error_magnitude_norm": 0.302324,
+        "error_norm": [
+          0.25,
+          -0.17
+        ],
+        "within_deadband": false,
+        "within_exit_band": false
+      },
+      "inputs": {
+        "position_norm": [
+          0.75,
+          0.4
+        ],
+        "space": {
+          "calibration": "provisional",
+          "deadband_norm": [
+            0.035,
+            0.03
+          ],
+          "desired_center_norm": [
+            0.5,
+            0.57
+          ],
+          "drag_origin_norm": [
+            0.55,
+            0.44
+          ],
+          "drag_zone_norm": [
+            0.3,
+            0.24,
+            0.78,
+            0.68
+          ],
+          "exit_deadband_norm": [
+            0.07,
+            0.06
+          ]
+        }
+      }
+    }
+  ]
+}

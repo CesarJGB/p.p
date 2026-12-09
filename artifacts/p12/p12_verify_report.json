@@ -1,0 +1,292 @@
+{
+  "schema": "petit.p12.verify.v1",
+  "offline_only": true,
+  "tablet_used": false,
+  "game_used": false,
+  "fixtures_are_semantic_only": true,
+  "controlled_images_are_not_game_evidence": true,
+  "checks": [
+    {
+      "check": "p12_motion_recovers_known_shift",
+      "ok": true,
+      "detail": {
+        "dx": 0.03004,
+        "dy": -0.02012,
+        "inliers": 118,
+        "rmse": 0.00026
+      }
+    },
+    {
+      "check": "p12_motion_static_is_zero",
+      "ok": true,
+      "detail": {
+        "dx": 0.0,
+        "dy": 0.0,
+        "status": "valid"
+      }
+    },
+    {
+      "check": "p12_motion_featureless_abstains",
+      "ok": true,
+      "detail": {
+        "status": "unknown",
+        "reason": "insufficient_features"
+      }
+    },
+    {
+      "check": "p12_motion_excludes_moving_fish",
+      "ok": true,
+      "detail": {
+        "dx": -0.0,
+        "dy": 1e-05,
+        "status": "valid",
+        "reason": "ok"
+      }
+    },
+    {
+      "check": "p12_motion_non_translational_abstains",
+      "ok": true,
+      "detail": {
+        "status": "unknown",
+        "reason": "non_translational_global_motion",
+        "rotation": -0.1065,
+        "scale": 1.1202
+      }
+    },
+    {
+      "check": "p12_motion_ignores_excluded_hud_motion",
+      "ok": true,
+      "detail": {
+        "dx": 0.0,
+        "status": "valid"
+      }
+    },
+    {
+      "check": "p12_tracker_compensates_camera_pan",
+      "ok": true,
+      "detail": {
+        "vx": -0.0,
+        "tracks": 1
+      }
+    },
+    {
+      "check": "p12_tracker_legacy_without_motion_charges_fish",
+      "ok": true,
+      "detail": {
+        "vx": 0.275
+      }
+    },
+    {
+      "check": "p12_tracker_unknown_motion_suppresses_velocity",
+      "ok": true,
+      "detail": {
+        "vx": 0.0,
+        "comparable": false
+      }
+    },
+    {
+      "check": "p12_tracker_rejects_motion_across_long_gap",
+      "ok": true,
+      "detail": {
+        "vx": 0.0,
+        "comparable": false
+      }
+    },
+    {
+      "check": "p12_tracker_pan_keeps_identity",
+      "ok": true,
+      "detail": {
+        "tracks": [
+          [
+            "trk-0001",
+            [
+              0.66,
+              0.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "check": "p12_controller_proposes_bounded_drag",
+      "ok": true,
+      "detail": {
+        "action": "drag",
+        "dx": 0.054251665810767916,
+        "error": [
+          0.12,
+          -0.019999999999999907
+        ]
+      }
+    },
+    {
+      "check": "p12_controller_marks_gain_unverified",
+      "ok": true,
+      "detail": {
+        "calibration": "unverified",
+        "reason": "probe_unverified_gain"
+      }
+    },
+    {
+      "check": "p12_controller_closed_loop_converges",
+      "ok": true,
+      "detail": {
+        "state": "aligned",
+        "actions": 2,
+        "gain": [
+          -0.895,
+          -1.0
+        ],
+        "residuals": [
+          0.0749,
+          0.0068,
+          0.0068
+        ]
+      }
+    },
+    {
+      "check": "p12_controller_alignment_does_not_claim_reachability",
+      "ok": true,
+      "detail": {
+        "visible": true,
+        "centered": true,
+        "reachable": "unknown"
+      }
+    },
+    {
+      "check": "p12_alignment_requires_fresh_observation",
+      "ok": true,
+      "detail": {
+        "first": "hold",
+        "repeat": "observation_not_new",
+        "second": "aligned"
+      }
+    },
+    {
+      "check": "p12_controller_no_progress_abstains",
+      "ok": true,
+      "detail": {
+        "state": "abstained",
+        "reason": "no_progress",
+        "attempts": 2
+      }
+    },
+    {
+      "check": "p12_controller_opposite_response_abstains",
+      "ok": true,
+      "detail": {
+        "state": "abstained",
+        "reason": "opposite_camera_response",
+        "attempts": 3
+      }
+    },
+    {
+      "check": "p12_acceptance_is_not_movement_evidence",
+      "ok": true,
+      "detail": {
+        "execution": "executed",
+        "wait": "awaiting_new_observation",
+        "repeat": "observation_not_new",
+        "attempts": 1
+      }
+    },
+    {
+      "check": "p12_expired_command_never_creates_contact",
+      "ok": true,
+      "detail": {
+        "controller": "command_expired_before_send",
+        "actuator": "expired",
+        "contact": "up"
+      }
+    },
+    {
+      "check": "p12_observation_timeout_abstains",
+      "ok": true,
+      "detail": {
+        "state": "abstained",
+        "reason": "observation_timeout"
+      }
+    },
+    {
+      "check": "p12_stop_is_terminal",
+      "ok": true,
+      "detail": {
+        "stopped": "stopped",
+        "after": "stop"
+      }
+    },
+    {
+      "check": "p12_world_state_blocks_orientation",
+      "ok": true,
+      "detail": {
+        "state": "abstained",
+        "reason": "state_not_orientable"
+      }
+    },
+    {
+      "check": "p12_target_loss_recovers_then_abstains",
+      "ok": true,
+      "detail": {
+        "first": "recovering",
+        "second": "abstained",
+        "reason": "target_lost:no_target"
+      }
+    },
+    {
+      "check": "p12_identity_change_restarts_episode",
+      "ok": true,
+      "detail": {
+        "state": "correction_ready",
+        "target": "trk-0002",
+        "attempts": 0
+      }
+    },
+    {
+      "check": "p12_p14_handoff_has_stable_fields",
+      "ok": true,
+      "detail": [
+        "abstain_reason",
+        "action",
+        "actually_reachable",
+        "aim_roi_norm",
+        "alignment",
+        "calibration_pending",
+        "estimated_position_norm",
+        "fish_visible",
+        "identity",
+        "notes",
+        "now_mono",
+        "observed_position_norm",
+        "parameters",
+        "potentially_reachable",
+        "reason",
+        "residual_error_magnitude_norm",
+        "residual_error_norm",
+        "reticle_aligned",
+        "schema",
+        "stability",
+        "state",
+        "target_id",
+        "uncertainty_norm",
+        "visually_centered"
+      ]
+    },
+    {
+      "check": "p12_p14_handoff_lists_pending_calibration",
+      "ok": true,
+      "detail": [
+        "touch_to_scene_gain_x",
+        "touch_to_scene_gain_y",
+        "camera_drag_active_zone",
+        "desired_marker_resting_region",
+        "cast_range_model",
+        "reticle_visual_position",
+        "angular_sensitivity"
+      ]
+    }
+  ],
+  "passed": 27,
+  "failed": 0,
+  "verdict": "PASS",
+  "timestamp": "2026-12-09T14:04:14-0600"
+}

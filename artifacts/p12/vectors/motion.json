@@ -1,0 +1,178 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "comparable": true,
+        "config": {
+          "exclusion_norm": [],
+          "fb_max_err_norm": 0.0045,
+          "feature_min_distance": 6,
+          "feature_quality": 0.01,
+          "fish_exclusion_margin_norm": 0.0,
+          "lk_levels": 3,
+          "lk_window": 21,
+          "max_features": 220,
+          "max_rmse_norm": 0.0035,
+          "max_rotation_rad": 0.06,
+          "max_scale_deviation": 0.08,
+          "max_translation_norm": 0.45,
+          "min_features": 15,
+          "min_inlier_ratio": 0.42,
+          "min_inliers": 10,
+          "model": "similarity",
+          "ransac_reproj_norm": 0.004,
+          "reticle_exclusion_norm": 0.0,
+          "status": "provisional",
+          "work_width": 320
+        },
+        "coverage": 0.5182,
+        "dx_norm": 0.032115,
+        "dx_std_norm": 4.3e-05,
+        "dy_norm": -0.018156,
+        "dy_std_norm": 8.7e-05,
+        "evidence": "estimated_from_background_flow",
+        "excluded_fraction": 0.0,
+        "frame_from": "base",
+        "frame_to": "shifted",
+        "inlier_ratio": 1.0,
+        "interval_s": 0.0,
+        "magnitude_norm": 0.036892,
+        "model": "similarity",
+        "n_features": 125,
+        "n_inliers": 114,
+        "processing_ms": 16.534,
+        "quality": 0.9878,
+        "reason": "ok",
+        "rmse_norm": 0.000428,
+        "rotation_rad": 0.000296,
+        "scale": 1.000139,
+        "schema": "petit.p12.camera_motion.v1",
+        "status": "valid",
+        "valid": true
+      },
+      "inputs": {
+        "config": {
+          "exclusion_norm": [],
+          "fb_max_err_norm": 0.0045,
+          "feature_min_distance": 6,
+          "feature_quality": 0.01,
+          "fish_exclusion_margin_norm": 0.0,
+          "lk_levels": 3,
+          "lk_window": 21,
+          "max_features": 220,
+          "max_rmse_norm": 0.0035,
+          "max_rotation_rad": 0.06,
+          "max_scale_deviation": 0.08,
+          "max_translation_norm": 0.45,
+          "min_features": 15,
+          "min_inlier_ratio": 0.42,
+          "min_inliers": 10,
+          "model": "similarity",
+          "ransac_reproj_norm": 0.004,
+          "reticle_exclusion_norm": 0.0,
+          "status": "provisional",
+          "work_width": 320
+        },
+        "curr": "images/shifted.png",
+        "prev": "images/base.png"
+      },
+      "name": "known_translation"
+    },
+    {
+      "expected": {
+        "comparable": false,
+        "config": {
+          "exclusion_norm": [],
+          "fb_max_err_norm": 0.0045,
+          "feature_min_distance": 6,
+          "feature_quality": 0.01,
+          "fish_exclusion_margin_norm": 0.0,
+          "lk_levels": 3,
+          "lk_window": 21,
+          "max_features": 220,
+          "max_rmse_norm": 0.0035,
+          "max_rotation_rad": 0.06,
+          "max_scale_deviation": 0.08,
+          "max_translation_norm": 0.45,
+          "min_features": 15,
+          "min_inlier_ratio": 0.42,
+          "min_inliers": 10,
+          "model": "similarity",
+          "ransac_reproj_norm": 0.004,
+          "reticle_exclusion_norm": 0.0,
+          "status": "provisional",
+          "work_width": 320
+        },
+        "coverage": 0.0,
+        "dx_norm": 0.0,
+        "dx_std_norm": 0.0,
+        "dy_norm": 0.0,
+        "dy_std_norm": 0.0,
+        "evidence": "estimated_from_background_flow",
+        "excluded_fraction": 0.0,
+        "frame_from": null,
+        "frame_to": null,
+        "inlier_ratio": 0.0,
+        "interval_s": 0.0,
+        "magnitude_norm": 0.0,
+        "model": "translation",
+        "n_features": 0,
+        "n_inliers": 0,
+        "processing_ms": 0.0,
+        "quality": 0.0,
+        "reason": "insufficient_features",
+        "rmse_norm": 0.0,
+        "rotation_rad": 0.0,
+        "scale": 1.0,
+        "schema": "petit.p12.camera_motion.v1",
+        "status": "unknown",
+        "valid": false
+      },
+      "inputs": {
+        "config": {
+          "exclusion_norm": [],
+          "fb_max_err_norm": 0.0045,
+          "feature_min_distance": 6,
+          "feature_quality": 0.01,
+          "fish_exclusion_margin_norm": 0.0,
+          "lk_levels": 3,
+          "lk_window": 21,
+          "max_features": 220,
+          "max_rmse_norm": 0.0035,
+          "max_rotation_rad": 0.06,
+          "max_scale_deviation": 0.08,
+          "max_translation_norm": 0.45,
+          "min_features": 15,
+          "min_inlier_ratio": 0.42,
+          "min_inliers": 10,
+          "model": "similarity",
+          "ransac_reproj_norm": 0.004,
+          "reticle_exclusion_norm": 0.0,
+          "status": "provisional",
+          "work_width": 320
+        },
+        "curr": "images/flat.png",
+        "prev": "images/flat.png"
+      },
+      "name": "featureless"
+    }
+  ],
+  "images": {
+    "base": {
+      "path": "images/base.png",
+      "sha256": "5432f73305c1cd425ecbe26167cd0425cff1ff2e6962a0a83f31f7e1ef22ee07"
+    },
+    "flat": {
+      "path": "images/flat.png",
+      "sha256": "360a69e529b8b2d813ca697228fd4d3ab87ad49829c98be77c44c87b94d2298a"
+    },
+    "shifted": {
+      "path": "images/shifted.png",
+      "sha256": "1557b2f3c81499ac7263e47f55aa7e9728bc45a0465fa0317f76f260e954a015"
+    }
+  },
+  "tolerance": {
+    "dx_dy_abs": 0.004,
+    "status_exact": true
+  }
+}

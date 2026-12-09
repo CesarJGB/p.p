@@ -5,15 +5,16 @@ from .detector import (CachedDetections, DetectionConfig, DetectorBackend,
 from .pipeline import FishPerception, PerceptionConfig
 from .selector import FishSelector, SelectionOutcome, SelectorConfig
 from .tracker import FishTracker, TrackerConfig, TrackUpdate
-from .types import (AimTarget, Detection, DetectionBatch, DetectionContext,
-                    DetectionValidity, DetectorDescriptor, Evidence,
-                    FishClass, FrameIdentity, FrameStatus, Occluder,
+from .types import (AimTarget, CameraMotionHint, Detection, DetectionBatch,
+                    DetectionContext, DetectionValidity, DetectorDescriptor,
+                    Evidence, FishClass, FrameIdentity, FrameStatus, Occluder,
                     PerceptionResult, Prediction, RawDetection,
                     ScoredCandidate, SelectionStatus, TrackSnapshot,
                     TrackState, bbox_iou)
 
 __all__ = [
-    "AimTarget", "CachedDetections", "Detection", "DetectionBatch",
+    "AimTarget", "CachedDetections", "CameraMotionHint", "Detection",
+    "DetectionBatch",
     "DetectionConfig", "DetectionContext", "DetectionValidity",
     "DetectorBackend", "DetectorDescriptor", "Evidence", "FishClass",
     "FishPerception", "FishSelector", "FishTracker", "FixtureDetector",

@@ -7,16 +7,16 @@ single :class:`PerceptionResult` consumable by P12/P14.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable
 
 from .detector import (DetectionConfig, DetectorBackend,
                        postprocess_detections)
 from .selector import FishSelector, SelectionOutcome, SelectorConfig
 from .tracker import FishTracker, TrackerConfig
-from .types import (AimTarget, DetectionBatch, DetectionContext, Evidence,
-                    FrameIdentity, FrameStatus, PerceptionResult,
-                    SelectionStatus, TrackState)
+from .types import (AimTarget, CameraMotionHint, DetectionBatch,
+                    DetectionContext, Evidence, FrameIdentity, FrameStatus,
+                    PerceptionResult, SelectionStatus, TrackState)
 
 
 @dataclass
@@ -39,6 +39,7 @@ class FishPerception:
                  config: PerceptionConfig | None = None,
                  context_provider: Callable[[Any, FrameIdentity],
                                              DetectionContext] | None = None,
+                 identity_provider: Callable[[], Any] | None = None,
                  clock: Callable[[], float] = time.monotonic) -> None:
         self.detector = detector
         self.detection_config = detection_config or DetectionConfig()
@@ -46,6 +47,10 @@ class FishPerception:
         self.selector = selector or FishSelector(SelectorConfig())
         self.config = config or PerceptionConfig()
         self.context_provider = context_provider
+        #: Optional authority for the *current* session/geometry/epoch (E01/E03).
+        #: It is re-read after inference; if the source identity changed while
+        #: the detector was running, the result is never actionable.
+        self.identity_provider = identity_provider
         self._clock = clock
         self._last_frame_id: str | None = None
         self._last_seq: int | None = None
@@ -69,7 +74,8 @@ class FishPerception:
     def process(self, frame: Any, packet: Any = None, *,
                 identity: FrameIdentity | None = None,
                 now_mono: float | None = None,
-                context: DetectionContext | None = None) -> PerceptionResult:
+                context: DetectionContext | None = None,
+                motion: CameraMotionHint | None = None) -> PerceptionResult:
         if identity is None:
             if packet is None:
                 raise ValueError("process() needs a FrameIdentity or packet")
@@ -77,6 +83,17 @@ class FishPerception:
                 packet, replay=self.config.live is False,
                 temporal_provenance=(
                     "replay_clock" if self.config.live is False else None))
+        phase_start = time.perf_counter()
+
+        def _phase_now() -> float:
+            # When the caller supplies a simulated ``now_mono`` (replay,
+            # fixtures) the phase clocks advance only by real processing time.
+            # This keeps the simulation honest without letting the host clock
+            # leak into a replay timeline.
+            if now_mono is None:
+                return self._clock()
+            return float(now_mono) + (time.perf_counter() - phase_start)
+
         now = float(now_mono if now_mono is not None else self._clock())
         if context is None and self.context_provider is not None:
             context = self.context_provider(frame, identity)
@@ -107,9 +124,11 @@ class FishPerception:
         stage_ms["total_detector"] = detect_ms
 
         # -- tracker -----------------------------------------------------
+        # Snapshot ages are evaluated after inference, not at its start.
+        now_detected = _phase_now()
         t2 = time.perf_counter()
         track_update = self.tracker.update(
-            identity, valid, now_mono=now)
+            identity, valid, now_mono=now_detected, motion=motion)
         t3 = time.perf_counter()
         track_ms = (t3 - t2) * 1000.0
         batch = DetectionBatch(
@@ -122,12 +141,51 @@ class FishPerception:
         # A duplicate/out-of-order frame never advances the tracker, but the
         # selector may explicitly hold the previous target.
         selector_status = track_update.status
+        now_selected = _phase_now()
         selection = self.selector.select(
-            track_update.tracks, identity, now_mono=now,
+            track_update.tracks, identity, now_mono=now_selected,
             frame_status=selector_status)
         t4 = time.perf_counter()
 
-        self._remember(identity)
+        # -- post-inference validity (F02) -------------------------------
+        # The frame may have expired while the detector/selector ran, and the
+        # source session/geometry/epoch may have changed.  Neither may produce
+        # an actionable target.
+        now_final = _phase_now()
+        post_age = identity.age_s(now_final)
+        authority_reason = self._authority_mismatch(identity)
+        post_status = FrameStatus.OK
+        post_reason = ""
+        if authority_reason is not None:
+            post_status = FrameStatus.IDENTITY_CHANGED
+            post_reason = authority_reason
+        elif post_age > self.config.max_frame_age_s:
+            post_status = FrameStatus.STALE
+            post_reason = "frame_expired_during_inference"
+
+        target = selection.target
+        selection_status = selection.status
+        if post_status is not FrameStatus.OK:
+            if target is not None:
+                extra = dict(target.extra)
+                extra["post_inference_status"] = post_status.value
+                extra["post_inference_reason"] = post_reason
+                extra["post_inference_age_s"] = round(post_age, 6)
+                target = replace(
+                    target, status=SelectionStatus.HELD,
+                    reason=post_reason, abstain_reason=None,
+                    valid_until_mono=now_final,
+                    extra=extra)
+                selection_status = SelectionStatus.HELD
+            else:
+                selection_status = SelectionStatus.ABSTAINED
+
+        # Only a frame that passed every gate advances the pipeline frontier.
+        # A discarded/stale/out-of-order frame must not rewind it.
+        result_status = (post_status if post_status is not FrameStatus.OK
+                         else selector_status)
+        if result_status is FrameStatus.OK:
+            self._remember(identity)
         self.frames += 1
         if selector_status == FrameStatus.DUPLICATE:
             self.duplicates += 1
@@ -137,11 +195,16 @@ class FishPerception:
         live = (self.config.live if self.config.live is not None
                 else (not identity.replay and identity.time_valid))
         actionable = bool(
-            live and selector_status == FrameStatus.OK
-            and selection.target is not None
-            and selection.target.status == SelectionStatus.SELECTED
-            and selection.target.track_state == TrackState.CONFIRMED
-            and selection.target.observation_age_s <= self.config.max_frame_age_s)
+            result_status is FrameStatus.OK
+            and live
+            and selector_status == FrameStatus.OK
+            and target is not None
+            and target.status == SelectionStatus.SELECTED
+            and target.track_state == TrackState.CONFIRMED
+            and target.observation_age_s <= self.config.max_frame_age_s
+            and (target.valid_until_mono is None
+                 or target.valid_until_mono >= now_final)
+            and post_age <= self.config.max_frame_age_s)
         timings = {
             "detector_total": detect_ms,
             "tracker": track_ms,
@@ -151,9 +214,9 @@ class FishPerception:
                if k != "total_detector"},
         }
         result = PerceptionResult(
-            frame=identity, frame_status=selector_status, batch=batch,
-            tracks=track_update.tracks, target=selection.target,
-            selection_status=selection.status,
+            frame=identity, frame_status=result_status, batch=batch,
+            tracks=track_update.tracks, target=target,
+            selection_status=selection_status,
             selection_reason=selection.reason,
             abstain_reason=selection.abstain_reason,
             candidates=selection.candidates, timings_ms=timings,
@@ -162,7 +225,19 @@ class FishPerception:
                 "raw_detections": len(run.raw),
                 "valid_detections": len(valid),
                 "rejected_detections": len(rejected),
-                "frame_age_s": round(identity.age_s(now), 6),
+                "frame_age_s": round(post_age, 6),
+                "temporal": {
+                    "observation_mono": round(identity.decode_mono, 6),
+                    "processing_mono": round(now_final, 6),
+                    "age_before_inference_s": round(identity.age_s(now), 6),
+                    "age_after_inference_s": round(post_age, 6),
+                    "inference_ms": round(detect_ms, 4),
+                    "expired_during_inference":
+                        post_reason == "frame_expired_during_inference",
+                    "identity_rechecked": self.identity_provider is not None,
+                    "post_status": post_status.value,
+                    "post_reason": post_reason,
+                },
                 "tracker": track_update.as_dict(),
                 "selection": selection.as_dict(),
                 "detector_detail": run.detail,
@@ -185,6 +260,8 @@ class FishPerception:
             return FrameStatus.STREAM_NOT_LIVE
         if not identity.tracking_time_allowed:
             return FrameStatus.INVALID_TIME
+        if self._authority_mismatch(identity) is not None:
+            return FrameStatus.IDENTITY_CHANGED
         if identity.age_s(now) > self.config.max_frame_age_s:
             return FrameStatus.STALE
         same_identity = (self._last_identity_key == identity.identity_key)
@@ -228,9 +305,43 @@ class FishPerception:
             live=bool(live), actionable=False,
             diagnostics={"gated": True, "detail": detail or status.value,
                          "selection": selection.as_dict()})
-        self._remember(identity)
+        # A discarded frame must not advance the temporal frontier: doing so
+        # could hide an out-of-order frame or reintroduce an older identity.
         self._last_result = result
         return result
+
+    def _authority_mismatch(self, identity: FrameIdentity) -> str | None:
+        """Compare the frame with the current E01/E03 authority, if any.
+
+        ``identity_provider`` is optional: offline replay has no live source.
+        When it is configured, a missing/changed session, geometry or epoch
+        makes the result non-actionable instead of trusting a stale frame.
+        """
+        provider = self.identity_provider
+        if provider is None:
+            return None
+        try:
+            current = provider()
+        except Exception:  # noqa: BLE001 - unable to verify is not verified
+            return "identity_unverified"
+        if current is None:
+            return "identity_unavailable"
+        key = getattr(current, "identity_key", None)
+        if key is None and all(hasattr(current, attr) for attr in
+                               ("session_id", "geometry_id", "epoch_id")):
+            key = (current.session_id, current.geometry_id, current.epoch_id)
+        if isinstance(current, (tuple, list)) and len(current) >= 3:
+            key = tuple(str(v) for v in current[:3])
+        if key is None:
+            return "identity_unverified"
+        key = tuple(str(v) for v in key)
+        if key[0] != identity.session_id:
+            return "session_changed"
+        if key[1] != identity.geometry_id:
+            return "geometry_changed"
+        if key[2] != identity.epoch_id:
+            return "epoch_changed"
+        return None
 
     @property
     def last_result(self) -> PerceptionResult | None:

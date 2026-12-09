@@ -1,0 +1,368 @@
+{
+  "schema": "petit.p12.replay.v1",
+  "offline_only": true,
+  "tablet_used": false,
+  "game_used": false,
+  "source": {
+    "path": "/home/cesar/petit-automation/artifacts/burst/manual2",
+    "video": null,
+    "frames": 300,
+    "mode": "recorded",
+    "stride": 2,
+    "timestamps": "uniform",
+    "interval_ms": 125.0
+  },
+  "config": {
+    "controller": {
+      "max_attempts": 6,
+      "time_budget_s": 8.0,
+      "command_ttl_s": 0.45,
+      "observation_timeout_s": 0.9,
+      "recovery_grace_s": 0.9,
+      "max_target_age_s": 0.9,
+      "min_target_confidence": 0.35,
+      "min_stabilization_observations": 2,
+      "max_step_norm": 0.14,
+      "max_step_vector_norm": 0.16,
+      "min_step_norm": 0.018,
+      "probe_step_norm": 0.055,
+      "drag_duration_ms": 260,
+      "drag_zone_norm": [
+        0.3,
+        0.24,
+        0.78,
+        0.68
+      ],
+      "drag_origin_norm": [
+        0.55,
+        0.44
+      ],
+      "initial_gain_x": -1.0,
+      "initial_gain_y": -1.0,
+      "gain_alpha": 0.45,
+      "min_abs_gain": 0.18,
+      "max_abs_gain": 4.0,
+      "gain_min_command_norm": 0.025,
+      "gain_min_shift_norm": 0.004,
+      "progress_epsilon_norm": 0.008,
+      "progress_shift_epsilon_norm": 0.006,
+      "no_progress_patience": 2,
+      "opposite_patience": 2,
+      "opposite_min_shift_norm": 0.004,
+      "allowed_world_states": [
+        "free_confirmed",
+        "rod_equipped"
+      ],
+      "provisional": [
+        "initial_gain_x",
+        "initial_gain_y",
+        "drag_duration_ms",
+        "max_step_norm",
+        "probe_step_norm",
+        "drag_zone_norm",
+        "drag_origin_norm",
+        "observation_timeout_s",
+        "time_budget_s",
+        "recovery_grace_s",
+        "deadband_norm",
+        "desired_center_norm"
+      ]
+    },
+    "visual_space": {
+      "desired_center_norm": [
+        0.5,
+        0.57
+      ],
+      "deadband_norm": [
+        0.035,
+        0.03
+      ],
+      "exit_deadband_norm": [
+        0.07,
+        0.06
+      ],
+      "drag_zone_norm": [
+        0.3,
+        0.24,
+        0.78,
+        0.68
+      ],
+      "drag_origin_norm": [
+        0.55,
+        0.44
+      ],
+      "calibration": "provisional"
+    },
+    "motion": {
+      "work_width": 320,
+      "max_features": 220,
+      "feature_quality": 0.01,
+      "feature_min_distance": 6,
+      "min_features": 22,
+      "min_inliers": 12,
+      "min_inlier_ratio": 0.42,
+      "max_rmse_norm": 0.0035,
+      "fb_max_err_norm": 0.0045,
+      "lk_window": 21,
+      "lk_levels": 3,
+      "ransac_reproj_norm": 0.004,
+      "max_translation_norm": 0.45,
+      "max_rotation_rad": 0.06,
+      "max_scale_deviation": 0.08,
+      "model": "similarity",
+      "exclusion_norm": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+        ],
+        [
+          0.0,
+          0.92,
+          1.0,
+          1.0
+        ],
+        [
+          0.88,
+          0.0,
+          1.0,
+          0.95
+        ],
+        [
+          0.82,
+          0.72,
+          1.0,
+          0.94
+        ],
+        [
+          0.0,
+          0.66,
+          0.26,
+          1.0
+        ]
+      ],
+      "fish_exclusion_margin_norm": 0.02,
+      "reticle_exclusion_norm": 0.06,
+      "status": "provisional"
+    },
+    "virtual_actuator": {
+      "gain_x": -0.85,
+      "gain_y": -0.85,
+      "deadband_norm": 0.004,
+      "saturation_norm": 0.3,
+      "noise_norm": 0.0,
+      "max_delta_norm": 0.3,
+      "max_duration_ms": 800,
+      "min_duration_ms": 30,
+      "behavior": "normal",
+      "latency_ms": 0.0,
+      "calibration": "simulated_not_game_evidence"
+    },
+    "initial_offset": [
+      0.0,
+      0.0
+    ],
+    "latency_ms": 0.0,
+    "world_state": "free_confirmed",
+    "detections": "cache",
+    "model": null
+  },
+  "motion": {
+    "estimates": 299,
+    "valid": 299,
+    "unknown": 0,
+    "mean_quality": 0.9355,
+    "mean_processing_ms": 6.201,
+    "p95_processing_ms": 8.269,
+    "median_abs_dx_norm": 8.7e-05,
+    "mean_truth_error_norm": null
+  },
+  "tracker": {
+    "velocity_comparable_observations": 300,
+    "velocity_unavailable_observations": 0
+  },
+  "perception": {
+    "mean_total_ms": 0.246,
+    "p95_total_ms": 0.328
+  },
+  "controller": {
+    "final_state": "waiting_target",
+    "final_reason": null,
+    "actions": 0,
+    "action_reasons": {},
+    "abstentions": {},
+    "states": {},
+    "alignments": 0,
+    "losses": 0,
+    "attempts": 0,
+    "gain_estimate": [
+      -1.0,
+      -1.0
+    ],
+    "gain_evidence": 0,
+    "initial_residual_norm": null,
+    "final_residual_norm": null,
+    "transitions": []
+  },
+  "actuator": {
+    "backend": "virtual",
+    "device_used": false,
+    "stopped": false,
+    "stop_reason": "",
+    "busy": false,
+    "accepted": 0,
+    "rejected": 0,
+    "expired": 0,
+    "config": {
+      "gain_x": -0.85,
+      "gain_y": -0.85,
+      "deadband_norm": 0.004,
+      "saturation_norm": 0.3,
+      "noise_norm": 0.0,
+      "max_delta_norm": 0.3,
+      "max_duration_ms": 800,
+      "min_duration_ms": 30,
+      "behavior": "normal",
+      "latency_ms": 0.0,
+      "calibration": "simulated_not_game_evidence"
+    },
+    "supports": [
+      "drag"
+    ],
+    "movement_evidence": "none"
+  },
+  "handoff": {
+    "schema": "petit.p12.p14_handoff.v1",
+    "now_mono": 1037.375,
+    "state": "waiting_target",
+    "action": "wait_target",
+    "reason": "no_decision",
+    "target_id": null,
+    "fish_visible": false,
+    "visually_centered": false,
+    "potentially_reachable": "unknown",
+    "actually_reachable": "unknown",
+    "reticle_aligned": "unknown",
+    "observed_position_norm": null,
+    "estimated_position_norm": null,
+    "uncertainty_norm": null,
+    "residual_error_norm": null,
+    "residual_error_magnitude_norm": null,
+    "stability": "unknown",
+    "aim_roi_norm": null,
+    "alignment": null,
+    "identity": {},
+    "abstain_reason": null,
+    "calibration_pending": [
+      "touch_to_scene_gain_x",
+      "touch_to_scene_gain_y",
+      "camera_drag_active_zone",
+      "desired_marker_resting_region",
+      "cast_range_model",
+      "reticle_visual_position",
+      "angular_sensitivity"
+    ],
+    "parameters": {
+      "visual_space": {
+        "desired_center_norm": [
+          0.5,
+          0.57
+        ],
+        "deadband_norm": [
+          0.035,
+          0.03
+        ],
+        "exit_deadband_norm": [
+          0.07,
+          0.06
+        ],
+        "drag_zone_norm": [
+          0.3,
+          0.24,
+          0.78,
+          0.68
+        ],
+        "drag_origin_norm": [
+          0.55,
+          0.44
+        ],
+        "calibration": "provisional"
+      },
+      "controller": {
+        "max_attempts": 6,
+        "time_budget_s": 8.0,
+        "command_ttl_s": 0.45,
+        "observation_timeout_s": 0.9,
+        "recovery_grace_s": 0.9,
+        "max_target_age_s": 0.9,
+        "min_target_confidence": 0.35,
+        "min_stabilization_observations": 2,
+        "max_step_norm": 0.14,
+        "max_step_vector_norm": 0.16,
+        "min_step_norm": 0.018,
+        "probe_step_norm": 0.055,
+        "drag_duration_ms": 260,
+        "drag_zone_norm": [
+          0.3,
+          0.24,
+          0.78,
+          0.68
+        ],
+        "drag_origin_norm": [
+          0.55,
+          0.44
+        ],
+        "initial_gain_x": -1.0,
+        "initial_gain_y": -1.0,
+        "gain_alpha": 0.45,
+        "min_abs_gain": 0.18,
+        "max_abs_gain": 4.0,
+        "gain_min_command_norm": 0.025,
+        "gain_min_shift_norm": 0.004,
+        "progress_epsilon_norm": 0.008,
+        "progress_shift_epsilon_norm": 0.006,
+        "no_progress_patience": 2,
+        "opposite_patience": 2,
+        "opposite_min_shift_norm": 0.004,
+        "allowed_world_states": [
+          "free_confirmed",
+          "rod_equipped"
+        ],
+        "provisional": [
+          "initial_gain_x",
+          "initial_gain_y",
+          "drag_duration_ms",
+          "max_step_norm",
+          "probe_step_norm",
+          "drag_zone_norm",
+          "drag_origin_norm",
+          "observation_timeout_s",
+          "time_budget_s",
+          "recovery_grace_s",
+          "deadband_norm",
+          "desired_center_norm"
+        ]
+      },
+      "gain_estimate": [
+        -1.0,
+        -1.0
+      ],
+      "gain_evidence": 0,
+      "attempts": 0,
+      "state": "waiting_target"
+    },
+    "notes": [
+      "fish visible != visually centered != reachable",
+      "reticle alignment is unknown; no reticle detector used",
+      "P12 does not implement fine aiming or casting"
+    ]
+  },
+  "limitations": [
+    "controlled mode is an image transformation, not game evidence",
+    "recorded mode cannot prove the game rotates the camera",
+    "no physical calibration of touch-to-rotation gain",
+    "no reachability or reticle alignment is claimed"
+  ],
+  "timestamp": "2026-12-09T14:03:33-0600"
+}

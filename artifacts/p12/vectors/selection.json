@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "scenario": "single fish, live identity, virtual detector"
+  },
+  "steps": [
+    {
+      "expected": {
+        "actionable": false,
+        "frame_status": "ok",
+        "reason": "no_valid_candidate",
+        "selection_status": "abstained",
+        "target_id": null,
+        "target_status": null
+      },
+      "inputs": {
+        "bbox_norm": [
+          0.47,
+          0.465,
+          0.53,
+          0.535
+        ],
+        "confidence": 0.86,
+        "frame_id": "sel1",
+        "observation_mono": 1000.0
+      }
+    },
+    {
+      "expected": {
+        "actionable": true,
+        "frame_status": "ok",
+        "reason": "initial_best",
+        "selection_status": "selected",
+        "target_id": "trk-0001",
+        "target_status": "selected"
+      },
+      "inputs": {
+        "bbox_norm": [
+          0.49,
+          0.465,
+          0.55,
+          0.535
+        ],
+        "confidence": 0.86,
+        "frame_id": "sel2",
+        "observation_mono": 1000.1
+      }
+    },
+    {
+      "expected": {
+        "actionable": true,
+        "frame_status": "ok",
+        "reason": "maintain_stable",
+        "selection_status": "selected",
+        "target_id": "trk-0001",
+        "target_status": "selected"
+      },
+      "inputs": {
+        "bbox_norm": [
+          0.51,
+          0.465,
+          0.57,
+          0.535
+        ],
+        "confidence": 0.86,
+        "frame_id": "sel3",
+        "observation_mono": 1000.2
+      }
+    },
+    {
+      "expected": {
+        "actionable": true,
+        "frame_status": "ok",
+        "reason": "maintain_stable",
+        "selection_status": "selected",
+        "target_id": "trk-0001",
+        "target_status": "selected"
+      },
+      "inputs": {
+        "bbox_norm": [
+          0.57,
+          0.485,
+          0.63,
+          0.555
+        ],
+        "confidence": 0.86,
+        "frame_id": "sel4",
+        "observation_mono": 1000.3
+      }
+    },
+    {
+      "expected": {
+        "actionable": true,
+        "frame_status": "ok",
+        "reason": "maintain_stable",
+        "selection_status": "selected",
+        "target_id": "trk-0001",
+        "target_status": "selected"
+      },
+      "inputs": {
+        "bbox_norm": [
+          0.57,
+          0.485,
+          0.63,
+          0.555
+        ],
+        "confidence": 0.86,
+        "frame_id": "sel5",
+        "observation_mono": 1000.4
+      }
+    }
+  ]
+}

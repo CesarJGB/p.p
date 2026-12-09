@@ -1,0 +1,211 @@
+{
+  "files": {
+    "motion.json": "motion.json",
+    "orientation.json": "orientation.json",
+    "selection.json": "selection.json",
+    "tracking.json": "tracking.json",
+    "visual_error.json": "visual_error.json"
+  },
+  "game_used": false,
+  "offline_only": true,
+  "policies": {
+    "controller": {
+      "allowed_world_states": [
+        "free_confirmed",
+        "rod_equipped"
+      ],
+      "command_ttl_s": 0.45,
+      "drag_duration_ms": 260,
+      "drag_origin_norm": [
+        0.55,
+        0.44
+      ],
+      "drag_zone_norm": [
+        0.3,
+        0.24,
+        0.78,
+        0.68
+      ],
+      "gain_alpha": 0.45,
+      "gain_min_command_norm": 0.025,
+      "gain_min_shift_norm": 0.004,
+      "initial_gain_x": -1.0,
+      "initial_gain_y": -1.0,
+      "max_abs_gain": 4.0,
+      "max_attempts": 6,
+      "max_step_norm": 0.14,
+      "max_step_vector_norm": 0.16,
+      "max_target_age_s": 0.9,
+      "min_abs_gain": 0.18,
+      "min_stabilization_observations": 2,
+      "min_step_norm": 0.018,
+      "min_target_confidence": 0.35,
+      "no_progress_patience": 2,
+      "observation_timeout_s": 0.9,
+      "opposite_min_shift_norm": 0.004,
+      "opposite_patience": 2,
+      "probe_step_norm": 0.055,
+      "progress_epsilon_norm": 0.008,
+      "progress_shift_epsilon_norm": 0.006,
+      "provisional": [
+        "initial_gain_x",
+        "initial_gain_y",
+        "drag_duration_ms",
+        "max_step_norm",
+        "probe_step_norm",
+        "drag_zone_norm",
+        "drag_origin_norm",
+        "observation_timeout_s",
+        "time_budget_s",
+        "recovery_grace_s",
+        "deadband_norm",
+        "desired_center_norm"
+      ],
+      "recovery_grace_s": 0.9,
+      "time_budget_s": 8.0
+    },
+    "motion": {
+      "exclusion_norm": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.08
+        ],
+        [
+          0.0,
+          0.92,
+          1.0,
+          1.0
+        ],
+        [
+          0.88,
+          0.0,
+          1.0,
+          0.95
+        ],
+        [
+          0.82,
+          0.72,
+          1.0,
+          0.94
+        ],
+        [
+          0.0,
+          0.66,
+          0.26,
+          1.0
+        ]
+      ],
+      "fb_max_err_norm": 0.0045,
+      "feature_min_distance": 6,
+      "feature_quality": 0.01,
+      "fish_exclusion_margin_norm": 0.02,
+      "lk_levels": 3,
+      "lk_window": 21,
+      "max_features": 220,
+      "max_rmse_norm": 0.0035,
+      "max_rotation_rad": 0.06,
+      "max_scale_deviation": 0.08,
+      "max_translation_norm": 0.45,
+      "min_features": 22,
+      "min_inlier_ratio": 0.42,
+      "min_inliers": 12,
+      "model": "similarity",
+      "ransac_reproj_norm": 0.004,
+      "reticle_exclusion_norm": 0.06,
+      "status": "provisional",
+      "work_width": 320
+    },
+    "selector": {
+      "aim_zone_center": [
+        0.5,
+        0.57
+      ],
+      "aim_zone_sigma": [
+        0.3,
+        0.28
+      ],
+      "max_observation_age_s": 1.0,
+      "max_uncertainty_norm": 0.22,
+      "min_confidence": 0.35,
+      "min_hits": 2,
+      "min_target_score": 0.38,
+      "min_track_quality": 0.28,
+      "release_grace_s": 0.85,
+      "switch_cooldown_s": 1.2,
+      "switch_margin": 0.07,
+      "switch_persist_s": 0.55,
+      "weights": {
+        "aim_zone": 0.15,
+        "confidence": 0.25,
+        "low_risk": 0.08,
+        "motion": 0.06,
+        "quality": 0.18,
+        "stability": 0.18,
+        "visibility": 0.1
+      }
+    },
+    "tracker": {
+      "base_gate_norm": 0.055,
+      "bbox_alpha": 0.45,
+      "class_switch_penalty": 0.12,
+      "confidence_alpha": 0.4,
+      "confirm_hits": 2,
+      "iou_gate": 0.18,
+      "lost_gate_scale": 1.8,
+      "max_association_prediction_s": 0.2,
+      "max_gate_norm": 0.24,
+      "max_lost_s": 1.2,
+      "max_speed_norm_s": 2.0,
+      "max_tentative_age_s": 0.8,
+      "max_tracks": 16,
+      "max_uncertainty_norm": 0.35,
+      "min_detection_confidence": 0.2,
+      "min_motion_dt_s": 0.08,
+      "prediction_horizon_s": 0.25,
+      "speed_gate_norm_s": 0.7,
+      "uncertainty_base_norm": 0.006,
+      "uncertainty_growth_norm_s": 0.075,
+      "velocity_alpha": 0.55
+    },
+    "visual_space": {
+      "calibration": "provisional",
+      "deadband_norm": [
+        0.035,
+        0.03
+      ],
+      "desired_center_norm": [
+        0.5,
+        0.57
+      ],
+      "drag_origin_norm": [
+        0.55,
+        0.44
+      ],
+      "drag_zone_norm": [
+        0.3,
+        0.24,
+        0.78,
+        0.68
+      ],
+      "exit_deadband_norm": [
+        0.07,
+        0.06
+      ]
+    }
+  },
+  "policy_digest": "4ec52b69d5097754f999b82a87fb56e1d8dabcda79b24ca8bd7bc4b3cbbacc0a",
+  "purpose": "cross-language equivalence reference, not accuracy evidence",
+  "rounding": 6,
+  "schema": "petit.p12.vectors.v1",
+  "tablet_used": false,
+  "timestamp": "2026-12-09T14:02:56-0600",
+  "tolerances": {
+    "decision_command_abs": 1e-05,
+    "float_abs": 1e-05,
+    "state_action_reason": "exact",
+    "velocity_norm_s_abs": 0.0001
+  },
+  "version": 1
+}

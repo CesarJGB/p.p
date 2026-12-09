@@ -40,6 +40,48 @@ class Evidence(StrEnum):
     UNKNOWN = "unknown"
 
 
+@dataclass(frozen=True)
+class CameraMotionHint:
+    """Background displacement between two frames, supplied by P12.
+
+    ``dx_norm``/``dy_norm`` describe how the *background* apparent position
+    moved from the previous frame to the current one, in normalised frame
+    coordinates.  They are a frame-difference estimate, not a physical camera
+    angle.  ``status`` is ``valid`` when the estimator had enough inliers,
+    ``degraded`` when it is usable but weak, and ``unknown`` when the caller
+    explicitly has no trustworthy estimate.
+
+    ``None`` passed to the tracker means "the caller did not ask for camera
+    compensation" (legacy P11 behaviour).  A hint with ``unknown`` status means
+    "the caller asked, and no trustworthy estimate exists": the tracker then
+    keeps positions but must not update fish velocity from that interval.
+    """
+
+    dx_norm: float = 0.0
+    dy_norm: float = 0.0
+    quality: float = 0.0
+    status: str = "unknown"
+    model: str = "none"
+    #: Observation interval this displacement refers to.  ``0`` means the
+    #: caller did not state it (legacy); a positive value lets the tracker
+    #: reject compensation across a longer multi-frame gap.
+    interval_s: float = 0.0
+
+    @property
+    def comparable(self) -> bool:
+        return self.status in ("valid", "degraded")
+
+    @classmethod
+    def unknown(cls, *, model: str = "none") -> "CameraMotionHint":
+        return cls(status="unknown", model=model)
+
+    def as_dict(self) -> dict:
+        return {"dx_norm": _r(self.dx_norm), "dy_norm": _r(self.dy_norm),
+                "quality": _r(self.quality, 4), "status": self.status,
+                "model": self.model, "interval_s": _r(self.interval_s),
+                "comparable": self.comparable}
+
+
 class DetectionValidity(StrEnum):
     VALID = "valid"
     REJECTED = "rejected"
@@ -53,6 +95,7 @@ class FrameStatus(StrEnum):
     INVALID_TIME = "invalid_time"
     INVALID_GEOMETRY = "invalid_geometry"
     STREAM_NOT_LIVE = "stream_not_live"
+    IDENTITY_CHANGED = "identity_changed"
     DETECTOR_ERROR = "detector_error"
 
 
@@ -418,6 +461,7 @@ class TrackSnapshot:
     observation_age_s: float
     track_age_s: float
     reacquired: bool = False
+    velocity_comparable: bool = True
     evidence: Evidence = Evidence.OBSERVED
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -451,6 +495,7 @@ class TrackSnapshot:
             "observation_age_s": _r(self.observation_age_s, 6),
             "track_age_s": _r(self.track_age_s, 6),
             "reacquired": self.reacquired,
+            "velocity_comparable": self.velocity_comparable,
             "evidence": self.evidence.value,
             "extra": self.extra,
         }
@@ -580,3 +625,67 @@ class PerceptionResult:
             "actionable": self.actionable,
             "diagnostics": self.diagnostics,
         }
+
+    # -- temporal integrity ------------------------------------------------
+    def freshness(self, now_mono: float, *,
+                  max_age_s: float | None = None) -> dict:
+        """Age of this result's frame and target at an arbitrary instant."""
+        limit = (DEFAULT_MAX_FRAME_AGE_S if max_age_s is None
+                 else float(max_age_s))
+        frame_age = self.frame.age_s(now_mono)
+        target_age = None
+        target_valid = None
+        if self.target is not None:
+            if self.target.valid_until_mono is not None:
+                target_age = max(0.0, float(now_mono)
+                                 - (self.target.valid_until_mono - limit))
+                target_valid = float(now_mono) <= self.target.valid_until_mono
+            else:
+                target_age = self.target.observation_age_s + max(
+                    0.0, float(now_mono) - self.frame.decode_mono)
+        return {"frame_age_s": frame_age,
+                "frame_fresh": frame_age <= limit,
+                "target_age_s": target_age,
+                "target_valid": target_valid,
+                "max_age_s": limit,
+                "age_reference": "observation_time"}
+
+    def actionable_at(self, now_mono: float, *,
+                      session_id: str | None = None,
+                      geometry_id: str | None = None,
+                      epoch_id: str | None = None,
+                      max_age_s: float | None = None) -> tuple[bool, str]:
+        """Re-check actionability at consumption time.
+
+        The pipeline already marks a slow inference as non-actionable, but a
+        consumer may hold the result for a while.  This method re-evaluates the
+        frame/target age and, when supplied, the current session/geometry/epoch
+        identity.  It never promotes a non-actionable result.
+        """
+        limit = (DEFAULT_MAX_FRAME_AGE_S if max_age_s is None
+                 else float(max_age_s))
+        if not self.actionable:
+            return False, "result_not_actionable"
+        if not self.frame.tracking_time_allowed:
+            return False, "frame_time_invalid"
+        if session_id is not None and self.frame.session_id != session_id:
+            return False, "session_changed"
+        if geometry_id is not None and self.frame.geometry_id != geometry_id:
+            return False, "geometry_changed"
+        if epoch_id is not None and self.frame.epoch_id != epoch_id:
+            return False, "epoch_changed"
+        if self.frame.age_s(now_mono) > limit:
+            return False, "frame_stale"
+        target = self.target
+        if target is None:
+            return False, "no_target"
+        if target.status != SelectionStatus.SELECTED:
+            return False, f"target_{target.status.value}"
+        if target.track_state != TrackState.CONFIRMED:
+            return False, f"track_{target.track_state.value}"
+        if (target.valid_until_mono is not None
+                and float(now_mono) > target.valid_until_mono):
+            return False, "target_expired"
+        if target.observation_age_s > limit:
+            return False, "observation_too_old"
+        return True, "ok"

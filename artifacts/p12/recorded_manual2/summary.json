@@ -6,7 +6,7 @@
   "source": {
     "path": "/home/cesar/petit-automation/artifacts/burst/manual2",
     "video": null,
-    "frames": 4,
+    "frames": 12,
     "mode": "recorded",
     "stride": 1,
     "timestamps": "uniform",
@@ -22,6 +22,11 @@
       "max_target_age_s": 0.9,
       "min_target_confidence": 0.35,
       "min_stabilization_observations": 2,
+      "require_capture_evidence": true,
+      "capture_to_decode_bound_s": null,
+      "min_post_action_evidence_s": 0.02,
+      "max_handoff_age_s": 0.9,
+      "handoff_alignment_max_age_s": 0.9,
       "max_step_norm": 0.14,
       "max_step_vector_norm": 0.16,
       "min_step_norm": 0.018,
@@ -65,7 +70,11 @@
         "time_budget_s",
         "recovery_grace_s",
         "deadband_norm",
-        "desired_center_norm"
+        "desired_center_norm",
+        "capture_to_decode_bound_s",
+        "min_post_action_evidence_s",
+        "max_handoff_age_s",
+        "handoff_alignment_max_age_s"
       ]
     },
     "visual_space": {
@@ -169,48 +178,49 @@
     "model": null
   },
   "motion": {
-    "estimates": 3,
-    "valid": 3,
+    "estimates": 11,
+    "valid": 11,
     "unknown": 0,
-    "mean_quality": 0.9906,
-    "mean_processing_ms": 9.946,
-    "p95_processing_ms": 14.986,
-    "median_abs_dx_norm": 7.8e-05,
+    "mean_quality": 0.9818,
+    "mean_processing_ms": 8.203,
+    "p95_processing_ms": 21.06,
+    "median_abs_dx_norm": 5.8e-05,
     "mean_truth_error_norm": null
   },
   "tracker": {
-    "velocity_comparable_observations": 4,
+    "velocity_comparable_observations": 12,
     "velocity_unavailable_observations": 0
   },
   "perception": {
-    "mean_total_ms": 0.308,
-    "p95_total_ms": 0.351
+    "mean_total_ms": 0.264,
+    "p95_total_ms": 0.295
   },
   "controller": {
     "final_state": "abstained",
-    "final_reason": "no_progress",
-    "actions": 2,
+    "final_reason": "observation_timeout",
+    "actions": 1,
     "action_reasons": {
-      "probe_unverified_gain": 2
+      "probe_unverified_gain": 1
     },
     "abstentions": {
-      "no_progress": 1
+      "observation_timeout": 1
     },
     "states": {
       "waiting_target": 1,
-      "correction_ready": 2,
+      "correction_ready": 1,
+      "awaiting_observation": 9,
       "abstained": 1
     },
     "alignments": 0,
     "losses": 0,
-    "attempts": 2,
+    "attempts": 1,
     "gain_estimate": [
       -1.0,
       -1.0
     ],
     "gain_evidence": 0,
     "initial_residual_norm": 0.3356514541086482,
-    "final_residual_norm": 0.3394585963361364,
+    "final_residual_norm": 0.3526880356012236,
     "transitions": [
       {
         "from": "waiting_target",
@@ -239,50 +249,14 @@
       {
         "from": "action_pending",
         "to": "awaiting_observation",
-        "reason": "waiting_for_new_observation",
+        "reason": "waiting_for_finished_gesture",
         "at_mono": 1000.125
       },
       {
         "from": "awaiting_observation",
-        "to": "reevaluating",
-        "reason": "new_observation_after_action",
-        "at_mono": 1000.25
-      },
-      {
-        "from": "reevaluating",
-        "to": "evaluating",
-        "reason": "evaluating_visual_error",
-        "at_mono": 1000.25
-      },
-      {
-        "from": "evaluating",
-        "to": "correction_ready",
-        "reason": "correction_proposed",
-        "at_mono": 1000.25
-      },
-      {
-        "from": "correction_ready",
-        "to": "action_pending",
-        "reason": "action_sent",
-        "at_mono": 1000.25
-      },
-      {
-        "from": "action_pending",
-        "to": "awaiting_observation",
-        "reason": "waiting_for_new_observation",
-        "at_mono": 1000.25
-      },
-      {
-        "from": "awaiting_observation",
-        "to": "reevaluating",
-        "reason": "new_observation_after_action",
-        "at_mono": 1000.375
-      },
-      {
-        "from": "reevaluating",
         "to": "abstained",
-        "reason": "no_progress",
-        "at_mono": 1000.375
+        "reason": "observation_timeout",
+        "at_mono": 1001.375
       }
     ]
   },
@@ -292,7 +266,7 @@
     "stopped": false,
     "stop_reason": "",
     "busy": false,
-    "accepted": 2,
+    "accepted": 1,
     "rejected": 0,
     "expired": 0,
     "config": {
@@ -315,43 +289,44 @@
   },
   "handoff": {
     "schema": "petit.p12.p14_handoff.v1",
-    "now_mono": 1000.375,
+    "now_mono": 1001.375,
     "state": "abstained",
     "action": "abstain",
-    "reason": "no_progress",
+    "reason": "observation_timeout",
     "target_id": "trk-0001",
-    "fish_visible": true,
+    "fish_visible": false,
     "visually_centered": false,
     "potentially_reachable": "unknown",
     "actually_reachable": "unknown",
     "reticle_aligned": "unknown",
-    "observed_position_norm": [
-      0.773305,
-      0.368663
-    ],
-    "estimated_position_norm": [
-      0.775391,
-      0.366975
-    ],
-    "uncertainty_norm": 0.006679,
-    "residual_error_norm": [
-      0.273305,
-      -0.201337
-    ],
-    "residual_error_magnitude_norm": 0.339459,
-    "stability": "unstable",
+    "available": false,
+    "available_at_consumption": false,
+    "unavailable_reason": "state_abstained",
+    "can_enable_aiming": false,
+    "available_until_mono": 1002.275,
+    "observed_position_norm": null,
+    "estimated_position_norm": null,
+    "uncertainty_norm": null,
+    "residual_error_norm": null,
+    "residual_error_magnitude_norm": null,
+    "stability": "unknown",
     "aim_roi_norm": [
-      0.743305,
-      0.317851,
-      0.803305,
-      0.419474
+      0.746522,
+      0.301855,
+      0.806522,
+      0.400312
     ],
-    "alignment": {
+    "alignment": null,
+    "alignment_evidence_status": "historical",
+    "alignment_valid_until_mono": null,
+    "alignment_frame_id": null,
+    "alignment_frame_seq": null,
+    "historical_alignment": {
       "status": "not_aligned",
-      "residual_norm": 0.338017,
+      "residual_norm": 0.335651,
       "residual_vector_norm": [
-        0.272145,
-        -0.200481
+        0.270595,
+        -0.198595
       ],
       "consecutive_within": 0,
       "required_consecutive": 2,
@@ -364,17 +339,30 @@
       "note": "configured aim region; reticle position not visually confirmed; reachability unknown"
     },
     "identity": {
-      "frame_id": "manual2:3:m_003",
-      "seq": 3,
+      "frame_id": "manual2:11:m_011",
+      "seq": 11,
       "session_id": "p12-replay",
       "geometry_id": "1024x640",
       "epoch_id": "p12-replay:e1",
-      "decode_mono": 1000.375,
+      "decode_mono": 1001.375,
+      "capture_mono": null,
+      "capture_time_source": "unknown",
       "temporal_provenance": "replay_clock",
-      "observation_age_s": 0.000114,
-      "valid_until_mono": 1001.375
+      "observation_age_s": 0.0,
+      "valid_until_mono": 1002.375
     },
-    "abstain_reason": "no_progress",
+    "identity_key": [
+      "p12-replay",
+      "1024x640",
+      "p12-replay:e1"
+    ],
+    "session_id": "p12-replay",
+    "geometry_id": "1024x640",
+    "epoch_id": "p12-replay:e1",
+    "observation_mono": 1001.375,
+    "target_observation_mono": null,
+    "target_valid_until_mono": null,
+    "abstain_reason": "observation_timeout",
     "calibration_pending": [
       "touch_to_scene_gain_x",
       "touch_to_scene_gain_y",
@@ -419,6 +407,11 @@
         "max_target_age_s": 0.9,
         "min_target_confidence": 0.35,
         "min_stabilization_observations": 2,
+        "require_capture_evidence": true,
+        "capture_to_decode_bound_s": null,
+        "min_post_action_evidence_s": 0.02,
+        "max_handoff_age_s": 0.9,
+        "handoff_alignment_max_age_s": 0.9,
         "max_step_norm": 0.14,
         "max_step_vector_norm": 0.16,
         "min_step_norm": 0.018,
@@ -462,7 +455,11 @@
           "time_budget_s",
           "recovery_grace_s",
           "deadband_norm",
-          "desired_center_norm"
+          "desired_center_norm",
+          "capture_to_decode_bound_s",
+          "min_post_action_evidence_s",
+          "max_handoff_age_s",
+          "handoff_alignment_max_age_s"
         ]
       },
       "gain_estimate": [
@@ -470,14 +467,77 @@
         -1.0
       ],
       "gain_evidence": 0,
-      "attempts": 2,
-      "state": "abstained"
+      "attempts": 1,
+      "state": "abstained",
+      "action_timeline": {
+        "command_id": "cam-0001",
+        "phase": "finished",
+        "proposed_mono": 1000.125,
+        "sent_mono": 1000.125,
+        "accepted_mono": 1000.125,
+        "started_mono": 1000.125,
+        "finished_mono": 1000.385,
+        "terminal_status": "executed",
+        "finish_known": true,
+        "active": false,
+        "terminal": true,
+        "completed_with_contact": true,
+        "source": "virtual"
+      },
+      "response_admissions": [
+        {
+          "admitted": false,
+          "reason": "capture_time_unverified",
+          "frame_id": "manual2:7:m_007",
+          "frame_seq": 7,
+          "decode_mono": 1000.875,
+          "finished_mono": 1000.385,
+          "capture_mono": null,
+          "evidence": "unknown",
+          "offset_s": null
+        },
+        {
+          "admitted": false,
+          "reason": "capture_time_unverified",
+          "frame_id": "manual2:8:m_008",
+          "frame_seq": 8,
+          "decode_mono": 1001.0,
+          "finished_mono": 1000.385,
+          "capture_mono": null,
+          "evidence": "unknown",
+          "offset_s": null
+        },
+        {
+          "admitted": false,
+          "reason": "capture_time_unverified",
+          "frame_id": "manual2:9:m_009",
+          "frame_seq": 9,
+          "decode_mono": 1001.125,
+          "finished_mono": 1000.385,
+          "capture_mono": null,
+          "evidence": "unknown",
+          "offset_s": null
+        },
+        {
+          "admitted": false,
+          "reason": "capture_time_unverified",
+          "frame_id": "manual2:10:m_010",
+          "frame_seq": 10,
+          "decode_mono": 1001.25,
+          "finished_mono": 1000.385,
+          "capture_mono": null,
+          "evidence": "unknown",
+          "offset_s": null
+        }
+      ]
     },
     "notes": [
       "fish visible != visually centered != reachable",
       "reticle alignment is unknown; no reticle detector used",
-      "P12 does not implement fine aiming or casting"
-    ]
+      "P12 does not implement fine aiming or casting",
+      "availability and alignment are re-evaluated at consumption"
+    ],
+    "handoff_id": "p12:trk-0001:11"
   },
   "limitations": [
     "controlled mode is an image transformation, not game evidence",
@@ -485,5 +545,5 @@
     "no physical calibration of touch-to-rotation gain",
     "no reachability or reticle alignment is claimed"
   ],
-  "timestamp": "2026-12-09T14:03:04-0600"
+  "timestamp": "2026-12-09T14:55:04-0600"
 }

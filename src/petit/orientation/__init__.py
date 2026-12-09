@@ -13,10 +13,11 @@ No module here imports scrcpy, ADB, E04 or OpenCV at package import time
 from .actuator import (DragActuator, VirtualDragActuator, VirtualDragConfig,
                        validate_command)
 from .controller import OrientationConfig, OrientationController
-from .types import (AlignmentEvidence, CameraMotionEstimate, DragCommand,
-                    DragExecutionResult, DragStatus, MotionStatus,
-                    OrientationAction, OrientationDecision, OrientationState,
-                    P14Handoff, VisualSpace, aim_roi)
+from .types import (ActionPhase, ActionTimeline, AlignmentEvidence,
+                    CameraMotionEstimate, DragCommand, DragExecutionResult,
+                    DragStatus, MotionStatus, OrientationAction,
+                    OrientationDecision, OrientationState, P14Handoff,
+                    ResponseAdmission, VisualSpace, aim_roi)
 
 _MOTION_EXPORTS = frozenset({
     "CameraMotionConfig", "estimate_camera_motion", "motion_summary",
@@ -35,11 +36,13 @@ def __getattr__(name: str):
 
 
 __all__ = [
-    "AlignmentEvidence", "CameraMotionConfig", "CameraMotionEstimate",
+    "ActionPhase", "ActionTimeline", "AlignmentEvidence",
+    "CameraMotionConfig", "CameraMotionEstimate",
     "DragActuator", "DragCommand", "DragExecutionResult", "DragStatus",
     "MotionStatus", "OrientationAction", "OrientationConfig",
     "OrientationController", "OrientationDecision", "OrientationState",
-    "P14Handoff", "VirtualDragActuator", "VirtualDragConfig", "VisualSpace",
+    "P14Handoff", "ResponseAdmission", "VirtualDragActuator",
+    "VirtualDragConfig", "VisualSpace",
     "aim_roi", "estimate_camera_motion", "motion_summary", "shift_frame",
     "validate_command",
 ]

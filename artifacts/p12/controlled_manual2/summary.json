@@ -22,6 +22,11 @@
       "max_target_age_s": 0.9,
       "min_target_confidence": 0.35,
       "min_stabilization_observations": 2,
+      "require_capture_evidence": true,
+      "capture_to_decode_bound_s": null,
+      "min_post_action_evidence_s": 0.02,
+      "max_handoff_age_s": 0.9,
+      "handoff_alignment_max_age_s": 0.9,
       "max_step_norm": 0.14,
       "max_step_vector_norm": 0.16,
       "min_step_norm": 0.018,
@@ -65,7 +70,11 @@
         "time_budget_s",
         "recovery_grace_s",
         "deadband_norm",
-        "desired_center_norm"
+        "desired_center_norm",
+        "capture_to_decode_bound_s",
+        "min_post_action_evidence_s",
+        "max_handoff_age_s",
+        "handoff_alignment_max_age_s"
       ]
     },
     "visual_space": {
@@ -172,45 +181,46 @@
     "estimates": 79,
     "valid": 79,
     "unknown": 0,
-    "mean_quality": 0.952,
-    "mean_processing_ms": 6.462,
-    "p95_processing_ms": 7.94,
-    "median_abs_dx_norm": 0.000214,
-    "mean_truth_error_norm": 0.000591
+    "mean_quality": 0.9476,
+    "mean_processing_ms": 5.777,
+    "p95_processing_ms": 7.057,
+    "median_abs_dx_norm": 0.00023,
+    "mean_truth_error_norm": 0.000558
   },
   "tracker": {
     "velocity_comparable_observations": 80,
     "velocity_unavailable_observations": 0
   },
   "perception": {
-    "mean_total_ms": 0.263,
-    "p95_total_ms": 0.338
+    "mean_total_ms": 0.266,
+    "p95_total_ms": 0.37
   },
   "controller": {
     "final_state": "aligned",
-    "final_reason": "aligned_hysteresis",
-    "actions": 3,
+    "final_reason": "aligned_stable",
+    "actions": 4,
     "action_reasons": {
-      "probe_unverified_gain": 1,
-      "proportional_correction": 2
+      "probe_unverified_gain": 4
     },
     "abstentions": {},
     "states": {
       "waiting_target": 1,
-      "correction_ready": 3,
+      "correction_ready": 4,
+      "awaiting_observation": 8,
+      "reevaluating": 4,
       "evaluating": 2,
-      "aligned": 74
+      "aligned": 61
     },
-    "alignments": 74,
+    "alignments": 61,
     "losses": 0,
     "attempts": 0,
     "gain_estimate": [
-      -0.8928,
-      -0.8787
+      -1.0,
+      -1.0
     ],
-    "gain_evidence": 5,
+    "gain_evidence": 0,
     "initial_residual_norm": 0.15576985794835274,
-    "final_residual_norm": 0.03690277817733344,
+    "final_residual_norm": 0.026533430546487508,
     "transitions": [
       {
         "from": "waiting_target",
@@ -239,98 +249,128 @@
       {
         "from": "action_pending",
         "to": "awaiting_observation",
-        "reason": "waiting_for_new_observation",
+        "reason": "waiting_for_finished_gesture",
         "at_mono": 1000.125
       },
       {
         "from": "awaiting_observation",
         "to": "reevaluating",
-        "reason": "new_observation_after_action",
-        "at_mono": 1000.25
+        "reason": "accredited_post_action_observation",
+        "at_mono": 1000.5
       },
       {
         "from": "reevaluating",
         "to": "evaluating",
         "reason": "evaluating_visual_error",
-        "at_mono": 1000.25
+        "at_mono": 1000.625
       },
       {
         "from": "evaluating",
         "to": "correction_ready",
         "reason": "correction_proposed",
-        "at_mono": 1000.25
+        "at_mono": 1000.625
       },
       {
         "from": "correction_ready",
         "to": "action_pending",
         "reason": "action_sent",
-        "at_mono": 1000.25
+        "at_mono": 1000.625
       },
       {
         "from": "action_pending",
         "to": "awaiting_observation",
-        "reason": "waiting_for_new_observation",
-        "at_mono": 1000.25
+        "reason": "waiting_for_finished_gesture",
+        "at_mono": 1000.625
       },
       {
         "from": "awaiting_observation",
         "to": "reevaluating",
-        "reason": "new_observation_after_action",
-        "at_mono": 1000.375
+        "reason": "accredited_post_action_observation",
+        "at_mono": 1001.0
+      },
+      {
+        "from": "reevaluating",
+        "to": "evaluating",
+        "reason": "evaluating_visual_error",
+        "at_mono": 1001.125
+      },
+      {
+        "from": "evaluating",
+        "to": "correction_ready",
+        "reason": "correction_proposed",
+        "at_mono": 1001.125
+      },
+      {
+        "from": "correction_ready",
+        "to": "action_pending",
+        "reason": "action_sent",
+        "at_mono": 1001.125
+      },
+      {
+        "from": "action_pending",
+        "to": "awaiting_observation",
+        "reason": "waiting_for_finished_gesture",
+        "at_mono": 1001.125
+      },
+      {
+        "from": "awaiting_observation",
+        "to": "reevaluating",
+        "reason": "accredited_post_action_observation",
+        "at_mono": 1001.5
       },
       {
         "from": "reevaluating",
         "to": "evaluating",
         "reason": "alignment_candidate",
-        "at_mono": 1000.375
+        "at_mono": 1001.625
       },
       {
         "from": "evaluating",
         "to": "aligned",
         "reason": "alignment_stabilized",
-        "at_mono": 1000.5
+        "at_mono": 1001.75
       },
       {
         "from": "aligned",
         "to": "evaluating",
         "reason": "left_alignment_band",
-        "at_mono": 1005.5
+        "at_mono": 1005.625
       },
       {
         "from": "evaluating",
         "to": "correction_ready",
         "reason": "correction_proposed",
-        "at_mono": 1005.5
+        "at_mono": 1005.625
       },
       {
         "from": "correction_ready",
         "to": "action_pending",
         "reason": "action_sent",
-        "at_mono": 1005.5
+        "at_mono": 1005.625
       },
       {
         "from": "action_pending",
         "to": "awaiting_observation",
-        "reason": "waiting_for_new_observation",
-        "at_mono": 1005.5
+        "reason": "waiting_for_finished_gesture",
+        "at_mono": 1005.625
       },
       {
         "from": "awaiting_observation",
         "to": "reevaluating",
-        "reason": "new_observation_after_action",
-        "at_mono": 1005.625
+        "reason": "accredited_post_action_observation",
+        "at_mono": 1006.0
       },
       {
         "from": "reevaluating",
         "to": "evaluating",
         "reason": "alignment_candidate",
-        "at_mono": 1005.625
+        "at_mono": 1006.125
       },
       {
         "from": "evaluating",
         "to": "aligned",
         "reason": "alignment_stabilized",
-        "at_mono": 1005.75
+        "at_mono": 1006.25
       }
     ]
   },
@@ -340,7 +380,7 @@
     "stopped": false,
     "stop_reason": "",
     "busy": false,
-    "accepted": 3,
+    "accepted": 4,
     "rejected": 0,
     "expired": 0,
     "config": {
@@ -366,51 +406,61 @@
     "now_mono": 1009.875,
     "state": "aligned",
     "action": "aligned",
-    "reason": "aligned_hysteresis",
+    "reason": "aligned_stable",
     "target_id": "trk-0001",
     "fish_visible": true,
-    "visually_centered": false,
+    "visually_centered": true,
     "potentially_reachable": "unknown",
     "actually_reachable": "unknown",
     "reticle_aligned": "unknown",
+    "available": true,
+    "available_at_consumption": true,
+    "unavailable_reason": null,
+    "can_enable_aiming": true,
+    "available_until_mono": 1010.775,
     "observed_position_norm": [
-      0.509844,
-      0.534434
+      0.507603,
+      0.544579
     ],
     "estimated_position_norm": [
-      0.512346,
-      0.533028
+      0.509898,
+      0.54325
     ],
-    "uncertainty_norm": 0.006726,
+    "uncertainty_norm": 0.00667,
     "residual_error_norm": [
-      0.009844,
-      -0.035566
+      0.007603,
+      -0.025421
     ],
-    "residual_error_magnitude_norm": 0.036903,
+    "residual_error_magnitude_norm": 0.026533,
     "stability": "stable",
     "aim_roi_norm": [
-      0.479844,
-      0.481135,
-      0.539844,
-      0.587734
+      0.477603,
+      0.49128,
+      0.537603,
+      0.597879
     ],
     "alignment": {
-      "status": "estimated_hysteresis",
-      "residual_norm": 0.036903,
+      "status": "estimated",
+      "residual_norm": 0.026533,
       "residual_vector_norm": [
-        0.009844,
-        -0.035566
+        0.007603,
+        -0.025421
       ],
       "consecutive_within": 2,
       "required_consecutive": 2,
-      "within_deadband": false,
+      "within_deadband": true,
       "within_exit_band": true,
-      "band": "exit_band",
-      "visually_centered": false,
+      "band": "deadband",
+      "visually_centered": true,
       "method": "visual_residual_to_configured_region",
       "reticle_confirmed": false,
       "note": "configured aim region; reticle position not visually confirmed; reachability unknown"
     },
+    "alignment_evidence_status": "current",
+    "alignment_valid_until_mono": 1010.775,
+    "alignment_frame_id": "manual2:79:m_079",
+    "alignment_frame_seq": 79,
+    "historical_alignment": null,
     "identity": {
       "frame_id": "manual2:79:m_079",
       "seq": 79,
@@ -418,10 +468,23 @@
       "geometry_id": "1024x640",
       "epoch_id": "p12-replay:e1",
       "decode_mono": 1009.875,
+      "capture_mono": 1009.875,
+      "capture_time_source": "simulation_clock",
       "temporal_provenance": "replay_clock",
-      "observation_age_s": 0.00011,
+      "observation_age_s": 0.0,
       "valid_until_mono": 1010.875
     },
+    "identity_key": [
+      "p12-replay",
+      "1024x640",
+      "p12-replay:e1"
+    ],
+    "session_id": "p12-replay",
+    "geometry_id": "1024x640",
+    "epoch_id": "p12-replay:e1",
+    "observation_mono": 1009.875,
+    "target_observation_mono": 1009.875,
+    "target_valid_until_mono": 1010.875,
     "abstain_reason": null,
     "calibration_pending": [
       "touch_to_scene_gain_x",
@@ -467,6 +530,11 @@
         "max_target_age_s": 0.9,
         "min_target_confidence": 0.35,
         "min_stabilization_observations": 2,
+        "require_capture_evidence": true,
+        "capture_to_decode_bound_s": null,
+        "min_post_action_evidence_s": 0.02,
+        "max_handoff_age_s": 0.9,
+        "handoff_alignment_max_age_s": 0.9,
         "max_step_norm": 0.14,
         "max_step_vector_norm": 0.16,
         "min_step_norm": 0.018,
@@ -510,22 +578,89 @@
           "time_budget_s",
           "recovery_grace_s",
           "deadband_norm",
-          "desired_center_norm"
+          "desired_center_norm",
+          "capture_to_decode_bound_s",
+          "min_post_action_evidence_s",
+          "max_handoff_age_s",
+          "handoff_alignment_max_age_s"
         ]
       },
       "gain_estimate": [
-        -0.8928,
-        -0.8787
+        -1.0,
+        -1.0
       ],
-      "gain_evidence": 5,
+      "gain_evidence": 0,
       "attempts": 0,
-      "state": "aligned"
+      "state": "aligned",
+      "action_timeline": {
+        "command_id": "cam-0004",
+        "phase": "finished",
+        "proposed_mono": 1005.625,
+        "sent_mono": 1005.625,
+        "accepted_mono": 1005.625,
+        "started_mono": 1005.625,
+        "finished_mono": 1005.885,
+        "terminal_status": "executed",
+        "finish_known": true,
+        "active": false,
+        "terminal": true,
+        "completed_with_contact": true,
+        "source": "virtual"
+      },
+      "response_admissions": [
+        {
+          "admitted": true,
+          "reason": "capture_after_finish",
+          "frame_id": "manual2:12:m_012",
+          "frame_seq": 12,
+          "decode_mono": 1001.5,
+          "finished_mono": 1001.385,
+          "capture_mono": 1001.5,
+          "evidence": "simulation_clock",
+          "offset_s": 0.115
+        },
+        {
+          "admitted": false,
+          "reason": "gesture_still_active",
+          "frame_id": "manual2:46:m_046",
+          "frame_seq": 46,
+          "decode_mono": 1005.75,
+          "finished_mono": 1005.885,
+          "capture_mono": null,
+          "evidence": "unknown",
+          "offset_s": null
+        },
+        {
+          "admitted": false,
+          "reason": "gesture_still_active",
+          "frame_id": "manual2:47:m_047",
+          "frame_seq": 47,
+          "decode_mono": 1005.875,
+          "finished_mono": 1005.885,
+          "capture_mono": null,
+          "evidence": "unknown",
+          "offset_s": null
+        },
+        {
+          "admitted": true,
+          "reason": "capture_after_finish",
+          "frame_id": "manual2:48:m_048",
+          "frame_seq": 48,
+          "decode_mono": 1006.0,
+          "finished_mono": 1005.885,
+          "capture_mono": 1006.0,
+          "evidence": "simulation_clock",
+          "offset_s": 0.115
+        }
+      ]
     },
     "notes": [
       "fish visible != visually centered != reachable",
       "reticle alignment is unknown; no reticle detector used",
-      "P12 does not implement fine aiming or casting"
-    ]
+      "P12 does not implement fine aiming or casting",
+      "availability and alignment are re-evaluated at consumption"
+    ],
+    "handoff_id": "p12:trk-0001:79"
   },
   "limitations": [
     "controlled mode is an image transformation, not game evidence",
@@ -533,5 +668,5 @@
     "no physical calibration of touch-to-rotation gain",
     "no reachability or reticle alignment is claimed"
   ],
-  "timestamp": "2026-12-09T14:03:04-0600"
+  "timestamp": "2026-12-09T14:51:36-0600"
 }

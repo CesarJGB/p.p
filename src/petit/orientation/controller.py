@@ -29,10 +29,12 @@ import time
 from dataclasses import dataclass, replace
 from typing import Any
 
-from ..perception.types import AimTarget, PerceptionResult, TrackState
-from .types import (AlignmentEvidence, CameraMotionEstimate, DragCommand,
-                    DragExecutionResult, DragStatus, OrientationAction,
-                    OrientationDecision, OrientationState, P14Handoff,
+from ..perception.types import (AimTarget, PerceptionResult, SelectionStatus,
+                                TrackState)
+from .types import (ActionPhase, ActionTimeline, AlignmentEvidence,
+                    CameraMotionEstimate, DragCommand, DragExecutionResult,
+                    DragStatus, OrientationAction, OrientationDecision,
+                    OrientationState, P14Handoff, ResponseAdmission,
                     VisualSpace, aim_roi, vector_norm)
 
 
@@ -47,6 +49,23 @@ class OrientationConfig:
     max_target_age_s: float = 0.90
     min_target_confidence: float = 0.35
     min_stabilization_observations: int = 2
+
+    # -- P12.1 F01: temporal accreditation of visual responses ------------
+    #: A frame may only be used as action response when its capture instant is
+    #: provably after the gesture finish.  ``capture_mono`` (verified) or a
+    #: measured capture→decode bound are required.  ``decode_mono`` alone is
+    #: never accepted: it is the decoder-return instant, not the capture.
+    require_capture_evidence: bool = True
+    #: Measured upper bound of decode_mono - capture_mono, if an integrator
+    #: knows it.  ``None`` means "not measured" and no bound is invented.
+    capture_to_decode_bound_s: float | None = None
+    #: Extra margin applied to a verified capture instant, never used to infer
+    #: capture time from a decode instant.
+    min_post_action_evidence_s: float = 0.02
+
+    # -- P12.1 F02: handoff availability ----------------------------------
+    max_handoff_age_s: float = 0.90
+    handoff_alignment_max_age_s: float = 0.90
 
     # -- action shaping (provisional; physical calibration pending) --------
     max_step_norm: float = 0.14
@@ -81,7 +100,9 @@ class OrientationConfig:
         "initial_gain_x", "initial_gain_y", "drag_duration_ms",
         "max_step_norm", "probe_step_norm", "drag_zone_norm",
         "drag_origin_norm", "observation_timeout_s", "time_budget_s",
-        "recovery_grace_s", "deadband_norm", "desired_center_norm")
+        "recovery_grace_s", "deadband_norm", "desired_center_norm",
+        "capture_to_decode_bound_s", "min_post_action_evidence_s",
+        "max_handoff_age_s", "handoff_alignment_max_age_s")
 
     def as_dict(self) -> dict:
         return {
@@ -93,6 +114,11 @@ class OrientationConfig:
             "max_target_age_s": self.max_target_age_s,
             "min_target_confidence": self.min_target_confidence,
             "min_stabilization_observations": self.min_stabilization_observations,
+            "require_capture_evidence": self.require_capture_evidence,
+            "capture_to_decode_bound_s": self.capture_to_decode_bound_s,
+            "min_post_action_evidence_s": self.min_post_action_evidence_s,
+            "max_handoff_age_s": self.max_handoff_age_s,
+            "handoff_alignment_max_age_s": self.handoff_alignment_max_age_s,
             "max_step_norm": self.max_step_norm,
             "max_step_vector_norm": self.max_step_vector_norm,
             "min_step_norm": self.min_step_norm,
@@ -160,6 +186,17 @@ class OrientationController:
         self._notes: list[str] = []
         self._proposed_command: DragCommand | None = None
         self._last_alignment: AlignmentEvidence | None = None
+        # P12.1 F01: separated action lifecycle.
+        self._timeline: ActionTimeline | None = None
+        self._pre_action_seq: int | None = None
+        self._pre_action_observation_mono: float | None = None
+        self._response_admissions: list[ResponseAdmission] = []
+        # P12.1 F02: alignment provenance.
+        self._alignment_at_mono: float | None = None
+        self._alignment_valid_until: float | None = None
+        self._alignment_frame_id: str | None = None
+        self._alignment_frame_seq: int | None = None
+        self._alignment_identity_key: tuple[str, str, str] | None = None
 
     # -- lifecycle ---------------------------------------------------------
     def reset(self, *, reason: str = "reset") -> None:
@@ -199,12 +236,22 @@ class OrientationController:
         self._notes.clear()
         self._proposed_command = None
         self._last_alignment = None
+        self._timeline = None
+        self._pre_action_seq = None
+        self._pre_action_observation_mono = None
+        self._response_admissions.clear()
+        self._alignment_at_mono = None
+        self._alignment_valid_until = None
+        self._alignment_frame_id = None
+        self._alignment_frame_seq = None
+        self._alignment_identity_key = None
         self._record_transition(OrientationState.WAITING_TARGET, reason, 0.0,
                                 old=old_state)
 
     def stop(self, *, now_mono: float, reason: str = "stop_requested"
              ) -> OrientationDecision:
         self._stop_reason = reason
+        self._cancel_timeline(reason, now_mono)
         self._pending = None
         self._proposed_command = None
         self._set_state(OrientationState.STOPPED, reason, now_mono)
@@ -214,6 +261,7 @@ class OrientationController:
     def fault(self, *, now_mono: float, reason: str
               ) -> OrientationDecision:
         self._fault_reason = reason
+        self._cancel_timeline(reason, now_mono)
         self._pending = None
         self._proposed_command = None
         self._set_state(OrientationState.FAULT, reason, now_mono)
@@ -222,6 +270,7 @@ class OrientationController:
 
     def abstain(self, *, now_mono: float, reason: str
                 ) -> OrientationDecision:
+        self._cancel_timeline(reason, now_mono)
         self._pending = None
         self._proposed_command = None
         self._set_state(OrientationState.ABSTAINED, reason, now_mono)
@@ -327,20 +376,10 @@ class OrientationController:
         self._last_observation_mono = frame.decode_mono
         self._last_motion = motion
 
-        # -- response to a pending action ---------------------------------
+        # -- response to a pending action (P12.1 F01) ---------------------
         if self._pending is not None:
-            if (self._pending_sent_mono is not None
-                    and now - self._pending_sent_mono
-                    > self.config.observation_timeout_s):
-                return self.abstain(now_mono=now,
-                                    reason="observation_timeout")
-            self._evaluate_response(target, motion)
-            self._pending = None
-            self._pending_required_shift = None
-            self._pending_error_mag = None
-            self._pending_sent_mono = None
-            self._set_state(OrientationState.REEVALUATING,
-                            "new_observation_after_action", now)
+            return self._consume_pending_response(
+                target=target, frame=frame, motion=motion, now=now)
 
         # -- stable alignment does not consume the correction budget ------
         if self._aligned and self.space.within(target.position_norm,
@@ -448,10 +487,16 @@ class OrientationController:
         self._proposed_command = None
         if now > command.valid_until_mono:
             self._last_execution = execution
+            self._timeline = ActionTimeline(
+                command_id=command.command_id,
+                phase=ActionPhase.EXPIRED,
+                proposed_mono=command.created_mono,
+                sent_mono=now, terminal_status="expired_before_send",
+                source="controller")
             return self._decision(
                 OrientationAction.WAIT_OBSERVATION,
                 "command_expired_before_send", now, requires_new=True,
-                notes=("expired command must not create contact",))
+                notes=("expired command did not create contact",))
         self._last_execution = execution
         if execution is not None:
             if execution.status is DragStatus.STOPPED:
@@ -460,6 +505,14 @@ class OrientationController:
                 return self.fault(now_mono=now, reason="actuator_fault")
             if execution.status in (DragStatus.REJECTED,
                                     DragStatus.EXPIRED, DragStatus.BUSY):
+                self._timeline = ActionTimeline(
+                    command_id=command.command_id,
+                    phase=(ActionPhase.EXPIRED
+                           if execution.status is DragStatus.EXPIRED
+                           else ActionPhase.REJECTED),
+                    proposed_mono=command.created_mono,
+                    sent_mono=now, terminal_status=execution.status.value,
+                    source=execution.delivery)
                 self._set_state(OrientationState.AWAITING_OBSERVATION,
                                 f"command_{execution.status.value}", now)
                 return self._decision(
@@ -467,6 +520,16 @@ class OrientationController:
                     f"command_{execution.status.value}", now,
                     requires_new=True,
                     notes=("backend did not execute; no movement assumed",))
+
+        # The gesture is now sent.  Finish is *not* inferred from acceptance.
+        timeline = ActionTimeline(
+            command_id=command.command_id, phase=ActionPhase.SENT,
+            proposed_mono=command.created_mono, sent_mono=now,
+            source=(execution.delivery if execution is not None
+                    else "controller"))
+        if execution is not None:
+            timeline = timeline.with_execution(execution, now_mono=now)
+        self._timeline = timeline
         self._attempts += 1
         self._pending = command
         self._pending_error_mag = (vector_norm(self._last_error)
@@ -475,23 +538,226 @@ class OrientationController:
             (-self._last_error[0], -self._last_error[1])
             if self._last_error is not None else None)
         self._pending_sent_mono = now
+        self._pre_action_seq = self._last_seq
+        self._pre_action_observation_mono = self._last_observation_mono
         self._set_state(OrientationState.ACTION_PENDING,
                         "action_sent", now)
         self._set_state(OrientationState.AWAITING_OBSERVATION,
-                        "waiting_for_new_observation", now)
+                        "waiting_for_finished_gesture", now)
+        note = ("acceptance is not movement"
+                if timeline.finish_known
+                else "gesture finish unknown; visual response not consumable")
         return self._decision(
             OrientationAction.WAIT_OBSERVATION, "awaiting_new_observation",
-            now, requires_new=True,
-            notes=("command acceptance is not camera movement",
-                   "progress requires a new actionable frame"))
+            now, requires_new=True, notes=(note,))
+
+    def note_action_accepted(self, command_id: str, *,
+                             now_mono: float) -> None:
+        """Record backend acceptance; this is not a start or a finish."""
+        now = float(now_mono)
+        if self._timeline is None or self._timeline.command_id != command_id:
+            return
+        if self._timeline.phase is ActionPhase.SENT:
+            self._timeline = replace(
+                self._timeline, phase=ActionPhase.ACCEPTED,
+                accepted_mono=now)
+
+    def note_action_started(self, command_id: str, *,
+                            now_mono: float) -> None:
+        """Record a positively observed contact start."""
+        now = float(now_mono)
+        if self._timeline is None or self._timeline.command_id != command_id:
+            return
+        if self._timeline.phase in (ActionPhase.SENT,
+                                    ActionPhase.ACCEPTED):
+            self._timeline = replace(
+                self._timeline, phase=ActionPhase.STARTED,
+                accepted_mono=self._timeline.accepted_mono or now,
+                started_mono=now)
+
+    def note_action_finished(self, command_id: str, *, now_mono: float,
+                             status: str = "completed",
+                             detail: str = "") -> None:
+        """Record a positively observed contact end."""
+        now = float(now_mono)
+        if self._timeline is None or self._timeline.command_id != command_id:
+            return
+        if self._timeline.phase in (ActionPhase.SENT,
+                                    ActionPhase.ACCEPTED,
+                                    ActionPhase.STARTED):
+            self._timeline = replace(
+                self._timeline, phase=ActionPhase.FINISHED,
+                started_mono=self._timeline.started_mono or self._timeline.sent_mono,
+                finished_mono=now, finish_known=True,
+                terminal_status=status,
+                source=self._timeline.source or "backend")
 
     def note_action_result(self, result: DragExecutionResult, *,
                            now_mono: float) -> None:
+        """Merge a terminal backend result into the action timeline.
+
+        A result with ``EXECUTED`` but no ``ended_mono`` does **not** prove the
+        gesture finished; the F01 gate then keeps abstaining.
+        """
         self._last_execution = result
+        if self._timeline is not None and (
+                self._timeline.command_id == result.command_id):
+            self._timeline = self._timeline.with_execution(
+                result, now_mono=float(now_mono))
         if result.status is DragStatus.STOPPED:
             self.stop(now_mono=now_mono, reason="actuator_stopped")
         elif result.status is DragStatus.FAULT:
             self.fault(now_mono=now_mono, reason="actuator_fault")
+
+    def _cancel_timeline(self, reason: str, now_mono: float) -> None:
+        """Mark an in-flight gesture terminal without inventing a finish time."""
+        if self._timeline is None:
+            return
+        if self._timeline.phase in (ActionPhase.SENT, ActionPhase.ACCEPTED,
+                                    ActionPhase.STARTED):
+            self._timeline = replace(
+                self._timeline, phase=ActionPhase.CANCELLED,
+                terminal_status=reason, finish_known=False,
+                finished_mono=self._timeline.finished_mono)
+
+    def _consume_pending_response(self, *, target: AimTarget, frame,
+                                  motion: CameraMotionEstimate | None,
+                                  now: float) -> OrientationDecision:
+        """F01 gate: only an accredited post-gesture observation is a response."""
+        timeline = self._timeline
+        if timeline is None:
+            self._pending = None
+            return self._decision(
+                OrientationAction.WAIT_OBSERVATION,
+                "action_timeline_missing", now, requires_new=True)
+        # Timeout is evaluated from the *finish* when known, otherwise from the
+        # last positively observed phase.  A pending command never restarts the
+        # budget on a new frame.
+        reference = (timeline.finished_mono
+                     if timeline.finish_known else
+                     (timeline.started_mono or timeline.accepted_mono
+                      or timeline.sent_mono))
+        if reference is not None and (
+                now - reference > self.config.observation_timeout_s):
+            return self.abstain(now_mono=now,
+                                reason=("observation_timeout"
+                                        if timeline.finish_known
+                                        else "gesture_finish_unknown"))
+        if not timeline.finish_known:
+            return self._decision(
+                OrientationAction.WAIT_OBSERVATION,
+                "gesture_finish_unknown", now, requires_new=True,
+                notes=("visual frames are not consumed while the gesture "
+                       "may still be active or its end is unknown",))
+        admission = self._admit_response(target=target, frame=frame, now=now)
+        self._response_admissions.append(admission)
+        if len(self._response_admissions) > 32:
+            del self._response_admissions[:16]
+        if not admission.admitted:
+            return self._decision(
+                OrientationAction.WAIT_OBSERVATION, admission.reason, now,
+                requires_new=True,
+                notes=(f"response_rejected:{admission.reason}",
+                       "no gain learned from an unaccredited observation"))
+        # -- accredited response: safe to evaluate and to learn gain ------
+        self._evaluate_response(target, motion)
+        self._pending = None
+        self._pending_required_shift = None
+        self._pending_error_mag = None
+        self._pending_sent_mono = None
+        self._set_state(OrientationState.REEVALUATING,
+                        "accredited_post_action_observation", now)
+        return self._decision(
+            OrientationAction.WAIT_OBSERVATION,
+            "accredited_post_action_observation", now, requires_new=True,
+            notes=(f"response_evidence:{admission.evidence}",))
+
+    def _admit_response(self, *, target: AimTarget, frame,
+                        now: float) -> ResponseAdmission:
+        """Decide whether ``frame`` may be used as the action response."""
+        timeline = self._timeline
+        assert timeline is not None
+        finished = timeline.finished_mono
+        base = dict(frame_id=frame.frame_id, frame_seq=frame.seq,
+                    decode_mono=frame.decode_mono, finished_mono=finished)
+
+        def reject(reason: str, evidence: str = "unknown",
+                   capture: float | None = None) -> ResponseAdmission:
+            return ResponseAdmission(False, reason, evidence=evidence,
+                                     capture_mono=capture, **base)
+
+        if finished is None:
+            return reject("gesture_finish_unknown")
+        if not math.isfinite(finished):
+            return reject("gesture_finish_invalid")
+        if now + 1e-9 < finished:
+            return reject("gesture_still_active")
+        # The observation must belong to the same identity and target as the
+        # command; otherwise it cannot be its response.
+        pending = self._pending
+        if pending is None:
+            return reject("pending_command_missing")
+        if self._identity_key is not None and frame.identity_key != self._identity_key:
+            return reject("identity_changed_during_action")
+        if target.target_id != pending.target_id:
+            return reject("target_changed_during_action")
+        if frame.frame_id == pending.frame_id or (
+                frame.seq <= pending.frame_seq):
+            return reject("frame_not_after_action_request")
+        if (self._pre_action_seq is not None
+                and frame.seq <= self._pre_action_seq):
+            return reject("frame_not_newer_than_pre_action")
+        if (self._pre_action_observation_mono is not None
+                and frame.decode_mono <= self._pre_action_observation_mono + 1e-9):
+            return reject("frame_not_newer_than_pre_action")
+        # ``_is_new_observation`` already rejected duplicates before this gate;
+        # do not compare with ``_last_seq`` here because update() advances the
+        # frontier to the current frame before evaluating the pending action.
+        if not frame.tracking_time_allowed:
+            return reject("frame_time_unverified")
+        if (finished + self.config.min_post_action_evidence_s
+                > frame.decode_mono):
+            return reject("decode_before_finish_margin")
+
+        # Capture evidence is mandatory.  decode_mono alone is explicitly not
+        # accepted as proof of capture time.
+        capture = None
+        source = getattr(frame, "capture_time_source", "unknown")
+        if getattr(frame, "capture_mono", None) is not None and source in (
+                "verified", "capture_clock", "replay_clock",
+                "simulation_clock"):
+            capture = float(frame.capture_mono)
+            if not math.isfinite(capture):
+                return reject("capture_time_invalid")
+            if capture <= finished + 1e-9:
+                return reject("captured_during_or_before_action",
+                              evidence=source, capture=capture)
+            offset = capture - finished
+            if offset + 1e-9 < self.config.min_post_action_evidence_s:
+                return reject("capture_margin_too_small",
+                              evidence=source, capture=capture)
+            return ResponseAdmission(
+                True, "capture_after_finish", evidence=source,
+                capture_mono=capture, offset_s=offset, **base)
+
+        bound = getattr(frame, "max_capture_to_decode_s", None)
+        if bound is None:
+            bound = self.config.capture_to_decode_bound_s
+        if bound is not None and math.isfinite(float(bound)) and float(bound) >= 0:
+            earliest = frame.decode_mono - float(bound)
+            if earliest <= finished + 1e-9:
+                return reject("possible_capture_during_action",
+                              evidence="bounded_capture_to_decode")
+            offset = earliest - finished
+            return ResponseAdmission(
+                True, "bounded_capture_after_finish",
+                evidence="bounded_capture_to_decode", offset_s=offset, **base)
+        if not self.config.require_capture_evidence:
+            # Explicit opt-out for a caller that supplies another, audited
+            # temporal proof outside this contract.  Not used by P12.1.
+            return ResponseAdmission(
+                True, "capture_evidence_waived", evidence="waiver", **base)
+        return reject("capture_time_unverified")
 
     def tick(self, *, now_mono: float) -> OrientationDecision:
         """Time-based checks without a new frame (watchdog / replay ticks)."""
@@ -506,10 +772,19 @@ class OrientationController:
             return self._decision(OrientationAction.ABSTAIN,
                                   self._last_decision.reason
                                   if self._last_decision else "abstained", now)
-        if (self._pending is not None and self._pending_sent_mono is not None
-                and now - self._pending_sent_mono
-                > self.config.observation_timeout_s):
-            return self.abstain(now_mono=now, reason="observation_timeout")
+        if self._pending is not None and self._timeline is not None:
+            reference = (self._timeline.finished_mono
+                         if self._timeline.finish_known else
+                         (self._timeline.started_mono
+                          or self._timeline.accepted_mono
+                          or self._timeline.sent_mono))
+            if (reference is not None
+                    and now - reference > self.config.observation_timeout_s):
+                return self.abstain(
+                    now_mono=now,
+                    reason=("observation_timeout"
+                            if self._timeline.finish_known
+                            else "gesture_finish_unknown"))
         if (self._started_mono is not None
                 and now - self._started_mono > self.config.time_budget_s):
             return self.abstain(now_mono=now, reason="time_budget_exhausted")
@@ -652,7 +927,7 @@ class OrientationController:
             status, band = "estimated_hysteresis", "exit_band"
         else:
             status, band = "not_aligned", "none"
-        return AlignmentEvidence(
+        evidence = AlignmentEvidence(
             status=status,
             residual_norm=residual,
             residual_vector_norm=error,
@@ -665,6 +940,18 @@ class OrientationController:
             reticle_confirmed=False,
             note=("configured aim region; reticle position not visually "
                   "confirmed; reachability unknown"))
+        # P12.1 F02: remember exactly which observation produced this evidence.
+        self._alignment_at_mono = float(observation_mono)
+        frame = target.frame
+        self._alignment_frame_id = frame.frame_id
+        self._alignment_frame_seq = frame.seq
+        self._alignment_identity_key = frame.identity_key
+        horizon = self.config.handoff_alignment_max_age_s
+        valid_until = float(observation_mono) + horizon
+        if target.valid_until_mono is not None:
+            valid_until = min(valid_until, float(target.valid_until_mono))
+        self._alignment_valid_until = valid_until
+        return evidence
 
     def _confidence(self, target: AimTarget,
                     motion: CameraMotionEstimate | None) -> float:
@@ -815,34 +1102,81 @@ class OrientationController:
 
     # -- P14 contract ------------------------------------------------------
     def handoff(self, *, now_mono: float) -> P14Handoff:
+        """Build a handoff whose enabling fields are valid at ``now_mono``.
+
+        P12.1 F02: every field below is recomputed from the latest observation
+        and the current controller state.  A previous ``ALIGNED`` state does
+        not make an expired or identity-changed target current.
+        """
+        now = float(now_mono)
         target = self._last_target
         decision = self._last_decision
-        alignment = self._last_alignment
         state = self.state
-        position = self._last_position
-        residual = (vector_norm(self._last_error)
-                    if self._last_error is not None else None)
-        fish_visible = bool(target is not None
-                            and target.track_state is not TrackState.EXPIRED)
-        centered = bool(alignment is not None
-                        and alignment.visually_centered)
-        if state is OrientationState.ALIGNED:
+        frame = target.frame if target is not None else None
+        identity_key = frame.identity_key if frame is not None else None
+        target_current = False
+        target_reason = "no_target"
+        if target is not None and frame is not None:
+            target_current, target_reason = self._target_current_at(
+                target, now)
+        blocked = state in (OrientationState.STOPPED,
+                            OrientationState.FAULT,
+                            OrientationState.ABSTAINED,
+                            OrientationState.RECOVERING,
+                            OrientationState.WAITING_TARGET)
+        action_active = bool(
+            self._pending is not None and self._timeline is not None
+            and not self._timeline.terminal and not self._timeline.finish_known)
+        alignment_current = False
+        if (target_current and state is OrientationState.ALIGNED
+                and self._last_alignment is not None
+                and self._last_alignment.status in ("estimated",
+                                                     "estimated_hysteresis")
+                and self._alignment_frame_id == frame.frame_id
+                and self._alignment_frame_seq == frame.seq
+                and self._alignment_identity_key == identity_key
+                and self._alignment_valid_until is not None
+                and now <= self._alignment_valid_until
+                and self._alignment_at_mono is not None
+                and now - self._alignment_at_mono
+                <= self.config.handoff_alignment_max_age_s
+                and self.space.within(target.position_norm, exit_band=True)):
+            alignment_current = True
+        target_visible = bool(target_current and not blocked)
+        visually_centered = bool(alignment_current and target_visible
+                                 and self.space.within(target.position_norm))
+        available = bool(target_current and not blocked and not action_active
+                         and state in (OrientationState.TARGET_ACQUIRED,
+                                       OrientationState.EVALUATING,
+                                       OrientationState.CORRECTION_READY,
+                                       OrientationState.REEVALUATING,
+                                       OrientationState.ALIGNED))
+        unavailable_reason = None
+        if not target_current:
+            unavailable_reason = f"target_{target_reason}"
+        elif blocked:
+            unavailable_reason = f"state_{state.value}"
+        elif action_active:
+            unavailable_reason = "orientation_action_active"
+        elif state not in (OrientationState.TARGET_ACQUIRED,
+                           OrientationState.EVALUATING,
+                           OrientationState.CORRECTION_READY,
+                           OrientationState.REEVALUATING,
+                           OrientationState.ALIGNED):
+            unavailable_reason = f"state_{state.value}"
+        if alignment_current:
             stability = "stable"
-        elif self._attempts > 0 or state in (
-                OrientationState.CORRECTION_READY,
-                OrientationState.ACTION_PENDING,
-                OrientationState.AWAITING_OBSERVATION,
-                OrientationState.REEVALUATING):
+        elif action_active:
             stability = "unstable"
         else:
             stability = "unknown"
         roi = None
-        if target is not None:
+        if target is not None and target_current:
             roi = aim_roi(target.bbox_norm, target.position_norm,
                           target.uncertainty_norm)
-        identity = {}
-        if target is not None:
-            frame = target.frame
+        identity: dict = {}
+        available_until = None
+        if frame is not None:
             identity = {
                 "frame_id": frame.frame_id,
                 "seq": frame.seq,
@@ -850,37 +1184,83 @@ class OrientationController:
                 "geometry_id": frame.geometry_id,
                 "epoch_id": frame.epoch_id,
                 "decode_mono": round(frame.decode_mono, 6),
+                "capture_mono": (None if frame.capture_mono is None
+                                 else round(frame.capture_mono, 6)),
+                "capture_time_source": frame.capture_time_source,
                 "temporal_provenance": frame.temporal_provenance,
-                "observation_age_s": round(target.observation_age_s, 6),
-                "valid_until_mono": (None if target.valid_until_mono is None
+                "observation_age_s": round(frame.age_s(now), 6),
+                "valid_until_mono": (None if target is None
+                                     or target.valid_until_mono is None
                                      else round(target.valid_until_mono, 6)),
             }
+            available_until = min(
+                now + self.config.max_handoff_age_s,
+                frame.decode_mono + self.config.max_target_age_s)
+            if target is not None and target.valid_until_mono is not None:
+                available_until = min(available_until,
+                                      float(target.valid_until_mono))
+            if alignment_current and self._alignment_valid_until is not None:
+                available_until = min(available_until,
+                                      self._alignment_valid_until)
         abstain_reason = (decision.reason if state is OrientationState.ABSTAINED
                           and decision is not None else None)
+        residual = (vector_norm(self._last_error)
+                    if self._last_error is not None else None)
+        alignment = self._last_alignment if alignment_current else None
+        historical = self._last_alignment if not alignment_current else None
+        handoff_id = None
+        if target is not None and frame is not None:
+            handoff_id = f"p12:{target.target_id}:{frame.seq}"
         return P14Handoff(
-            now_mono=now_mono,
+            now_mono=now,
             state=state,
             action=(decision.action if decision is not None
                     else OrientationAction.WAIT_TARGET),
             reason=(decision.reason if decision is not None else "no_decision"),
-            target_id=self._target_id,
-            fish_visible=fish_visible,
-            visually_centered=centered,
+            target_id=(self._target_id if target_current else None),
+            fish_visible=target_visible,
+            visually_centered=visually_centered,
             potentially_reachable="unknown",
             actually_reachable="unknown",
             reticle_aligned="unknown",
-            observed_position_norm=position,
+            observed_position_norm=(target.position_norm
+                                     if target_visible else None),
             estimated_position_norm=(target.prediction.center_norm
-                                     if target is not None else None),
+                                     if target_visible else None),
             uncertainty_norm=(target.uncertainty_norm
-                              if target is not None else None),
-            residual_error_norm=self._last_error,
-            residual_error_magnitude_norm=residual,
+                              if target_visible else None),
+            residual_error_norm=(self._last_error if target_visible else None),
+            residual_error_magnitude_norm=(residual if target_visible else None),
             stability=stability,
             aim_roi_norm=roi,
             alignment=alignment,
+            historical_alignment=historical,
+            alignment_evidence_status=("current" if alignment_current
+                                       else ("historical" if historical
+                                             is not None else "none")),
             identity=identity,
             abstain_reason=abstain_reason,
+            available=available,
+            unavailable_reason=(None if available else
+                                (unavailable_reason or "unavailable")),
+            available_until_mono=available_until,
+            observation_mono=(frame.decode_mono if frame is not None else None),
+            identity_key=identity_key,
+            session_id=(frame.session_id if frame is not None else None),
+            geometry_id=(frame.geometry_id if frame is not None else None),
+            epoch_id=(frame.epoch_id if frame is not None else None),
+            target_observation_mono=(target.frame.decode_mono
+                                     if target_visible else None),
+            target_valid_until_mono=(target.valid_until_mono
+                                     if target_visible and target is not None
+                                     else None),
+            alignment_valid_until_mono=(self._alignment_valid_until
+                                        if alignment_current else None),
+            alignment_frame_id=(self._alignment_frame_id
+                                if alignment_current else None),
+            alignment_frame_seq=(self._alignment_frame_seq
+                                 if alignment_current else None),
+            handoff_id=handoff_id,
             calibration_pending=(
                 "touch_to_scene_gain_x", "touch_to_scene_gain_y",
                 "camera_drag_active_zone", "desired_marker_resting_region",
@@ -893,11 +1273,49 @@ class OrientationController:
                 "gain_evidence": self._gain_evidence,
                 "attempts": self._attempts,
                 "state": state.value,
+                "action_timeline": (None if self._timeline is None
+                                    else self._timeline.as_dict()),
+                "response_admissions": [a.as_dict()
+                                        for a in self._response_admissions[-4:]],
             },
             notes=("fish visible != visually centered != reachable",
                    "reticle alignment is unknown; no reticle detector used",
-                   "P12 does not implement fine aiming or casting"),
-        )
+                   "P12 does not implement fine aiming or casting",
+                   "availability and alignment are re-evaluated at consumption"))
+
+    def _target_current_at(self, target: AimTarget, now: float
+                           ) -> tuple[bool, str]:
+        """F02: currentness of the target at an arbitrary instant."""
+        frame = target.frame
+        if self._last_perception is None:
+            return False, "no_perception"
+        if not math.isfinite(now):
+            return False, "invalid_now"
+        if now + 1e-9 < frame.decode_mono:
+            return False, "observation_from_future"
+        if self._identity_key is None:
+            return False, "identity_missing"
+        if frame.identity_key != self._identity_key:
+            return False, "identity_changed"
+        if target.target_id != self._target_id:
+            return False, "target_id_changed"
+        if target.status is not SelectionStatus.SELECTED:
+            return False, f"status_{target.status.value}"
+        if target.track_state is not TrackState.CONFIRMED:
+            return False, f"track_{target.track_state.value}"
+        if frame.age_s(now) > self.config.max_target_age_s:
+            return False, "frame_stale"
+        if (target.valid_until_mono is not None
+                and now > target.valid_until_mono):
+            return False, "target_expired"
+        ok, why = self._last_perception.actionable_at(
+            now, session_id=self._identity_key[0],
+            geometry_id=self._identity_key[1],
+            epoch_id=self._identity_key[2],
+            max_age_s=self.config.max_target_age_s)
+        if not ok:
+            return False, why
+        return True, "current"
 
     # -- diagnostics -------------------------------------------------------
     @property

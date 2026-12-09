@@ -1,0 +1,13 @@
+{
+  "mode": "recorded",
+  "source_frame": "artifacts/p11/replay_manual2/frames/source_00000.jpg",
+  "game_evidence": false,
+  "frames": 8,
+  "detections": 0,
+  "final_state": "reticle_recovery",
+  "final_reason": "recovering_reticle:reticle_not_detected",
+  "notes": [
+    "no reticle present; recogniser should abstain",
+    "no fabricated alignment"
+  ]
+}

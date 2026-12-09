@@ -1,0 +1,218 @@
+{
+  "schema": "petit.p12_1.verify.v1",
+  "offline_only": true,
+  "tablet_used": false,
+  "game_used": false,
+  "semantic_only": true,
+  "checks": [
+    {
+      "check": "p121_proposal_does_not_create_action",
+      "ok": true,
+      "detail": {
+        "action": "drag",
+        "attempts": 0
+      }
+    },
+    {
+      "check": "p121_acceptance_is_not_finish",
+      "ok": true,
+      "detail": {
+        "reason": "gesture_finish_unknown",
+        "pending": true,
+        "gain_evidence": 0,
+        "execution": "accepted"
+      }
+    },
+    {
+      "check": "p121_decode_alone_is_not_capture_evidence",
+      "ok": true,
+      "detail": {
+        "reason": "capture_time_unverified",
+        "admission": {
+          "admitted": false,
+          "reason": "capture_time_unverified",
+          "frame_id": "f3",
+          "frame_seq": 3,
+          "decode_mono": 1000.51,
+          "finished_mono": 1000.41,
+          "capture_mono": null,
+          "evidence": "unknown",
+          "offset_s": null
+        },
+        "decode": 1000.51,
+        "finished": 1000.41
+      }
+    },
+    {
+      "check": "p121_frame_captured_during_gesture_rejected",
+      "ok": true,
+      "detail": {
+        "reason": "captured_during_or_before_action",
+        "admission": {
+          "admitted": false,
+          "reason": "captured_during_or_before_action",
+          "frame_id": "f3",
+          "frame_seq": 3,
+          "decode_mono": 1000.51,
+          "finished_mono": 1000.41,
+          "capture_mono": 1000.31,
+          "evidence": "simulation_clock",
+          "offset_s": null
+        }
+      }
+    },
+    {
+      "check": "p121_decode_margin_enforced",
+      "ok": true,
+      "detail": {
+        "reason": "decode_before_finish_margin",
+        "admission": {
+          "admitted": false,
+          "reason": "decode_before_finish_margin",
+          "frame_id": "f3",
+          "frame_seq": 3,
+          "decode_mono": 1000.415,
+          "finished_mono": 1000.41,
+          "capture_mono": null,
+          "evidence": "unknown",
+          "offset_s": null
+        }
+      }
+    },
+    {
+      "check": "p121_accredited_observation_is_consumed",
+      "ok": true,
+      "detail": {
+        "admission": {
+          "admitted": true,
+          "reason": "capture_after_finish",
+          "frame_id": "f3",
+          "frame_seq": 3,
+          "decode_mono": 1000.51,
+          "finished_mono": 1000.41,
+          "capture_mono": 1000.51,
+          "evidence": "simulation_clock",
+          "offset_s": 0.1
+        },
+        "gain": [
+          -0.9233,
+          -1.0
+        ],
+        "gain_evidence": 1
+      }
+    },
+    {
+      "check": "p121_bounded_capture_to_decode_accepted",
+      "ok": true,
+      "detail": {
+        "admission": {
+          "admitted": true,
+          "reason": "bounded_capture_after_finish",
+          "frame_id": "f3",
+          "frame_seq": 3,
+          "decode_mono": 1000.61,
+          "finished_mono": 1000.41,
+          "capture_mono": null,
+          "evidence": "bounded_capture_to_decode",
+          "offset_s": 0.05
+        },
+        "gain_evidence": 1
+      }
+    },
+    {
+      "check": "p121_duplicate_and_stale_not_consumed",
+      "ok": true,
+      "detail": {
+        "duplicate": "observation_not_new",
+        "stale": "recovering:result_not_actionable",
+        "status": "out_of_order",
+        "gain_evidence": 0
+      }
+    },
+    {
+      "check": "p121_finish_unknown_timeout_abstains",
+      "ok": true,
+      "detail": {
+        "state": "abstained",
+        "reason": "gesture_finish_unknown",
+        "attempts": 1
+      }
+    },
+    {
+      "check": "p121_stop_prevents_response_consumption",
+      "ok": true,
+      "detail": {
+        "state": "stopped",
+        "action": "stop"
+      }
+    },
+    {
+      "check": "p121_handoff_alignment_is_current",
+      "ok": true,
+      "detail": {
+        "state": "aligned",
+        "available": true,
+        "centered": true,
+        "alignment_status": "current",
+        "why": "ok"
+      }
+    },
+    {
+      "check": "p121_stale_alignment_cannot_enable_aiming",
+      "ok": true,
+      "detail": {
+        "available": false,
+        "reason": "handoff_expired",
+        "alignment": "none",
+        "historical": true
+      }
+    },
+    {
+      "check": "p121_stop_and_fault_invalidate_handoff",
+      "ok": true,
+      "detail": {
+        "before": true,
+        "stopped": "state_stopped",
+        "faulted": "state_fault"
+      }
+    },
+    {
+      "check": "p121_handoff_identity_mismatch",
+      "ok": true,
+      "detail": {
+        "geometry": "geometry_changed",
+        "epoch": "epoch_changed"
+      }
+    },
+    {
+      "check": "p121_target_loss_invalidates_handoff",
+      "ok": true,
+      "detail": {
+        "state": "recovering",
+        "available": false,
+        "reason": "target_result_not_actionable"
+      }
+    },
+    {
+      "check": "p121_handoff_expiry_rechecked_on_consume",
+      "ok": true,
+      "detail": {
+        "why": "handoff_expired",
+        "consumed_reason": "handoff_expired"
+      }
+    },
+    {
+      "check": "p121_reset_clears_handoff_history",
+      "ok": true,
+      "detail": {
+        "before": true,
+        "after": false,
+        "reason": "target_no_target"
+      }
+    }
+  ],
+  "passed": 17,
+  "failed": 0,
+  "verdict": "PASS",
+  "timestamp": "2026-12-09T14:56:52-0600"
+}

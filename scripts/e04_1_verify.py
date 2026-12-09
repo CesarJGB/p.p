@@ -91,12 +91,16 @@ class JavaHelper:
     @staticmethod
     def _classes() -> str:
         out = OUT / "e04_1_classes"
-        if not (out / "petit/e04/E04Touch.class").exists():
-            out.mkdir(parents=True, exist_ok=True)
-            sources = list((ROOT / "tests/e04_stub/java").rglob("*.java"))
-            sources += list((ROOT / "android/e04_touch/java").rglob("*.java"))
-            subprocess.run([str(JAVAC), "-d", str(out), *map(str, sources)],
-                           check=True, capture_output=True, text=True)
+        # Always recompile: a cached class from a previous protocol version
+        # would make this regression test lie.
+        if out.exists():
+            import shutil
+            shutil.rmtree(out)
+        out.mkdir(parents=True, exist_ok=True)
+        sources = list((ROOT / "tests/e04_stub/java").rglob("*.java"))
+        sources += list((ROOT / "android/e04_touch/java").rglob("*.java"))
+        subprocess.run([str(JAVAC), "-d", str(out), *map(str, sources)],
+                       check=True, capture_output=True, text=True)
         return str(out)
 
     def read_line(self, timeout: float = 1.0) -> str | None:
@@ -163,8 +167,10 @@ def test_java_gate() -> None:
     helper = JavaHelper()
     try:
         ready = helper.read_line(2.0) or ""
-        check("e04_1_helper_ready_v2",
-              ready.startswith("E04 READY") and ready.split()[8] == "2", ready)
+        parts = ready.split()
+        check("e04_1_helper_ready_compatible",
+              ready.startswith("E04 READY") and len(parts) >= 11
+              and parts[8] in ("2", "3"), ready)
         now = helper.ping_now()
 
         # Fresh pulse: reaches DOWN and completes locally.

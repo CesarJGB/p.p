@@ -1,0 +1,501 @@
+{
+  "schema": "petit.p14_1.vectors.controller.v1",
+  "config": {
+    "max_attempts": 8,
+    "max_corrections": 8,
+    "time_budget_s": 12.0,
+    "command_ttl_s": 0.35,
+    "observation_timeout_s": 0.7,
+    "recovery_grace_s": 0.6,
+    "max_target_age_s": 0.35,
+    "max_reticle_age_s": 0.35,
+    "min_target_confidence": 0.32,
+    "min_reticle_confidence": 0.32,
+    "deadband_norm": [
+      0.018,
+      0.016
+    ],
+    "exit_band_norm": [
+      0.038,
+      0.032
+    ],
+    "min_stable_observations": 2,
+    "initial_gain_x": 0.25,
+    "initial_gain_y": 0.25,
+    "gain_alpha": 0.4,
+    "min_abs_gain": 0.04,
+    "max_abs_gain": 1.2,
+    "gain_min_finger_norm": 0.008,
+    "gain_min_shift_norm": 0.002,
+    "max_step_norm": 0.12,
+    "min_step_norm": 0.01,
+    "probe_step_norm": 0.035,
+    "correction_duration_ms": 260,
+    "progress_epsilon_norm": 0.005,
+    "no_progress_patience": 2,
+    "opposite_patience": 2,
+    "opposite_min_shift_norm": 0.003,
+    "oscillation_window": 3,
+    "oscillation_min_reversals": 2,
+    "reorient_error_norm": 0.16,
+    "max_target_misses": 2,
+    "max_reticle_misses": 2,
+    "require_capture_evidence": true,
+    "capture_to_decode_bound_s": null,
+    "min_post_action_evidence_s": 0.02,
+    "max_handoff_age_s": 0.5,
+    "allowed_world_states": [
+      "aiming"
+    ],
+    "provisional": [
+      "initial_gain_x",
+      "initial_gain_y",
+      "max_step_norm",
+      "probe_step_norm",
+      "correction_duration_ms",
+      "deadband_norm",
+      "exit_band_norm",
+      "reorient_error_norm",
+      "time_budget_s",
+      "observation_timeout_s"
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "linear",
+      "plant": {
+        "gain_x": 0.25,
+        "gain_y": 0.25,
+        "behavior": "linear",
+        "saturation_norm": 0.06,
+        "coupling_xy": 0.0,
+        "coupling_yx": 0.0,
+        "delay_s": 0.0,
+        "deadband_finger_norm": 0.0,
+        "fish_velocity_norm_s": [
+          0.0,
+          0.0
+        ],
+        "reticle_visible": true,
+        "noise_norm": 0.0,
+        "calibration": "simulated_not_game_evidence"
+      },
+      "steps": [
+        {
+          "step": 0,
+          "state": "correction_ready",
+          "action": "touch",
+          "reason": "probe_unverified_gain",
+          "error_norm": [
+            0.08000000000000007,
+            0.02999999999999997
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": {
+            "direction_norm": [
+              -1.0,
+              -1.0
+            ],
+            "magnitude_norm": 0.035,
+            "duration_ms": 260
+          },
+          "execution": "completed"
+        },
+        {
+          "step": 1,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.08000000000000007,
+            0.02999999999999997
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 2,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.08000000000000007,
+            0.02999999999999997
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 3,
+          "state": "correction_ready",
+          "action": "touch",
+          "reason": "proportional_correction",
+          "error_norm": [
+            0.07180711969627096,
+            0.02692766988610157
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": {
+            "direction_norm": [
+              -1.0,
+              -1.0
+            ],
+            "magnitude_norm": 0.105,
+            "duration_ms": 260
+          },
+          "execution": "completed"
+        },
+        {
+          "step": 4,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.07180711969627096,
+            0.02692766988610157
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 5,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.07180711969627096,
+            0.02692766988610157
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 6,
+          "state": "correction_ready",
+          "action": "touch",
+          "reason": "proportional_correction",
+          "error_norm": [
+            0.047228478785083516,
+            0.01771067954440625
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": {
+            "direction_norm": [
+              -1.0,
+              -1.0
+            ],
+            "magnitude_norm": 0.105,
+            "duration_ms": 260
+          },
+          "execution": "completed"
+        },
+        {
+          "step": 7,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.047228478785083516,
+            0.01771067954440625
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 8,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.047228478785083516,
+            0.01771067954440625
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 9,
+          "state": "correction_ready",
+          "action": "touch",
+          "reason": "proportional_correction",
+          "error_norm": [
+            0.022649837873896073,
+            0.008493689202710986
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": {
+            "direction_norm": [
+              -1.0,
+              -1.0
+            ],
+            "magnitude_norm": 0.09676,
+            "duration_ms": 260
+          },
+          "execution": "completed"
+        },
+        {
+          "step": 10,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.022649837873896073,
+            0.008493689202710986
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 11,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.022649837873896073,
+            0.008493689202710986
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 12,
+          "state": "error_evaluation",
+          "action": "hold",
+          "reason": "confirm_alignment",
+          "error_norm": [
+            0.0,
+            0.0
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 13,
+          "state": "aligned_estimated",
+          "action": "aligned",
+          "reason": "visual_alignment_estimated",
+          "error_norm": [
+            0.0,
+            0.0
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        }
+      ],
+      "final_state": "aligned_estimated",
+      "final_error_norm": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "opposite",
+      "plant": {
+        "gain_x": 0.25,
+        "gain_y": 0.25,
+        "behavior": "opposite_sign",
+        "saturation_norm": 0.06,
+        "coupling_xy": 0.0,
+        "coupling_yx": 0.0,
+        "delay_s": 0.0,
+        "deadband_finger_norm": 0.0,
+        "fish_velocity_norm_s": [
+          0.0,
+          0.0
+        ],
+        "reticle_visible": true,
+        "noise_norm": 0.0,
+        "calibration": "simulated_not_game_evidence"
+      },
+      "steps": [
+        {
+          "step": 0,
+          "state": "correction_ready",
+          "action": "touch",
+          "reason": "probe_unverified_gain",
+          "error_norm": [
+            0.08000000000000007,
+            0.02999999999999997
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": {
+            "direction_norm": [
+              -1.0,
+              -1.0
+            ],
+            "magnitude_norm": 0.035,
+            "duration_ms": 260
+          },
+          "execution": "completed"
+        },
+        {
+          "step": 1,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.08000000000000007,
+            0.02999999999999997
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 2,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.08000000000000007,
+            0.02999999999999997
+          ],
+          "gain_estimate": [
+            0.25,
+            0.25
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 3,
+          "state": "correction_ready",
+          "action": "touch",
+          "reason": "proportional_correction",
+          "error_norm": [
+            0.08819288030372918,
+            0.033072330113898374
+          ],
+          "gain_estimate": [
+            0.05,
+            0.05
+          ],
+          "correction": {
+            "direction_norm": [
+              -1.0,
+              -1.0
+            ],
+            "magnitude_norm": 0.105,
+            "duration_ms": 260
+          },
+          "execution": "completed"
+        },
+        {
+          "step": 4,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.08819288030372918,
+            0.033072330113898374
+          ],
+          "gain_estimate": [
+            0.05,
+            0.05
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 5,
+          "state": "awaiting_observation",
+          "action": "wait_observation",
+          "reason": "gesture_still_active",
+          "error_norm": [
+            0.08819288030372918,
+            0.033072330113898374
+          ],
+          "gain_estimate": [
+            0.05,
+            0.05
+          ],
+          "correction": null,
+          "execution": null
+        },
+        {
+          "step": 6,
+          "state": "abstained",
+          "action": "abstain",
+          "reason": "opposite_aim_response",
+          "error_norm": [
+            0.11277152121491663,
+            0.04228932045559358
+          ],
+          "gain_estimate": [
+            -0.07,
+            -0.07
+          ],
+          "correction": null,
+          "execution": null
+        }
+      ],
+      "final_state": "abstained",
+      "final_error_norm": [
+        0.11277152121491663,
+        0.04228932045559358
+      ]
+    }
+  ],
+  "notes": [
+    "simulated plant; not game evidence",
+    "acceptance is not movement"
+  ]
+}

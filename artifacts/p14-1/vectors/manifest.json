@@ -1,0 +1,17 @@
+{
+  "schema": "petit.p14_1.vectors.manifest.v1",
+  "offline_only": true,
+  "game_evidence": false,
+  "files": {
+    "reticle.json": "10af599b13cd260fa9519e1b1d5c52f3f40278cfa6dc2b9bd0a7a75391247cf0",
+    "relation.json": "3d93ee2acda988e5f4bb4096ec130464ce21459f8f5f271c11872c04bb8ca910",
+    "controller.json": "73dee2c127ff5cfcc34e4aae817508b46c7fe501aa7cc55f90ad1a82eec095c3",
+    "joystick.json": "b984eac20935c26e6dccc8fc0d2956279b256ca9442227b1d950c069eaee0ec1",
+    "actuator_protocol.json": "4f42ef08e3181cfbeab0bd27acdd7b7294c0ea00bba95403d1b24c9b2b9bed17"
+  },
+  "notes": [
+    "portable reference vectors for an Android implementation",
+    "images are controlled composites on a real masked frame",
+    "floating comparisons need tolerance; no runtime chosen"
+  ]
+}

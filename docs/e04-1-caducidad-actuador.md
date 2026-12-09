@@ -170,3 +170,13 @@ ANDROID_HOME=$HOME/tools/e04-sdk JAVA_HOME=$HOME/tools/e04-sdk/jdk \
   arranque sigue dentro de `startup_timeout_s`.
 - La corrección no cambia la política de recobrado ni la ventana de tensión;
   esos siguen siendo E05/E06.
+---
+
+## Nota P14.1 — extensión v3 compatible
+
+P14.1 añade `TRAJECTORY` (DOWN/MOVE/UP local) al mismo helper. El protocolo
+`READY` pasa a v3 e incluye `max_trajectory_ms`/`max_points`; el host acepta
+helpers v2 y v3. Los comandos `PULSE`, `CANCEL`, `STOP`, `PING` y las garantías
+de deadline/reloj/liberación de E04.1 se conservan sin cambios. La ejecución
+física sigue deshabilitada. Detalle en
+[`p14-1-actuador-trayectorias.md`](p14-1-actuador-trayectorias.md).

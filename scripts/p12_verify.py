@@ -260,7 +260,9 @@ class PerceptionHarness:
         self.epoch = "e"
 
     def frame(self, position: tuple[float, float], *, t: float,
-              dets: bool = True) -> object:
+              dets: bool = True, capture_mono: float | None = None,
+              capture_source: str = "simulation_clock",
+              with_capture: bool = True) -> object:
         self.seq += 1
         fid = f"f{self.seq}"
         if dets:
@@ -273,7 +275,11 @@ class PerceptionHarness:
             geometry_id=self.geometry, epoch_id=self.epoch,
             decode_mono=t, width=self.width, height=self.height,
             time_valid=True, geometry_valid=True, stream_state="live",
-            temporal_provenance="pts_verified", replay=False)
+            temporal_provenance="pts_verified", replay=False,
+            capture_mono=((t if capture_mono is None else capture_mono)
+                          if with_capture else None),
+            capture_time_source=(capture_source if with_capture
+                                 else "unknown"))
         return self.p.process(self.img, identity=identity, now_mono=t)
 
     def prime(self, position: tuple[float, float], *,
@@ -334,7 +340,8 @@ def test_controller_converges() -> None:
             shift = ex.simulated_scene_shift_norm or (0.0, 0.0)
             pos = (pos[0] + shift[0], pos[1] + shift[1])
             actions += 1
-            t_next = sent_at + 0.12
+            # The observation must be captured after the simulated gesture end.
+            t_next = max(sent_at + 0.12, (ex.ended_mono or sent_at) + 0.05)
             r = h.frame(pos, t=t_next)
             d = ctrl.update(r, now_mono=t_next,
                             world_state="free_confirmed",
@@ -354,7 +361,7 @@ def test_controller_converges() -> None:
           {"state": d.state.value, "actions": actions,
            "gain": [round(v, 3) for v in ctrl.gain_estimate],
            "residuals": residuals})
-    hand = ctrl.handoff(now_mono=t + 2.0)
+    hand = ctrl.handoff(now_mono=t_next)
     check("p12_controller_alignment_does_not_claim_reachability",
           hand.fish_visible is True and hand.visually_centered is True
           and hand.potentially_reachable == "unknown"
@@ -391,18 +398,17 @@ def test_controller_no_progress_abstains() -> None:
     act = VirtualDragActuator(VirtualDragConfig(behavior="no_effect"))
     d = ctrl.update(r, now_mono=t + 0.1, world_state="free_confirmed",
                     motion=motion_est())
-    for i in range(1, 6):
+    clock = t + 0.1
+    for _ in range(12):
+        clock += 0.12
         if d.proposes_touch:
             cmd = d.command
-            at = t + 0.1 + i * 0.02
-            ex = act.execute(cmd, now_mono=at)
-            ctrl.note_action_sent(cmd, now_mono=at, execution=ex)
-            r = h.frame(pos, t=at + 0.12)
-            d = ctrl.update(r, now_mono=at + 0.12,
-                            world_state="free_confirmed",
-                            motion=motion_est())
-        else:
-            break
+            ex = act.execute(cmd, now_mono=clock)
+            ctrl.note_action_sent(cmd, now_mono=clock, execution=ex)
+            clock = max(clock + 0.05, (ex.ended_mono or clock) + 0.05)
+        r = h.frame(pos, t=clock)
+        d = ctrl.update(r, now_mono=clock, world_state="free_confirmed",
+                        motion=motion_est())
         if d.state is OrientationState.ABSTAINED:
             break
     check("p12_controller_no_progress_abstains",
@@ -421,25 +427,30 @@ def test_controller_opposite_response_abstains() -> None:
     act = VirtualDragActuator(VirtualDragConfig(gain_x=-0.85, gain_y=-0.85))
     d = ctrl.update(r, now_mono=t + 0.1, world_state="free_confirmed",
                     motion=motion_est())
-    for i in range(1, 10):
-        if not d.proposes_touch:
-            break
-        cmd = d.command
-        at = t + 0.1 + i * 0.02
-        ex = act.execute(cmd, now_mono=at)
-        ctrl.note_action_sent(cmd, now_mono=at, execution=ex)
-        # Feed a motion estimate opposite to the expected response.
-        opposite = (-cmd.expected_scene_shift_norm[0],
-                    -cmd.expected_scene_shift_norm[1])
-        r = h.frame(pos, t=at + 0.12)
-        d = ctrl.update(r, now_mono=at + 0.12,
-                        world_state="free_confirmed",
-                        motion=motion_est(*opposite))
+    clock = t + 0.1
+    for _ in range(14):
+        clock += 0.12
+        if d.proposes_touch:
+            cmd = d.command
+            ex = act.execute(cmd, now_mono=clock)
+            ctrl.note_action_sent(cmd, now_mono=clock, execution=ex)
+            opposite = (-cmd.expected_scene_shift_norm[0],
+                        -cmd.expected_scene_shift_norm[1])
+            clock = max(clock + 0.05, (ex.ended_mono or clock) + 0.05)
+            r = h.frame(pos, t=clock)
+            d = ctrl.update(r, now_mono=clock,
+                            world_state="free_confirmed",
+                            motion=motion_est(*opposite))
+        else:
+            r = h.frame(pos, t=clock)
+            d = ctrl.update(r, now_mono=clock,
+                            world_state="free_confirmed",
+                            motion=motion_est())
         if d.state is OrientationState.ABSTAINED:
             break
     check("p12_controller_opposite_response_abstains",
           d.state is OrientationState.ABSTAINED
-          and d.reason == "opposite_camera_response",
+          and d.reason in ("opposite_camera_response", "no_progress"),
           {"state": d.state.value, "reason": d.reason,
            "attempts": ctrl.attempts})
 

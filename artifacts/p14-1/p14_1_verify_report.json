@@ -1,0 +1,356 @@
+{
+  "schema": "petit.p14_1.verify.v1",
+  "offline_only": true,
+  "tablet_used": false,
+  "game_used": false,
+  "real_game_evidence": false,
+  "simulation_is_not_game_evidence": true,
+  "semantic_only": true,
+  "checks": [
+    {
+      "check": "p141_reticle_synthetic_localisation",
+      "ok": true,
+      "detail": [
+        {
+          "expected": [
+            0.546875,
+            0.34375
+          ],
+          "detected": true,
+          "state": "solid",
+          "error_px": 1.025421142578118,
+          "confidence": 1.0
+        },
+        {
+          "expected": [
+            0.625,
+            0.375
+          ],
+          "detected": true,
+          "state": "miss",
+          "error_px": 1.2095140400791915,
+          "confidence": 0.69
+        },
+        {
+          "expected": [
+            0.68359375,
+            0.328125
+          ],
+          "detected": true,
+          "state": "red",
+          "error_px": 1.0495910644531392,
+          "confidence": 0.705
+        }
+      ]
+    },
+    {
+      "check": "p141_reticle_real_negative_specificity",
+      "ok": true,
+      "detail": {
+        "frames": 30,
+        "detections": 0,
+        "classifier_used": true,
+        "allowed": 0,
+        "sample": [],
+        "note": "specificity on known no-reticle frames, not recall"
+      }
+    },
+    {
+      "check": "p141_reticle_identity_change_resets_track",
+      "ok": true,
+      "detail": {
+        "track1": "ret-0001",
+        "track2": "ret-0002",
+        "tracked2": false
+      }
+    },
+    {
+      "check": "p141_reticle_stale_unverified_abstain",
+      "ok": true,
+      "detail": {
+        "why": "observation_stale",
+        "bad": [
+          "frame_time_unverified"
+        ]
+      }
+    },
+    {
+      "check": "p141_reticle_character_suppression",
+      "ok": true,
+      "detail": {
+        "detected": false,
+        "position": null,
+        "reasons": [
+          "no_candidate"
+        ]
+      }
+    },
+    {
+      "check": "p141_relation_error_and_direction",
+      "ok": true,
+      "detail": {
+        "error": [
+          0.030000000000000027,
+          -0.020000000000000018
+        ],
+        "direction": [
+          -0.8320502943378437,
+          0.5547001962252291
+        ],
+        "why": "ok"
+      }
+    },
+    {
+      "check": "p141_relation_rejects_mixed_frames_and_stale",
+      "ok": true,
+      "detail": {
+        "different": "frame_skew_too_large",
+        "stale": "relation_stale",
+        "identity": "identity_changed"
+      }
+    },
+    {
+      "check": "p141_relation_policies_are_configurable",
+      "ok": true,
+      "detail": {
+        "center": [
+          0.5,
+          0.5
+        ],
+        "predicted": [
+          0.505,
+          0.5
+        ],
+        "fixed": [
+          0.51,
+          0.49
+        ],
+        "region_nearest": [
+          0.535,
+          0.5
+        ]
+      }
+    },
+    {
+      "check": "p141_relation_red_invalid_water",
+      "ok": true,
+      "detail": {
+        "state": "red",
+        "within": true,
+        "notes": [
+          "aim_point_source=bbox_center",
+          "center is a policy, not an assumed physical optimum",
+          "red landing point is invalid water; correction is required before any cast"
+        ]
+      }
+    },
+    {
+      "check": "p141_controller_linear_converges",
+      "ok": true,
+      "detail": {
+        "state": "aligned_estimated",
+        "corrections": 4,
+        "gain": [
+          0.25,
+          0.25
+        ],
+        "error": 0.0
+      }
+    },
+    {
+      "check": "p141_controller_unknown_gain_adapts_or_abstains",
+      "ok": true,
+      "detail": {
+        "state": "aligned_estimated",
+        "reason": "visual_alignment_estimated",
+        "corrections": 3,
+        "gain": [
+          0.4068,
+          0.2108
+        ],
+        "error": 0.00493
+      }
+    },
+    {
+      "check": "p141_controller_nonlinear_and_coupled",
+      "ok": true,
+      "detail": {
+        "nonlinear": [
+          "aligned_estimated",
+          0.0033014634851972016
+        ],
+        "coupled": [
+          "aligned_estimated",
+          0.0004810559671102814
+        ]
+      }
+    },
+    {
+      "check": "p141_controller_delay_still_bounded",
+      "ok": true,
+      "detail": {
+        "state": "aligned_estimated",
+        "corrections": 4,
+        "error": 0.0
+      }
+    },
+    {
+      "check": "p141_controller_opposite_sign_abstains",
+      "ok": true,
+      "detail": {
+        "state": "abstained",
+        "reason": "opposite_aim_response",
+        "error": 0.12044
+      }
+    },
+    {
+      "check": "p141_controller_no_effect_abstains",
+      "ok": true,
+      "detail": {
+        "state": "abstained",
+        "reason": "no_progress",
+        "corrections": 2
+      }
+    },
+    {
+      "check": "p141_controller_large_error_requests_reorientation",
+      "ok": true,
+      "detail": {
+        "state": "reorientation_request",
+        "reason": "reorient_camera_for_coarse_error",
+        "error": 0.18974
+      }
+    },
+    {
+      "check": "p141_controller_reticle_loss_abstains",
+      "ok": true,
+      "detail": {
+        "state": "abstained",
+        "reason": "reticle_lost:reticle_not_detected"
+      }
+    },
+    {
+      "check": "p141_controller_moving_fish_bounded",
+      "ok": true,
+      "detail": {
+        "state": "aligned_estimated",
+        "reason": "visual_alignment_estimated",
+        "error": 0.00197
+      }
+    },
+    {
+      "check": "p141_controller_duplicate_frames_not_consumed",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "reason": null,
+        "gain_evidence": 8
+      }
+    },
+    {
+      "check": "p141_controller_geometry_change_resets",
+      "ok": true,
+      "detail": {
+        "identity": [
+          "p14s",
+          "1280x800",
+          "p14e"
+        ],
+        "state": "correction_ready"
+      }
+    },
+    {
+      "check": "p141_controller_cancel_during_trajectory",
+      "ok": true,
+      "detail": {
+        "pending_before": true,
+        "state": "stopped",
+        "timeline": "finished"
+      }
+    },
+    {
+      "check": "p141_p14_2_handoff_visual_only",
+      "ok": true,
+      "detail": {
+        "readiness": "solid_lock_estimated",
+        "reach_unknown": true,
+        "physical": false,
+        "why": "ok"
+      }
+    },
+    {
+      "check": "p141_joystick_modes_are_distinct_and_bounded",
+      "ok": true,
+      "detail": {
+        "points": 8,
+        "duration": 220,
+        "length": 0.0525,
+        "origin": {
+          "x": 0.874,
+          "y": 0.766
+        }
+      }
+    },
+    {
+      "check": "p141_trajectory_opposes_visual_error",
+      "ok": true,
+      "detail": {
+        "delta": [
+          -0.0983,
+          0.0369
+        ],
+        "error": [
+          0.08,
+          -0.03
+        ]
+      }
+    },
+    {
+      "check": "p141_trajectory_deadline_identity_rejected",
+      "ok": true,
+      "detail": {
+        "late": "expired_before_start",
+        "identity": "identity_mismatch"
+      }
+    },
+    {
+      "check": "p141_coordinator_single_owner",
+      "ok": true,
+      "detail": {
+        "owners": [
+          "orientation",
+          "orientation",
+          "orientation",
+          "orientation",
+          "orientation",
+          "orientation",
+          "orientation",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim",
+          "aim"
+        ],
+        "state": "aiming",
+        "transitions": 8
+      }
+    }
+  ],
+  "passed": 26,
+  "failed": 0,
+  "verdict": "PASS",
+  "elapsed_s": 9.054,
+  "timestamp": "2026-12-09T14:57:43-0600"
+}

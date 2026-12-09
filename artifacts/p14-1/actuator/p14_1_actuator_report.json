@@ -1,0 +1,146 @@
+{
+  "schema": "petit.p14_1.actuator_verify.v1",
+  "offline_only": true,
+  "tablet_used": false,
+  "adb_used": false,
+  "scrcpy_used": false,
+  "real_touch_injected": false,
+  "physical_execution_enabled": false,
+  "java_classes": "artifacts/p14-1/actuator/classes",
+  "checks": [
+    {
+      "check": "p141_actuator_helper_ready_v3",
+      "ok": true,
+      "detail": "E04 READY p14-token 1024 640 1500 4242 36 3 300 5000 2000 16"
+    },
+    {
+      "check": "p141_actuator_pulse_v2_still_works",
+      "ok": true,
+      "detail": "STUB_INJECT DOWN x=100.0 y=100.0 down=1000013 event=1000013\nE04 ACCEPTED 1 1000013 80 1000811\nE04 DOWN 1 1000013 true 80\nSTUB_INJECT UP x=100.0 y=100.0 down=1000013 event=1000093\nE04 UP 1 1000013 1000093 completed true"
+    },
+    {
+      "check": "p141_actuator_trajectory_down_move_up",
+      "ok": true,
+      "detail": {
+        "moves": 43,
+        "down": 1,
+        "up": 1,
+        "sample": [
+          "E04 MOVE 10 1000014 103 102 true",
+          "E04 MOVE 10 1000022 106 104 true",
+          "E04 MOVE 10 1000030 109 106 true"
+        ]
+      }
+    },
+    {
+      "check": "p141_actuator_expired_never_down",
+      "ok": true,
+      "detail": "E04 REJECT 11 expired"
+    },
+    {
+      "check": "p141_actuator_cancel_releases_contact",
+      "ok": true,
+      "detail": "STUB_INJECT MOVE x=102.0 y=102.0 down=1000009 event=1000016\nE04 MOVE 12 1000016 102 102 true\nSTUB_INJECT MOVE x=105.0 y=104.0 down=1000009 event=1000023\nE04 MOVE 12 1000023 105 104 true\nSTUB_INJECT MOVE x=107.0 y=106.0 down=1000009 event=1000031\nE04 MOVE 12 1000031 107 106 true\nSTUB_INJECT MOVE x=110.0 y=107.0 down=1000009 event=1000038\nE04 MOVE 12 1000038 110 107 true\nSTUB_INJECT MOVE x=112.0 y=109.0 down=1000009 event=1000046\nE04 MOVE 12 1000046 112 109 true\nSTUB_INJECT MOVE x=115.0 y=111.0 down=1000009 event=1000053\nE04 MOVE 12 1000053 115 111 true\nSTUB_INJECT MOVE x=117.0 y=113.0 down=1000009 event=1000060\nE04 MOVE 12 1000060 117 113 true\nSTUB_INJECT MOVE x=119.0 y=115.0 down=1000009 event=1000067\nE04 MOVE 12 1000067 119 115 true\nSTUB_INJECT MOVE x=122.0 y=116.0 down=1000009 event=1000074\nE04 MOVE 12 1000074 122 116 true\nSTUB_INJECT MOVE x=124.0 y=118.0 down=1000009 event=1000081\nE04 MOVE 12 1000081 124 118 true\nSTUB_INJECT MOVE x=126.0 y=120.0 down=1000009 event=1000088\nE04 MOVE 12 1000088 126 120 true\nSTUB_INJECT MOVE x=129.0 y=122.0 down=1000009 event=1000095\nE04 MOVE 12 1000095 129 122 true\nSTUB_INJECT MOVE x=131.0 y=123.0 down=1000009 event=1000102\nE04 MOVE 12 1000102 131 123 true\nSTUB_INJECT MOVE x=133.0 y=125.0 down=1000009 event=1000109\nE04 MOVE 12 1000109 133 125 true\nSTUB_INJECT MOVE x=136.0 y=127.0 down=1000009 event=1000116\nE04 MOVE 12 1000116 136 127 true\nSTUB_INJECT MOVE x=138.0 y=129.0 down=1000009 event=1000123\nE04 MOVE 12 1000123 138 129 true\nSTUB_INJECT MOVE x=140.0 y=130.0 down=1000009 event=1000130\nE04 MOVE 12 1000130 140 130 true\nSTUB_INJECT UP x=140.0 y=130.0 down=1000009 event=1000132\nE04 UP 12 1000009 1000132 cancelled true"
+    },
+    {
+      "check": "p141_actuator_stop_releases_contact",
+      "ok": true,
+      "detail": "STUB_INJECT MOVE x=102.0 y=101.0 down=1000010 event=1000017\nE04 MOVE 13 1000017 102 101 true\nSTUB_INJECT MOVE x=104.0 y=102.0 down=1000010 event=1000024\nE04 MOVE 13 1000024 104 102 true\nSTUB_INJECT MOVE x=105.0 y=104.0 down=1000010 event=1000031\nE04 MOVE 13 1000031 105 104 true\nSTUB_INJECT MOVE x=107.0 y=105.0 down=1000010 event=1000038\nE04 MOVE 13 1000038 107 105 true\nSTUB_INJECT MOVE x=109.0 y=106.0 down=1000010 event=1000045\nE04 MOVE 13 1000045 109 106 true\nSTUB_INJECT MOVE x=111.0 y=107.0 down=1000010 event=1000052\nE04 MOVE 13 1000052 111 107 true\nSTUB_INJECT MOVE x=112.0 y=108.0 down=1000010 event=1000059\nE04 MOVE 13 1000059 112 108 true\nSTUB_INJECT MOVE x=114.0 y=109.0 down=1000010 event=1000066\nE04 MOVE 13 1000066 114 109 true\nSTUB_INJECT MOVE x=116.0 y=111.0 down=1000010 event=1000073\nE04 MOVE 13 1000073 116 111 true\nSTUB_INJECT MOVE x=118.0 y=112.0 down=1000010 event=1000080\nE04 MOVE 13 1000080 118 112 true\nSTUB_INJECT MOVE x=119.0 y=113.0 down=1000010 event=1000087\nE04 MOVE 13 1000087 119 113 true\nSTUB_INJECT MOVE x=121.0 y=114.0 down=1000010 event=1000094\nE04 MOVE 13 1000094 121 114 true\nSTUB_INJECT MOVE x=123.0 y=115.0 down=1000010 event=1000101\nE04 MOVE 13 1000101 123 115 true\nSTUB_INJECT MOVE x=125.0 y=117.0 down=1000010 event=1000109\nE04 MOVE 13 1000109 125 117 true\nSTUB_INJECT UP x=125.0 y=117.0 down=1000010 event=1000112\nE04 UP 13 1000010 1000112 stop true"
+    },
+    {
+      "check": "p141_actuator_eof_releases_contact",
+      "ok": true,
+      "detail": "STUB_INJECT UP x=100.0 y=100.0 down=1000008 event=1000011\nE04 UP 14 1000008 1000011 stop true"
+    },
+    {
+      "check": "p141_actuator_move_failure_aborts_with_up",
+      "ok": true,
+      "detail": "STUB_INJECT DOWN x=100.0 y=100.0 down=1000009 event=1000009\nE04 ACCEPTED 15 1000009 500 1002007\nE04 DOWN 15 1000009 true 500\nSTUB_INJECT MOVE x=106.0 y=104.0 down=1000009 event=1000016\nE04 MOVE 15 1000016 106 104 false\nSTUB_INJECT UP x=106.0 y=104.0 down=1000009 event=1000016\nE04 UP 15 1000009 1000016 move_failed true"
+    },
+    {
+      "check": "p141_actuator_up_failure_is_reported",
+      "ok": true,
+      "detail": "STUB_INJECT DOWN x=100.0 y=100.0 down=1000009 event=1000009\nE04 ACCEPTED 16 1000009 150 1002007\nE04 DOWN 16 1000009 true 150\nSTUB_INJECT MOVE x=103.0 y=102.0 down=1000009 event=1000016\nE04 MOVE 16 1000016 103 102 true\nSTUB_INJECT MOVE x=106.0 y=104.0 down=1000009 event=1000024\nE04 MOVE 16 1000024 106 104 true\nSTUB_INJECT MOVE x=109.0 y=106.0 down=1000009 event=1000031\nE04 MOVE 16 1000031 109 106 true\nSTUB_INJECT MOVE x=112.0 y=108.0 down=1000009 event=1000038\nE04 MOVE 16 1000038 112 108 true\nSTUB_INJECT MOVE x=114.0 y=110.0 down=1000009 event=1000045\nE04 MOVE 16 1000045 114 110 true\nSTUB_INJECT MOVE x=117.0 y=111.0 down=1000009 event=1000052\nE04 MOVE 16 1000052 117 111 true\nSTUB_INJECT MOVE x=120.0 y=113.0 down=1000009 event=1000059\nE04 MOVE 16 1000059 120 113 true\nSTUB_INJECT MOVE x=123.0 y=115.0 down=1000009 event=1000066\nE04 MOVE 16 1000066 123 115 true\nSTUB_INJECT MOVE x=126.0 y=117.0 down=1000009 event=1000074\nE04 MOVE 16 1000074 126 117 true\nSTUB_INJECT MOVE x=129.0 y=119.0 down=1000009 event=1000082\nE04 MOVE 16 1000082 129 119 true\nSTUB_INJECT MOVE x=132.0 y=121.0 down=1000009 event=1000089\nE04 MOVE 16 1000089 132 121 true\nSTUB_INJECT MOVE x=135.0 y=123.0 down=1000009 event=1000096\nE04 MOVE 16 1000096 135 123 true\nSTUB_INJECT MOVE x=138.0 y=125.0 down=1000009 event=1000103\nE04 MOVE 16 1000103 138 125 true\nSTUB_INJECT MOVE x=141.0 y=127.0 down=1000009 event=1000111\nE04 MOVE 16 1000111 141 127 true\nSTUB_INJECT MOVE x=144.0 y=129.0 down=1000009 event=1000119\nE04 MOVE 16 1000119 144 129 true\nSTUB_INJECT MOVE x=147.0 y=131.0 down=1000009 event=1000126\nE04 MOVE 16 1000126 147 131 true\nSTUB_INJECT MOVE x=150.0 y=133.0 down=1000009 event=1000133\nE04 MOVE 16 1000133 150 133 true\nSTUB_INJECT MOVE x=152.0 y=135.0 down=1000009 event=1000140\nE04 MOVE 16 1000140 152 135 true\nSTUB_INJECT MOVE x=155.0 y=137.0 down=1000009 event=1000147\nE04 MOVE 16 1000147 155 137 true\nSTUB_INJECT MOVE x=158.0 y=139.0 down=1000009 event=1000154\nE04 MOVE 16 1000154 158 139 true\nSTUB_INJECT MOVE x=160.0 y=140.0 down=1000009 event=1000159\nE04 MOVE 16 1000159 160 140 true\nSTUB_INJECT MOVE x=160.0 y=140.0 down=1000009 event=1000159\nE04 MOVE 16 1000159 160 140 true\nSTUB_INJECT UP x=160.0 y=140.0 down=1000009 event=1000159\nE04 UP 16 1000009 1000159 completed false"
+    },
+    {
+      "check": "p141_actuator_outside_geometry_rejected",
+      "ok": true,
+      "detail": "E04 REJECT 17 point_outside_geometry"
+    },
+    {
+      "check": "p141_actuator_too_many_points_rejected",
+      "ok": true,
+      "detail": "E04 REJECT 18 invalid_point_count"
+    },
+    {
+      "check": "p141_actuator_exclusive_contact",
+      "ok": true,
+      "detail": "E04 BUSY 20"
+    },
+    {
+      "check": "p141_host_valid_trajectory_completed",
+      "ok": true,
+      "detail": {
+        "status": "completed",
+        "contact": "up",
+        "move_acks": 44
+      }
+    },
+    {
+      "check": "p141_host_pulse_compatible",
+      "ok": true,
+      "detail": {
+        "down": "accepted",
+        "up": "completed"
+      }
+    },
+    {
+      "check": "p141_host_expired_rejected",
+      "ok": true,
+      "detail": {
+        "status": "expired",
+        "detail": "deadline_passed"
+      }
+    },
+    {
+      "check": "p141_host_busy_single_owner_and_cancel",
+      "ok": true,
+      "detail": {
+        "down": "accepted",
+        "busy": "busy",
+        "cancel": "completed",
+        "reason": "cancelled"
+      }
+    },
+    {
+      "check": "p141_host_geometry_identity_rejected",
+      "ok": true,
+      "detail": {
+        "status": "rejected",
+        "detail": "identity_mismatch"
+      }
+    },
+    {
+      "check": "p141_host_duration_cap_rejected",
+      "ok": true,
+      "detail": {
+        "status": "rejected",
+        "detail": "duration_exceeds_helper_cap"
+      }
+    },
+    {
+      "check": "p141_host_up_failure_not_declared_released",
+      "ok": true,
+      "detail": {
+        "up": "transport_error",
+        "contact": "unknown",
+        "next": "contact_state_unknown"
+      }
+    }
+  ],
+  "passed": 19,
+  "failed": 0,
+  "verdict": "PASS",
+  "elapsed_s": 6.343,
+  "timestamp": "2026-12-09T14:59:13-0600"
+}

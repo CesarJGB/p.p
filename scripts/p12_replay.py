@@ -345,6 +345,13 @@ def run(args) -> dict:
             width=w, height=h, session_id=args.session,
             geometry_id=f"{w}x{h}", epoch_id=f"{args.session}:e1",
             temporal_provenance="replay_clock", stream_state="live")
+        if args.mode == "controlled":
+            # Controlled image transformation: the frame instant is the
+            # simulated capture instant.  This is explicit simulation
+            # evidence, never a live capture claim.  Recorded mode deliberately
+            # leaves capture time unverified so F01 must abstain.
+            identity = replace(identity, capture_mono=item.time_mono,
+                               capture_time_source="simulation_clock")
         gray = cv2.cvtColor(shown, cv2.COLOR_BGR2GRAY)
 
         motion = None

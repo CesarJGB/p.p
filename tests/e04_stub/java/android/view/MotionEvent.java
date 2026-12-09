@@ -7,6 +7,7 @@ package android.view;
 public final class MotionEvent extends InputEvent {
     public static final int ACTION_DOWN = 0;
     public static final int ACTION_UP = 1;
+    public static final int ACTION_MOVE = 2;
     public static final int TOOL_TYPE_FINGER = 1;
 
     public static final class PointerProperties {
@@ -53,9 +54,30 @@ public final class MotionEvent extends InputEvent {
     public void recycle() {
     }
 
+    public int getAction() {
+        return action;
+    }
+
+    public float getX() {
+        return x;
+    }
+
+    public float getY() {
+        return y;
+    }
+
+    public long getDownTime() {
+        return downTime;
+    }
+
+    public long getEventTime() {
+        return eventTime;
+    }
+
     public String describe() {
         String name = action == ACTION_DOWN ? "DOWN"
-                : action == ACTION_UP ? "UP" : ("ACTION_" + action);
+                : action == ACTION_UP ? "UP"
+                : action == ACTION_MOVE ? "MOVE" : ("ACTION_" + action);
         return name + " x=" + x + " y=" + y + " down=" + downTime
                 + " event=" + eventTime;
     }

@@ -3,24 +3,24 @@
 **Offline only.** No tablet, ADB, scrcpy or Petit Planet was used.
 
 - Source: `/home/cesar/petit-automation/artifacts/burst/manual2` (80 frames, mode `controlled`)
-- Final state: `aligned` / reason `aligned_hysteresis`
-- Actions: **3**, attempts 0, alignments 74, losses 0
-- Residual: 0.15576985794835274 -> 0.03690277817733344 (normalised)
-- Learned gain: [-0.8928, -0.8787] (evidence 5)
+- Final state: `aligned` / reason `aligned_stable`
+- Actions: **4**, attempts 0, alignments 61, losses 0
+- Residual: 0.15576985794835274 -> 0.026533430546487508 (normalised)
+- Learned gain: [-1.0, -1.0] (evidence 0)
 
 ## Motion estimation
 
 - Estimates: 79 (valid 79, unknown 0)
-- Mean quality: 0.952; mean cost 6.462 ms, p95 7.94 ms
-- Median |dx|: 0.000214
+- Mean quality: 0.9476; mean cost 5.777 ms, p95 7.057 ms
+- Median |dx|: 0.00023
 
 ## Perception
 
-- Mean total: 0.263 ms; p95 0.338 ms
+- Mean total: 0.266 ms; p95 0.37 ms
 
 ## Actuator
 
-- Backend: `virtual`; device used: False; accepted 3, rejected 0, expired 0
+- Backend: `virtual`; device used: False; accepted 4, rejected 0, expired 0
 
 ## Limitations
 

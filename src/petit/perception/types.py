@@ -172,6 +172,18 @@ class FrameIdentity:
     temporal_provenance: str = "pts_verified"
     replay: bool = False
     wall_clock_observed: float | None = None
+    #: Optional capture-time evidence.  ``decode_mono`` is when the decoder
+    #: returned the picture, which may be *after* the capture instant.  A
+    #: consumer that must prove an observation was captured after a gesture
+    #: needs either a verified capture timestamp (same monotonic domain) or a
+    #: measured upper bound for capture→decode.  Both default to unknown: no
+    #: consumer may infer a capture instant from ``decode_mono`` alone.
+    capture_mono: float | None = None
+    capture_time_source: str = "unknown"
+    #: Measured upper bound of ``decode_mono - capture_mono`` when known.
+    max_capture_to_decode_s: float | None = None
+    #: Host monotonic receive instant, when the capture path publishes it.
+    recv_mono: float | None = None
 
     @classmethod
     def from_packet(cls, packet: Any, *, replay: bool = False,
@@ -196,6 +208,12 @@ class FrameIdentity:
             temporal_provenance=str(temporal_provenance),
             replay=bool(replay),
             wall_clock_observed=getattr(packet, "wall_clock_observed", None),
+            capture_mono=getattr(packet, "capture_mono", None),
+            capture_time_source=str(getattr(packet, "capture_time_source",
+                                             "unknown")),
+            max_capture_to_decode_s=getattr(
+                packet, "max_capture_to_decode_s", None),
+            recv_mono=getattr(packet, "recv_mono", None),
         )
 
     @classmethod
@@ -242,6 +260,10 @@ class FrameIdentity:
             "temporal_provenance": self.temporal_provenance,
             "replay": self.replay,
             "tracking_time_allowed": self.tracking_time_allowed,
+            "capture_mono": _r(self.capture_mono),
+            "capture_time_source": self.capture_time_source,
+            "max_capture_to_decode_s": _r(self.max_capture_to_decode_s),
+            "recv_mono": _r(self.recv_mono),
         }
 
 

@@ -1,0 +1,228 @@
+{
+  "schema": "petit.p14_1.vectors.reticle.v1",
+  "input": {
+    "colour_order": "BGR",
+    "normalised": true,
+    "classifier_used": false
+  },
+  "cases": [
+    {
+      "name": "solid",
+      "image": "images/reticle_solid.jpg",
+      "image_sha256": "ee9705c85dd7cdbcf6bbf8db15fa3afb38934baee0b3da604021da11df3983ac",
+      "frame": {
+        "frame_id": "vec-reticle",
+        "seq": 1,
+        "session_id": "sim-s",
+        "geometry_id": "1024x640",
+        "epoch_id": "sim-e",
+        "decode_mono": 1000.0,
+        "width": 1024,
+        "height": 640,
+        "time_valid": true,
+        "geometry_valid": true,
+        "stream_state": "live",
+        "temporal_provenance": "replay_clock",
+        "replay": true,
+        "tracking_time_allowed": true,
+        "capture_mono": 1000.0,
+        "capture_time_source": "simulation_clock",
+        "max_capture_to_decode_s": null,
+        "recv_mono": null
+      },
+      "expected": {
+        "detected": true,
+        "state": "solid",
+        "position_norm": [
+          0.546875,
+          0.34375
+        ],
+        "position_tolerance_px": 5.0,
+        "reticle_type": "cast_landing_indicator"
+      },
+      "baseline": {
+        "detected": true,
+        "state": "solid",
+        "position_norm": [
+          0.546875,
+          0.342148
+        ],
+        "confidence": 1.0,
+        "uncertainty_norm": 0.018,
+        "rejection_reasons": []
+      }
+    },
+    {
+      "name": "miss",
+      "image": "images/reticle_miss.jpg",
+      "image_sha256": "0d866cf4d805378333c4f50dc56e0f50902dcce2e51980f436de2c4c9d2601da",
+      "frame": {
+        "frame_id": "vec-reticle",
+        "seq": 1,
+        "session_id": "sim-s",
+        "geometry_id": "1024x640",
+        "epoch_id": "sim-e",
+        "decode_mono": 1000.0,
+        "width": 1024,
+        "height": 640,
+        "time_valid": true,
+        "geometry_valid": true,
+        "stream_state": "live",
+        "temporal_provenance": "replay_clock",
+        "replay": true,
+        "tracking_time_allowed": true,
+        "capture_mono": 1000.0,
+        "capture_time_source": "simulation_clock",
+        "max_capture_to_decode_s": null,
+        "recv_mono": null
+      },
+      "expected": {
+        "detected": true,
+        "state": "miss",
+        "position_norm": [
+          0.625,
+          0.375
+        ],
+        "position_tolerance_px": 5.0,
+        "reticle_type": "cast_landing_indicator"
+      },
+      "baseline": {
+        "detected": true,
+        "state": "miss",
+        "position_norm": [
+          0.624995,
+          0.37311
+        ],
+        "confidence": 0.6895,
+        "uncertainty_norm": 0.04905,
+        "rejection_reasons": []
+      }
+    },
+    {
+      "name": "red",
+      "image": "images/reticle_red.jpg",
+      "image_sha256": "eb02dfdf7ae7bd5527ecba98e06cb1ece16368ae65efe084e6f8e67b10f154db",
+      "frame": {
+        "frame_id": "vec-reticle",
+        "seq": 1,
+        "session_id": "sim-s",
+        "geometry_id": "1024x640",
+        "epoch_id": "sim-e",
+        "decode_mono": 1000.0,
+        "width": 1024,
+        "height": 640,
+        "time_valid": true,
+        "geometry_valid": true,
+        "stream_state": "live",
+        "temporal_provenance": "replay_clock",
+        "replay": true,
+        "tracking_time_allowed": true,
+        "capture_mono": 1000.0,
+        "capture_time_source": "simulation_clock",
+        "max_capture_to_decode_s": null,
+        "recv_mono": null
+      },
+      "expected": {
+        "detected": true,
+        "state": "red",
+        "position_norm": [
+          0.68359375,
+          0.328125
+        ],
+        "position_tolerance_px": 5.0,
+        "reticle_type": "cast_landing_indicator"
+      },
+      "baseline": {
+        "detected": true,
+        "state": "red",
+        "position_norm": [
+          0.683594,
+          0.326485
+        ],
+        "confidence": 0.7055,
+        "uncertainty_norm": 0.04745,
+        "rejection_reasons": [
+          "red_ring_geometry"
+        ]
+      }
+    }
+  ],
+  "abstention": {
+    "no_reticle_frame": "artifacts/p11/replay_manual2/frames/source_00000.jpg",
+    "expected_detected": false
+  },
+  "policy_digest": {
+    "search_roi_norm": [
+      0.02,
+      0.1,
+      0.98,
+      0.92
+    ],
+    "exclusion_rois": [
+      [
+        0.0,
+        0.0,
+        0.36,
+        0.27
+      ],
+      [
+        0.62,
+        0.0,
+        1.0,
+        0.16
+      ],
+      [
+        0.84,
+        0.42,
+        1.0,
+        0.92
+      ],
+      [
+        0.0,
+        0.93,
+        1.0,
+        1.0
+      ]
+    ],
+    "ring_template": "/home/cesar/p.p-upload/config/templates/reticle_ring.png",
+    "template_scales": [
+      0.55,
+      0.7,
+      0.85,
+      1.0,
+      1.2,
+      1.4,
+      1.7,
+      2.0
+    ],
+    "min_template_score": 0.48,
+    "ring_rx_frac": [
+      0.028,
+      0.095
+    ],
+    "ring_aspects": [
+      0.42,
+      0.52,
+      0.62,
+      0.72,
+      0.82
+    ],
+    "min_ring_coverage": 0.48,
+    "min_ring_contrast": 16.0,
+    "min_candidate_score": 0.55,
+    "classifier_path": "/home/cesar/p.p-upload/research/MaaPetit/resource/model/coastal/reticle_cls.onnx",
+    "max_age_s": 0.35,
+    "max_jump_norm": 0.14,
+    "calibration": "provisional",
+    "provisional": [
+      "ring_rx_frac",
+      "min_ring_coverage",
+      "min_ring_contrast",
+      "min_template_score",
+      "max_jump_norm",
+      "solid thresholds",
+      "red thresholds",
+      "classifier weight"
+    ]
+  }
+}

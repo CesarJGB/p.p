@@ -139,6 +139,9 @@
         ],
         "residuals": [
           0.0749,
+          0.0749,
+          0.0749,
+          0.0068,
           0.0068,
           0.0068
         ]
@@ -260,12 +263,26 @@
         "actually_reachable",
         "aim_roi_norm",
         "alignment",
+        "alignment_evidence_status",
+        "alignment_frame_id",
+        "alignment_frame_seq",
+        "alignment_valid_until_mono",
+        "available",
+        "available_at_consumption",
+        "available_until_mono",
         "calibration_pending",
+        "can_enable_aiming",
+        "epoch_id",
         "estimated_position_norm",
         "fish_visible",
+        "geometry_id",
+        "handoff_id",
+        "historical_alignment",
         "identity",
+        "identity_key",
         "notes",
         "now_mono",
+        "observation_mono",
         "observed_position_norm",
         "parameters",
         "potentially_reachable",
@@ -274,9 +291,13 @@
         "residual_error_norm",
         "reticle_aligned",
         "schema",
+        "session_id",
         "stability",
         "state",
         "target_id",
+        "target_observation_mono",
+        "target_valid_until_mono",
+        "unavailable_reason",
         "uncertainty_norm",
         "visually_centered"
       ]
@@ -298,5 +319,5 @@
   "passed": 28,
   "failed": 0,
   "verdict": "PASS",
-  "timestamp": "2026-12-09T14:07:38-0600"
+  "timestamp": "2026-12-09T14:57:15-0600"
 }

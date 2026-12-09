@@ -1,0 +1,377 @@
+{
+  "schema": "petit.p14_1.vectors.joystick.v1",
+  "config": {
+    "aim_origin_norm": [
+      0.874,
+      0.766
+    ],
+    "aim_radius_norm": 0.105,
+    "aim_active_zone_norm": [
+      0.72,
+      0.52,
+      0.99,
+      0.95
+    ],
+    "move_origin_norm": [
+      0.215,
+      0.78
+    ],
+    "move_radius_norm": 0.12,
+    "move_active_zone_norm": [
+      0.06,
+      0.6,
+      0.4,
+      0.96
+    ],
+    "camera_origin_norm": [
+      0.55,
+      0.44
+    ],
+    "camera_radius_norm": 0.16,
+    "camera_active_zone_norm": [
+      0.3,
+      0.24,
+      0.78,
+      0.68
+    ],
+    "deadzone_norm": 0.008,
+    "default_duration_ms": 260,
+    "max_points": 12,
+    "calibration": "provisional",
+    "provisional": [
+      "all origins/radii",
+      "gain per mode",
+      "saturation",
+      "hold strategy"
+    ]
+  },
+  "cases": [
+    {
+      "name": "aim_right",
+      "input": {
+        "mode": "aim_indicator_drag",
+        "direction_norm": [
+          1.0,
+          0.0
+        ],
+        "intensity": 0.5,
+        "duration_ms": 260,
+        "strategy": "two_phase_hold",
+        "hold_fraction": 0.45,
+        "reason": ""
+      },
+      "expected": {
+        "phase": "aim_indicator_drag",
+        "points_norm": [
+          [
+            0.874,
+            0.766
+          ],
+          [
+            0.88275,
+            0.766
+          ],
+          [
+            0.8915,
+            0.766
+          ],
+          [
+            0.90025,
+            0.766
+          ],
+          [
+            0.909,
+            0.766
+          ],
+          [
+            0.91775,
+            0.766
+          ],
+          [
+            0.9265,
+            0.766
+          ],
+          [
+            0.9265,
+            0.766
+          ]
+        ],
+        "duration_ms": 260,
+        "path_length_norm": 0.0525,
+        "start_norm": [
+          0.874,
+          0.766
+        ],
+        "end_norm": [
+          0.9265,
+          0.766
+        ]
+      }
+    },
+    {
+      "name": "aim_up",
+      "input": {
+        "mode": "aim_indicator_drag",
+        "direction_norm": [
+          0.0,
+          -1.0
+        ],
+        "intensity": 0.3,
+        "duration_ms": 260,
+        "strategy": "ease_out",
+        "hold_fraction": 0.45,
+        "reason": ""
+      },
+      "expected": {
+        "phase": "aim_indicator_drag",
+        "points_norm": [
+          [
+            0.874,
+            0.766
+          ],
+          [
+            0.874,
+            0.7485
+          ],
+          [
+            0.874,
+            0.738
+          ],
+          [
+            0.874,
+            0.7345
+          ],
+          [
+            0.874,
+            0.7345
+          ]
+        ],
+        "duration_ms": 260,
+        "path_length_norm": 0.0315,
+        "start_norm": [
+          0.874,
+          0.766
+        ],
+        "end_norm": [
+          0.874,
+          0.7345
+        ]
+      }
+    },
+    {
+      "name": "camera_left",
+      "input": {
+        "mode": "camera_drag",
+        "direction_norm": [
+          -1.0,
+          0.0
+        ],
+        "intensity": 0.7,
+        "duration_ms": 260,
+        "strategy": "linear",
+        "hold_fraction": 0.45,
+        "reason": ""
+      },
+      "expected": {
+        "phase": "camera_drag",
+        "points_norm": [
+          [
+            0.55,
+            0.44
+          ],
+          [
+            0.539818,
+            0.44
+          ],
+          [
+            0.529636,
+            0.44
+          ],
+          [
+            0.519455,
+            0.44
+          ],
+          [
+            0.509273,
+            0.44
+          ],
+          [
+            0.499091,
+            0.44
+          ],
+          [
+            0.488909,
+            0.44
+          ],
+          [
+            0.478727,
+            0.44
+          ],
+          [
+            0.468545,
+            0.44
+          ],
+          [
+            0.458364,
+            0.44
+          ],
+          [
+            0.448182,
+            0.44
+          ],
+          [
+            0.438,
+            0.44
+          ]
+        ],
+        "duration_ms": 260,
+        "path_length_norm": 0.112,
+        "start_norm": [
+          0.55,
+          0.44
+        ],
+        "end_norm": [
+          0.438,
+          0.44
+        ]
+      }
+    },
+    {
+      "name": "move_forward",
+      "input": {
+        "mode": "character_move",
+        "direction_norm": [
+          0.0,
+          -1.0
+        ],
+        "intensity": 1.0,
+        "duration_ms": 260,
+        "strategy": "linear",
+        "hold_fraction": 0.45,
+        "reason": ""
+      },
+      "expected": {
+        "phase": "character_move",
+        "points_norm": [
+          [
+            0.215,
+            0.78
+          ],
+          [
+            0.215,
+            0.769091
+          ],
+          [
+            0.215,
+            0.758182
+          ],
+          [
+            0.215,
+            0.747273
+          ],
+          [
+            0.215,
+            0.736364
+          ],
+          [
+            0.215,
+            0.725455
+          ],
+          [
+            0.215,
+            0.714545
+          ],
+          [
+            0.215,
+            0.703636
+          ],
+          [
+            0.215,
+            0.692727
+          ],
+          [
+            0.215,
+            0.681818
+          ],
+          [
+            0.215,
+            0.670909
+          ],
+          [
+            0.215,
+            0.66
+          ]
+        ],
+        "duration_ms": 260,
+        "path_length_norm": 0.12,
+        "start_norm": [
+          0.215,
+          0.78
+        ],
+        "end_norm": [
+          0.215,
+          0.66
+        ]
+      }
+    },
+    {
+      "name": "stationary",
+      "input": {
+        "mode": "stationary",
+        "direction_norm": [
+          0.0,
+          0.0
+        ],
+        "intensity": 0.0,
+        "duration_ms": 260,
+        "strategy": "two_phase_hold",
+        "hold_fraction": 0.45,
+        "reason": ""
+      },
+      "expected": {
+        "phase": "stationary",
+        "points_norm": [
+          [
+            0.874,
+            0.766
+          ],
+          [
+            0.874,
+            0.766
+          ]
+        ],
+        "duration_ms": 260,
+        "path_length_norm": 0.0,
+        "start_norm": [
+          0.874,
+          0.766
+        ],
+        "end_norm": [
+          0.874,
+          0.766
+        ]
+      }
+    }
+  ],
+  "error_correction": {
+    "error_norm": [
+      0.08,
+      -0.03
+    ],
+    "gain": [
+      0.25,
+      0.25
+    ],
+    "expected_delta_norm": [
+      -0.098315,
+      0.036868
+    ],
+    "tolerance_px": 3.0
+  },
+  "rejections": {
+    "duration_out_of_bounds": "duration > max_duration_ms",
+    "point_outside_frame": "any point outside [0,1]",
+    "expired_before_start": "now > valid_until_mono",
+    "identity_mismatch": "identity_key differs"
+  }
+}

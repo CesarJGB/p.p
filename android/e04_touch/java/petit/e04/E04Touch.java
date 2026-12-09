@@ -74,9 +74,12 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public final class E04Touch {
     private static final String P = "E04";
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
     private static final int DEFAULT_MAX_CLOCK_UNCERTAINTY_MS = 300;
     private static final int DEFAULT_MAX_VALIDITY_LEAD_MS = 5000;
+    private static final int DEFAULT_MAX_TRAJECTORY_MS = 2000;
+    private static final int DEFAULT_MAX_TRAJECTORY_POINTS = 16;
+    private static final int MIN_MOVE_INTERVAL_MS = 7;
     private static final Object LOCK = new Object();
     private static final AtomicReference<Pulse> PENDING = new AtomicReference<>(null);
     // Tombstones close the race between taking PENDING and starting the pulse:
@@ -96,6 +99,8 @@ public final class E04Touch {
     private static int maxPulseMs;
     private static int maxClockUncertaintyMs;
     private static int maxValidityLeadMs;
+    private static int maxTrajectoryMs;
+    private static int maxTrajectoryPoints;
     private static PrintStream out;
 
     private static Object inputManager;
@@ -108,6 +113,15 @@ public final class E04Touch {
     private static int requestedMs;
     private static int activeX;
     private static int activeY;
+    // Trajectory state: local interpolation is bounded by the same deadline.
+    private static int[] activePathX;
+    private static int[] activePathY;
+    private static double[] activePathCum;
+    private static double activePathLength;
+    private static long activeStartUptime;
+    private static long activeLastMoveUptime;
+    private static int activeMoveEvents;
+    private static boolean trajectoryActive;
 
     private static final MotionEvent.PointerProperties[] POINTER_PROPS =
             new MotionEvent.PointerProperties[1];
@@ -132,15 +146,25 @@ public final class E04Touch {
         final int durationMs;
         final long expiryUptimeMs;
         final long uncertaintyMs;
+        // ``path`` is null for a v2 PULSE.  A trajectory carries its complete
+        // bounded polyline so the helper can interpolate locally.
+        final int[] pathX;
+        final int[] pathY;
 
         Pulse(long id, int x, int y, int durationMs, long expiryUptimeMs,
-              long uncertaintyMs) {
+              long uncertaintyMs, int[] pathX, int[] pathY) {
             this.id = id;
             this.x = x;
             this.y = y;
             this.durationMs = durationMs;
             this.expiryUptimeMs = expiryUptimeMs;
             this.uncertaintyMs = uncertaintyMs;
+            this.pathX = pathX;
+            this.pathY = pathY;
+        }
+
+        boolean isTrajectory() {
+            return pathX != null && pathY != null && pathX.length >= 2;
         }
     }
 
@@ -148,7 +172,8 @@ public final class E04Touch {
         if (args.length < 4) {
             System.err.println("usage: E04Touch <token> <max_x> <max_y> "
                     + "<max_pulse_ms> [max_clock_uncertainty_ms] "
-                    + "[max_validity_lead_ms]");
+                    + "[max_validity_lead_ms] [max_trajectory_ms] "
+                    + "[max_trajectory_points]");
             System.exit(2);
         }
         token = args[0];
@@ -159,6 +184,16 @@ public final class E04Touch {
                 ? Integer.parseInt(args[4]) : DEFAULT_MAX_CLOCK_UNCERTAINTY_MS;
         maxValidityLeadMs = args.length > 5
                 ? Integer.parseInt(args[5]) : DEFAULT_MAX_VALIDITY_LEAD_MS;
+        maxTrajectoryMs = args.length > 6
+                ? Integer.parseInt(args[6]) : DEFAULT_MAX_TRAJECTORY_MS;
+        maxTrajectoryPoints = args.length > 7
+                ? Integer.parseInt(args[7]) : DEFAULT_MAX_TRAJECTORY_POINTS;
+        if (maxTrajectoryMs < 50 || maxTrajectoryMs > 10000) {
+            maxTrajectoryMs = DEFAULT_MAX_TRAJECTORY_MS;
+        }
+        if (maxTrajectoryPoints < 2 || maxTrajectoryPoints > 64) {
+            maxTrajectoryPoints = DEFAULT_MAX_TRAJECTORY_POINTS;
+        }
         out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8");
 
         try {
@@ -174,7 +209,9 @@ public final class E04Touch {
                 String.valueOf(maxPulseMs), String.valueOf(android.os.Process.myPid()),
                 String.valueOf(Build.VERSION.SDK_INT), PROTOCOL_VERSION,
                 String.valueOf(maxClockUncertaintyMs),
-                String.valueOf(maxValidityLeadMs));
+                String.valueOf(maxValidityLeadMs),
+                String.valueOf(maxTrajectoryMs),
+                String.valueOf(maxTrajectoryPoints));
 
         Thread reader = new Thread(new Runnable() {
             @Override
@@ -333,10 +370,79 @@ public final class E04Touch {
                     return;
                 }
                 if (!PENDING.compareAndSet(null,
-                        new Pulse(id, x, y, duration, expiry, uncertainty))) {
+                        new Pulse(id, x, y, duration, expiry, uncertainty,
+                                  null, null))) {
                     emit("BUSY", String.valueOf(id));
                 }
             }
+            return;
+        }
+        if ("TRAJECTORY".equals(cmd)) {
+            // TRAJECTORY <token> <id> <duration_ms> <expiry> <uncertainty>
+            //            <n> <x0> <y0> ... <x(n-1)> <y(n-1)>
+            if (f.length < 9) {
+                emit("REJECT", "-1", "missing_trajectory_fields");
+                return;
+            }
+            long id = parseLong(f[2], -1);
+            int duration = (int) parseLong(f[3], -1);
+            long expiry = parseLong(f[4], -1);
+            long uncertainty = parseLong(f[5], -1);
+            int n = (int) parseLong(f[6], -1);
+            if (id < 0 || duration < 1 || duration > maxTrajectoryMs) {
+                emit("REJECT", String.valueOf(id), "bounds_or_duration");
+                return;
+            }
+            if (n < 2 || n > maxTrajectoryPoints
+                    || f.length != 7 + 2 * n) {
+                emit("REJECT", String.valueOf(id), "invalid_point_count");
+                return;
+            }
+            if (duration < 4 * (n - 1)) {
+                emit("REJECT", String.valueOf(id),
+                        "duration_too_short_for_points");
+                return;
+            }
+            int[] xs = new int[n];
+            int[] ys = new int[n];
+            long pathLength = 0;
+            int px = 0;
+            int py = 0;
+            for (int i = 0; i < n; i++) {
+                int x = (int) parseLong(f[7 + 2 * i], Integer.MIN_VALUE);
+                int y = (int) parseLong(f[8 + 2 * i], Integer.MIN_VALUE);
+                if (x < 0 || y < 0 || x >= maxX || y >= maxY) {
+                    emit("REJECT", String.valueOf(id), "point_outside_geometry");
+                    return;
+                }
+                if (i > 0) {
+                    pathLength += Math.abs(x - px) + Math.abs(y - py);
+                }
+                xs[i] = x;
+                ys[i] = y;
+                px = x;
+                py = y;
+            }
+            if (pathLength <= 0) {
+                emit("REJECT", String.valueOf(id), "zero_length_trajectory");
+                return;
+            }
+            synchronized (LOCK) {
+                long now = SystemClock.uptimeMillis();
+                String reject = PulseValidity.rejectReason(
+                        now, expiry, uncertainty, maxClockUncertaintyMs,
+                        maxValidityLeadMs);
+                if (reject != null) {
+                    emit("REJECT", String.valueOf(id), reject);
+                    return;
+                }
+                if (!PENDING.compareAndSet(null,
+                        new Pulse(id, xs[0], ys[0], duration, expiry,
+                                  uncertainty, xs, ys))) {
+                    emit("BUSY", String.valueOf(id));
+                }
+            }
+            return;
         }
     }
 
@@ -360,8 +466,20 @@ public final class E04Touch {
                     long cancel = CANCEL_ID.get();
                     if (STOP.get() || (cancel >= 0 && cancel == activeId)) {
                         finishPulse(STOP.get() ? "stop" : "cancelled", now);
-                    } else if (now >= deadlineUptime) {
-                        finishPulse("completed", now);
+                    } else {
+                        if (trajectoryActive) {
+                            // Local interpolation: no host message is needed
+                            // to keep the gesture bounded or to end it.
+                            advanceTrajectory(now);
+                        }
+                        if (active && now >= deadlineUptime) {
+                            if (trajectoryActive) {
+                                injectTrajectoryPoint(true, now, "final");
+                            }
+                            if (active) {
+                                finishPulse("completed", now);
+                            }
+                        }
                     }
                 }
             }
@@ -419,6 +537,17 @@ public final class E04Touch {
             downUptime = now;
             deadlineUptime = now + pulse.durationMs;
             requestedMs = pulse.durationMs;
+            trajectoryActive = pulse.isTrajectory();
+            activePathX = pulse.pathX;
+            activePathY = pulse.pathY;
+            activePathCum = null;
+            activePathLength = 0.0;
+            activeStartUptime = now;
+            activeLastMoveUptime = now;
+            activeMoveEvents = 0;
+            if (trajectoryActive) {
+                prepareTrajectoryPath();
+            }
             boolean ok = inject(MotionEvent.ACTION_DOWN, pulse.x, pulse.y,
                     downUptime, downUptime, 1.0f);
             emit("ACCEPTED", String.valueOf(pulse.id), String.valueOf(now),
@@ -446,9 +575,88 @@ public final class E04Touch {
         long down = downUptime;
         boolean ok = inject(MotionEvent.ACTION_UP, activeX, activeY, down, now, 0.0f);
         active = false;
+        trajectoryActive = false;
+        activePathX = null;
+        activePathY = null;
+        activePathCum = null;
+        activePathLength = 0.0;
         CANCEL_ID.set(-1);
         emit("UP", String.valueOf(id), String.valueOf(down),
                 String.valueOf(now), reason, String.valueOf(ok));
+    }
+
+    private static void prepareTrajectoryPath() {
+        int n = activePathX.length;
+        activePathCum = new double[n];
+        activePathCum[0] = 0.0;
+        double total = 0.0;
+        for (int i = 1; i < n; i++) {
+            double dx = activePathX[i] - activePathX[i - 1];
+            double dy = activePathY[i] - activePathY[i - 1];
+            total += Math.sqrt(dx * dx + dy * dy);
+            activePathCum[i] = total;
+        }
+        activePathLength = total;
+    }
+
+    private static void advanceTrajectory(long now) {
+        if (!trajectoryActive || activePathCum == null) {
+            return;
+        }
+        boolean finalPoint = now >= deadlineUptime;
+        if (!finalPoint
+                && now - activeLastMoveUptime < MIN_MOVE_INTERVAL_MS) {
+            return;
+        }
+        if (activeMoveEvents >= 400) {
+            // Hard bound on injected MOVE events: finish cleanly instead of
+            // extending a contact indefinitely.
+            finishPulse("move_budget", now);
+            return;
+        }
+        injectTrajectoryPoint(finalPoint, now, finalPoint ? "final" : "move");
+    }
+
+    private static void injectTrajectoryPoint(boolean force, long now,
+                                              String kind) {
+        if (!trajectoryActive || activePathCum == null
+                || activePathLength <= 0.0) {
+            return;
+        }
+        long elapsed = Math.max(0L, now - activeStartUptime);
+        double progress = Math.min(1.0,
+                elapsed / (double) Math.max(1, requestedMs));
+        double targetDistance = activePathLength * progress;
+        int n = activePathX.length;
+        int idx = 1;
+        while (idx < n - 1 && activePathCum[idx] < targetDistance) {
+            idx++;
+        }
+        double segStart = activePathCum[idx - 1];
+        double segLen = activePathCum[idx] - segStart;
+        double t = segLen <= 1e-9 ? 0.0
+                : (targetDistance - segStart) / segLen;
+        t = Math.max(0.0, Math.min(1.0, t));
+        int x = (int) Math.round(activePathX[idx - 1]
+                + (activePathX[idx] - activePathX[idx - 1]) * t);
+        int y = (int) Math.round(activePathY[idx - 1]
+                + (activePathY[idx] - activePathY[idx - 1]) * t);
+        if (!force && x == activeX && y == activeY) {
+            return;
+        }
+        boolean ok = inject(MotionEvent.ACTION_MOVE, x, y,
+                downUptime, now, 1.0f);
+        activeX = x;
+        activeY = y;
+        activeLastMoveUptime = now;
+        activeMoveEvents++;
+        emit("MOVE", String.valueOf(activeId), String.valueOf(now),
+                String.valueOf(x), String.valueOf(y), String.valueOf(ok));
+        if (!ok) {
+            // A refused MOVE aborts the gesture; finishPulse still attempts
+            // UP and reports its own result.
+            finishPulse("move_failed", now);
+        }
     }
 
     private static void watchdogLoop() {

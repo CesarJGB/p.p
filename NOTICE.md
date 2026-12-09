@@ -26,7 +26,10 @@ redistribuirlo o aceptar contribuciones, el titular debería elegir una licencia
 | FFmpeg | Códec embebido en el wheel de PyAV | LGPL/GPL según build | no se redistribuye el wheel |
 
 Los modelos ONNX (`fish_det.onnx`, `coastal_seg.onnx`, `reticle_cls.onnx`) y las
-plantillas de MaaPetit **no se redistribuyen** en este repositorio. Consulte
+plantillas de MaaPetit **no se redistribuyen** en este repositorio. El código
+P14.1 (`src/petit/aiming/`, `src/petit/trajectory.py`), el contrato de
+trayectoria y la extensión DOWN/MOVE/UP de `android/e04_touch/` son originales
+de este proyecto; no se copió código de MaaPetit, MaaTouch, MaaFramework ni ALAS. Consulte
 `research/README.md`, los avisos de MaaPetit y
 [`docs/p11-investigacion-externa.md`](docs/p11-investigacion-externa.md) para las
 condiciones de cada arte. El código de `src/petit/perception/`,

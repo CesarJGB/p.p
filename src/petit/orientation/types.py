@@ -17,7 +17,7 @@ Distinctions preserved in this contract:
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any, Iterable
 
@@ -61,6 +61,18 @@ class OrientationAction(StrEnum):
     ABSTAIN = "abstain"
     STOP = "stop"
     FAULT = "fault"
+
+
+class ActionPhase(StrEnum):
+    PROPOSED = "proposed"
+    SENT = "sent"
+    ACCEPTED = "accepted"
+    STARTED = "started"
+    FINISHED = "finished"
+    REJECTED = "rejected"
+    EXPIRED = "expired"
+    CANCELLED = "cancelled"
+    FAILED = "failed"
 
 
 class DragStatus(StrEnum):
@@ -393,11 +405,148 @@ class OrientationDecision:
 
 
 @dataclass(frozen=True)
-class P14Handoff:
-    """Stable package handed from P12 to the future fine-aim phase (P14).
+class ActionTimeline:
+    """Explicit lifecycle of one touch gesture (P12.1 F01).
 
-    The booleans are intentionally not collapsed: a visible, centred fish is
-    not necessarily reachable, and P12 has no calibrated cast-range model.
+    The old controller collapsed "sent", "accepted" and "finished" into a
+    single pending flag.  This record keeps them separate so a visual frame
+    can only be treated as a *response* when the gesture is provably finished
+    and the frame is provably later than that finish.
+
+    ``finish_known`` is false until the backend reports a terminal result with
+    an explicit ``ended_mono``.  Acceptance of a command is never a finish.
+    """
+
+    command_id: str
+    phase: "ActionPhase"
+    proposed_mono: float
+    sent_mono: float | None = None
+    accepted_mono: float | None = None
+    started_mono: float | None = None
+    finished_mono: float | None = None
+    terminal_status: str = ""
+    finish_known: bool = False
+    source: str = "controller"
+
+    @property
+    def active(self) -> bool:
+        return self.phase in (ActionPhase.SENT, ActionPhase.ACCEPTED,
+                              ActionPhase.STARTED)
+
+    @property
+    def terminal(self) -> bool:
+        return self.phase in (ActionPhase.FINISHED, ActionPhase.REJECTED,
+                              ActionPhase.EXPIRED, ActionPhase.CANCELLED,
+                              ActionPhase.FAILED)
+
+    @property
+    def completed_with_contact(self) -> bool:
+        return (self.phase is ActionPhase.FINISHED
+                and self.finish_known
+                and self.terminal_status in ("executed", "completed"))
+
+    def with_execution(self, execution: "DragExecutionResult",
+                       *, now_mono: float) -> "ActionTimeline":
+        status = execution.status
+        if status in (DragStatus.REJECTED, DragStatus.EXPIRED,
+                      DragStatus.BUSY):
+            phase = (ActionPhase.EXPIRED if status is DragStatus.EXPIRED
+                     else ActionPhase.REJECTED)
+            return replace(self, phase=phase,
+                           terminal_status=status.value,
+                           accepted_mono=self.accepted_mono,
+                           source=execution.delivery)
+        if status is DragStatus.STOPPED:
+            return replace(self, phase=ActionPhase.CANCELLED,
+                           terminal_status=status.value,
+                           finished_mono=execution.ended_mono,
+                           finish_known=execution.ended_mono is not None,
+                           source=execution.delivery)
+        if status is DragStatus.FAULT:
+            return replace(self, phase=ActionPhase.FAILED,
+                           terminal_status=status.value,
+                           finished_mono=execution.ended_mono,
+                           finish_known=execution.ended_mono is not None,
+                           source=execution.delivery)
+        if status is DragStatus.ACCEPTED:
+            # Acceptance is not start and definitely not finish.
+            return replace(self, phase=ActionPhase.ACCEPTED,
+                           accepted_mono=now_mono,
+                           terminal_status=status.value,
+                           source=execution.delivery)
+        # EXECUTED (or a backend-specific terminal success): a finish is only
+        # accredited when the backend supplied its end instant.
+        return replace(
+            self, phase=ActionPhase.FINISHED,
+            accepted_mono=self.accepted_mono or now_mono,
+            started_mono=(execution.started_mono
+                          if execution.started_mono is not None
+                          else self.started_mono),
+            finished_mono=execution.ended_mono,
+            finish_known=execution.ended_mono is not None,
+            terminal_status=status.value, source=execution.delivery)
+
+    def as_dict(self) -> dict:
+        return {
+            "command_id": self.command_id,
+            "phase": self.phase.value,
+            "proposed_mono": _r(self.proposed_mono),
+            "sent_mono": _r(self.sent_mono),
+            "accepted_mono": _r(self.accepted_mono),
+            "started_mono": _r(self.started_mono),
+            "finished_mono": _r(self.finished_mono),
+            "terminal_status": self.terminal_status,
+            "finish_known": self.finish_known,
+            "active": self.active,
+            "terminal": self.terminal,
+            "completed_with_contact": self.completed_with_contact,
+            "source": self.source,
+        }
+
+
+@dataclass(frozen=True)
+class ResponseAdmission:
+    """Result of the F01 temporal gate for one perceived frame."""
+
+    admitted: bool
+    reason: str
+    frame_id: str | None = None
+    frame_seq: int | None = None
+    decode_mono: float | None = None
+    finished_mono: float | None = None
+    capture_mono: float | None = None
+    evidence: str = "unknown"
+    offset_s: float | None = None
+
+    def as_dict(self) -> dict:
+        return {
+            "admitted": self.admitted,
+            "reason": self.reason,
+            "frame_id": self.frame_id,
+            "frame_seq": self.frame_seq,
+            "decode_mono": _r(self.decode_mono),
+            "finished_mono": _r(self.finished_mono),
+            "capture_mono": _r(self.capture_mono),
+            "evidence": self.evidence,
+            "offset_s": _r(self.offset_s),
+        }
+
+
+@dataclass(frozen=True)
+class P14Handoff:
+    """Package handed from P12 to P14 (fine aiming).
+
+    P12.1 F02: visibility, centring and stability are **not** copied from
+    history.  Every field that can enable P14 is re-evaluated both when the
+    handoff is built (``OrientationController.handoff``) and when it is
+    consumed (:meth:`available_at` / :meth:`consume`).  A historical ALIGNED
+    state therefore cannot enable aiming after target loss, identity change,
+    STOP, FAULT or expiry.
+
+    The booleans remain distinct: a visible, centred fish is not necessarily
+    reachable, and P12 has no calibrated cast-range model.  ``reticle_aligned``
+    is always ``unknown`` in P12 (no reticle detector is used here); P14 owns
+    that evidence.
     """
 
     now_mono: float
@@ -423,6 +572,95 @@ class P14Handoff:
     calibration_pending: tuple[str, ...] = ()
     parameters: dict = field(default_factory=dict)
     notes: tuple[str, ...] = ()
+    # -- P12.1 F02 explicit availability --------------------------------
+    available: bool = False
+    unavailable_reason: str | None = "not_evaluated"
+    available_until_mono: float | None = None
+    observation_mono: float | None = None
+    identity_key: tuple[str, str, str] | None = None
+    session_id: str | None = None
+    geometry_id: str | None = None
+    epoch_id: str | None = None
+    target_observation_mono: float | None = None
+    target_valid_until_mono: float | None = None
+    alignment_evidence_status: str = "none"  # current | historical | none
+    alignment_valid_until_mono: float | None = None
+    alignment_frame_id: str | None = None
+    alignment_frame_seq: int | None = None
+    historical_alignment: AlignmentEvidence | None = None
+    handoff_id: str | None = None
+
+    @property
+    def can_enable_aiming(self) -> bool:
+        """Whether this *snapshot* may enable P14 (no re-evaluation)."""
+        return bool(self.available and self.fish_visible
+                    and self.target_id
+                    and self.alignment_evidence_status == "current")
+
+    def available_at(self, now_mono: float, *,
+                     max_observation_age_s: float | None = None
+                     ) -> tuple[bool, str]:
+        """Re-evaluate availability at consumption time (P12.1 F02)."""
+        try:
+            now = float(now_mono)
+        except (TypeError, ValueError):
+            return False, "invalid_now"
+        if not math.isfinite(now):
+            return False, "invalid_now"
+        if self.unavailable_reason and not self.available:
+            return False, self.unavailable_reason
+        if not self.available:
+            return False, self.unavailable_reason or "unavailable"
+        if self.state in (OrientationState.STOPPED, OrientationState.FAULT,
+                          OrientationState.ABSTAINED,
+                          OrientationState.RECOVERING,
+                          OrientationState.WAITING_TARGET):
+            return False, f"state_{self.state.value}"
+        if self.identity_key is None:
+            return False, "identity_missing"
+        if (self.session_id is not None
+                and self.identity_key[0] != self.session_id):
+            return False, "session_changed"
+        if (self.geometry_id is not None
+                and self.identity_key[1] != self.geometry_id):
+            return False, "geometry_changed"
+        if (self.epoch_id is not None
+                and self.identity_key[2] != self.epoch_id):
+            return False, "epoch_changed"
+        if self.target_id is None or not self.fish_visible:
+            return False, "target_not_current"
+        if self.available_until_mono is not None and now > self.available_until_mono:
+            return False, "handoff_expired"
+        if self.target_valid_until_mono is not None and now > self.target_valid_until_mono:
+            return False, "target_expired"
+        if self.observation_mono is not None:
+            if now + 1e-9 < self.observation_mono:
+                return False, "observation_from_future"
+            if (max_observation_age_s is not None
+                    and now - self.observation_mono > max_observation_age_s):
+                return False, "observation_too_old"
+        if (self.alignment_evidence_status == "current"
+                and self.alignment_valid_until_mono is not None
+                and now > self.alignment_valid_until_mono):
+            return False, "alignment_expired"
+        return True, "ok"
+
+    def consume(self, now_mono: float, *,
+                max_observation_age_s: float | None = None) -> "P14Handoff":
+        """Return a copy whose enabling fields are valid *now* or cleared."""
+        ok, reason = self.available_at(
+            now_mono, max_observation_age_s=max_observation_age_s)
+        if ok:
+            return replace(self, now_mono=float(now_mono),
+                           unavailable_reason=None)
+        return replace(
+            self, now_mono=float(now_mono), available=False,
+            unavailable_reason=reason, fish_visible=False,
+            visually_centered=False, stability="unknown",
+            alignment=None, alignment_evidence_status="none",
+            historical_alignment=self.alignment or self.historical_alignment,
+            reticle_aligned="unknown",
+            notes=tuple(self.notes) + (f"consumed_unavailable:{reason}",))
 
     def as_dict(self) -> dict:
         return {
@@ -437,6 +675,11 @@ class P14Handoff:
             "potentially_reachable": self.potentially_reachable,
             "actually_reachable": self.actually_reachable,
             "reticle_aligned": self.reticle_aligned,
+            "available": self.available,
+            "available_at_consumption": self.available_at(self.now_mono)[0],
+            "unavailable_reason": self.unavailable_reason,
+            "can_enable_aiming": self.can_enable_aiming,
+            "available_until_mono": _r(self.available_until_mono),
             "observed_position_norm": (
                 None if self.observed_position_norm is None
                 else [_r(v) for v in self.observed_position_norm]),
@@ -454,11 +697,27 @@ class P14Handoff:
                              else [_r(v) for v in self.aim_roi_norm]),
             "alignment": None if self.alignment is None
             else self.alignment.as_dict(),
+            "alignment_evidence_status": self.alignment_evidence_status,
+            "alignment_valid_until_mono": _r(self.alignment_valid_until_mono),
+            "alignment_frame_id": self.alignment_frame_id,
+            "alignment_frame_seq": self.alignment_frame_seq,
+            "historical_alignment": (
+                None if self.historical_alignment is None
+                else self.historical_alignment.as_dict()),
             "identity": dict(self.identity),
+            "identity_key": (None if self.identity_key is None
+                             else list(self.identity_key)),
+            "session_id": self.session_id,
+            "geometry_id": self.geometry_id,
+            "epoch_id": self.epoch_id,
+            "observation_mono": _r(self.observation_mono),
+            "target_observation_mono": _r(self.target_observation_mono),
+            "target_valid_until_mono": _r(self.target_valid_until_mono),
             "abstain_reason": self.abstain_reason,
             "calibration_pending": list(self.calibration_pending),
             "parameters": dict(self.parameters),
             "notes": list(self.notes),
+            "handoff_id": self.handoff_id,
         }
 
 

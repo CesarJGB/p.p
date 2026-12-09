@@ -27,3 +27,6 @@ artifacts/e04/build/*.idsig
 artifacts/e04/e04_1_classes/
 artifacts/e04/build/*-aligned.apk
 artifacts/e04/build/*-unaligned.apk
+
+# P14.1 offline compile intermediates
+artifacts/p14-1/actuator/classes/

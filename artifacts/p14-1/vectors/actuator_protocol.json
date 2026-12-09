@@ -1,0 +1,30 @@
+{
+  "schema": "petit.p14_1.vectors.actuator.v1",
+  "protocol_version": "3",
+  "ready_example": "E04 READY <token> <max_x> <max_y> <max_pulse_ms> <pid> <sdk> 3 <max_uncertainty_ms> <max_validity_lead_ms> <max_trajectory_ms> <max_points>",
+  "pulse_v2_example": "PULSE <token> <id> <x> <y> <duration_ms> <expiry_uptime_ms> <clock_uncertainty_ms>",
+  "trajectory_example": "TRAJECTORY <token> <id> <duration_ms> <expiry_uptime_ms> <clock_uncertainty_ms> <n> <x0> <y0> ... <xn-1> <yn-1>",
+  "expected_ack_order": [
+    "ACCEPTED <id> <uptime_ms> <duration_ms> <expiry_uptime_ms>",
+    "DOWN <id> <down_uptime_ms> <ok> <duration_ms>",
+    "MOVE <id> <uptime_ms> <x> <y> <ok>  (>=1, bounded)",
+    "UP <id> <down_uptime_ms> <up_uptime_ms> <reason> <up_ok>"
+  ],
+  "rejections": {
+    "expired": "REJECT <id> expired; no DOWN",
+    "outside_geometry": "REJECT <id> point_outside_geometry",
+    "point_count": "REJECT <id> invalid_point_count",
+    "duration": "REJECT <id> bounds_or_duration",
+    "busy": "BUSY <id>",
+    "move_failure": "UP ... move_failed true; UP still attempted",
+    "up_failure": "UP ... <up_ok=false>; host must report UNKNOWN"
+  },
+  "guarantees": [
+    "single contact owner",
+    "absolute start deadline checked before DOWN",
+    "local MOVE/UP timing",
+    "CANCEL/STOP/EOF/watchdog release",
+    "no new contact while contact state is unknown",
+    "PULSE v2 untouched"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "cold_detection_ms_no_classifier": {
+    "n": 5,
+    "mean": 292.3,
+    "p95": 310.7
+  },
+  "tracked_detection_ms_no_classifier": {
+    "n": 11,
+    "mean": 63.8,
+    "p95": 76.0,
+    "excluded_first_acquisition": true
+  },
+  "cold_detection_ms_with_classifier": {
+    "n": 5,
+    "mean": 295.8,
+    "p95": 387.4
+  },
+  "controller_us": 47.3,
+  "geometry": "1024x640",
+  "note": "VPS CPU; synthetic ring; not Galaxy Tab S9. The existing classifier vetoes the synthetic ring, so tracked timing is measured with classifier disabled; real reticle crops need the classifier."
+}

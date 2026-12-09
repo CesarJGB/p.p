@@ -44,6 +44,16 @@ de referencia de MaaPetit, los modelos ONNX ni las grabaciones masivas.
 16. [`docs/p12-investigacion-externa.md`](docs/p12-investigacion-externa.md) y
    [`docs/p12-portabilidad-android.md`](docs/p12-portabilidad-android.md) —
    MaaPetit/OpenCV/IBVS y reparto Android, con vectores portables.
+17. [`docs/p12-1-integridad-orientacion.md`](docs/p12-1-integridad-orientacion.md) —
+   P12.1: asociación temporal acción/respuesta y vigencia de `P14Handoff`.
+18. [`docs/p14-1-apuntado-autonomo.md`](docs/p14-1-apuntado-autonomo.md) —
+   P14.1: retículo, error visual, controlador fino, joystick y coordinación.
+19. [`docs/p14-1-investigacion-externa.md`](docs/p14-1-investigacion-externa.md),
+   [`docs/p14-1-actuador-trayectorias.md`](docs/p14-1-actuador-trayectorias.md) y
+   [`docs/p14-1-portabilidad-android.md`](docs/p14-1-portabilidad-android.md) —
+   MaaPetit/MaaTouch/scrcpy, extensión DOWN/MOVE/UP y reparto híbrido.
+20. [`artifacts/p14-1/validation_report.md`](artifacts/p14-1/validation_report.md) —
+   informe integrado P12.1 + P14.1.
 
 ## Estado en una frase
 
@@ -59,8 +69,12 @@ comandos pendientes. P11 implementa percepción, seguimiento y selección
 **offline**; P11.1 corrige la procedencia temporal de las observaciones y la
 caducidad durante la inferencia. P12 añade estimación de movimiento de cámara,
 un controlador de orientación de lazo cerrado con actuador virtual, abstención
-y un contrato estable para P14. La efectividad dentro del juego y el apuntado
-fino (P14) siguen pendientes. El detalle está en `AUDIT.md`,
+y un contrato estable para P14. P12.1 corrige la asociación temporal
+acción/respuesta y la vigencia del handoff. P14.1 añade reconocimiento del
+retículo, error visual pez↔retículo, guiado incremental, coordinación P12/P14.1,
+un contrato para P14.2 y una extensión Android DOWN/MOVE/UP compilada y
+verificada offline. La efectividad dentro del juego, el lanzamiento (P14.2) y la
+calibración física siguen pendientes. El detalle está en `AUDIT.md`,
 `docs/04-resultados.md`, `docs/e03-estados-observables.md`,
 `docs/e04-actuador-recobrado.md`, `docs/p11-percepcion-peces.md`,
 `docs/p11-1-integridad-temporal.md` y `docs/p12-orientacion-camara.md`.
@@ -71,6 +85,8 @@ fino (P14) siguen pendientes. El detalle está en `AUDIT.md`,
 src/petit/            scrcpy, visión, detectores Android, recobrado, semiauto
 src/petit/perception/ detector, tracker, selector y contrato P11
 src/petit/orientation/ movimiento de cámara, controlador y actuador virtual P12
+src/petit/aiming/     retículo, relación pez↔retículo, controlador fino y coordinación
+src/petit/trajectory.py contrato portable de trayectoria táctil
 scripts/              sesión interactiva, benchmarks, replays y verificadores
 config/templates/     plantillas propias (retículo)
 docs/                 arquitectura, port y resultados medidos

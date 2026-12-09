@@ -1,0 +1,397 @@
+{
+  "schema": "petit.p14_1.vectors.relation.v1",
+  "target": {
+    "schema": "petit.p11.aim_target.v1",
+    "target_id": "trk-sim-1",
+    "class": "fish",
+    "frame": {
+      "frame_id": "vec-relation",
+      "seq": 1,
+      "session_id": "sim-s",
+      "geometry_id": "1024x640",
+      "epoch_id": "sim-e",
+      "decode_mono": 1000.0,
+      "width": 1024,
+      "height": 640,
+      "time_valid": true,
+      "geometry_valid": true,
+      "stream_state": "live",
+      "temporal_provenance": "replay_clock",
+      "replay": true,
+      "tracking_time_allowed": true,
+      "capture_mono": 1000.0,
+      "capture_time_source": "simulation_clock",
+      "max_capture_to_decode_s": null,
+      "recv_mono": null
+    },
+    "position_norm": [
+      0.5,
+      0.5
+    ],
+    "bbox_norm": [
+      0.465,
+      0.475,
+      0.535,
+      0.525
+    ],
+    "confidence": 0.88,
+    "track_confidence": 0.88,
+    "track_state": "confirmed",
+    "track_age_s": 1.0,
+    "observation_age_s": 0.0,
+    "prediction": {
+      "center_norm": [
+        0.505,
+        0.5
+      ],
+      "horizon_s": 0.25,
+      "uncertainty_norm": 0.012,
+      "evidence": "estimated"
+    },
+    "velocity_norm_s": [
+      0.02,
+      0.0
+    ],
+    "uncertainty_norm": 0.012,
+    "status": "selected",
+    "selected": true,
+    "reason": "synthetic_selected",
+    "selection_reason": "simulation",
+    "abandon_reason": null,
+    "abstain_reason": null,
+    "valid_until_mono": 1001.0,
+    "evidence": "observed",
+    "extra": {}
+  },
+  "cases": [
+    {
+      "policy": "bbox_center",
+      "reticle_offset_norm": [
+        0.03,
+        -0.02
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.5,
+          0.5
+        ],
+        "error_norm": [
+          0.030000000000000027,
+          -0.020000000000000018
+        ],
+        "error_magnitude_norm": 0.036055512754639925,
+        "correction_direction_norm": [
+          -0.8320502943378437,
+          0.5547001962252291
+        ],
+        "within_deadband": false,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "bbox_center",
+      "reticle_offset_norm": [
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.5,
+          0.5
+        ],
+        "error_norm": [
+          0.0,
+          0.0
+        ],
+        "error_magnitude_norm": 0.0,
+        "correction_direction_norm": [
+          0.0,
+          0.0
+        ],
+        "within_deadband": true,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "bbox_center",
+      "reticle_offset_norm": [
+        0.08,
+        0.01
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.5,
+          0.5
+        ],
+        "error_norm": [
+          0.07999999999999996,
+          0.010000000000000009
+        ],
+        "error_magnitude_norm": 0.08062257748298546,
+        "correction_direction_norm": [
+          -0.9922778767136676,
+          -0.12403473458920862
+        ],
+        "within_deadband": false,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "predicted_center",
+      "reticle_offset_norm": [
+        0.03,
+        -0.02
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.505,
+          0.5
+        ],
+        "error_norm": [
+          0.025000000000000022,
+          -0.020000000000000018
+        ],
+        "error_magnitude_norm": 0.03201562118716427,
+        "correction_direction_norm": [
+          -0.7808688094430304,
+          0.6246950475544243
+        ],
+        "within_deadband": false,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "predicted_center",
+      "reticle_offset_norm": [
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.505,
+          0.5
+        ],
+        "error_norm": [
+          -0.0050000000000000044,
+          0.0
+        ],
+        "error_magnitude_norm": 0.0050000000000000044,
+        "correction_direction_norm": [
+          1.0,
+          -0.0
+        ],
+        "within_deadband": true,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "predicted_center",
+      "reticle_offset_norm": [
+        0.08,
+        0.01
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.505,
+          0.5
+        ],
+        "error_norm": [
+          0.07499999999999996,
+          0.010000000000000009
+        ],
+        "error_magnitude_norm": 0.07566372975210774,
+        "correction_direction_norm": [
+          -0.9912279006826347,
+          -0.13216372009101815
+        ],
+        "within_deadband": false,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "fixed_offset",
+      "reticle_offset_norm": [
+        0.03,
+        -0.02
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.51,
+          0.49
+        ],
+        "error_norm": [
+          0.020000000000000018,
+          -0.010000000000000009
+        ],
+        "error_magnitude_norm": 0.022360679774997918,
+        "correction_direction_norm": [
+          -0.8944271909999159,
+          0.4472135954999579
+        ],
+        "within_deadband": false,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "fixed_offset",
+      "reticle_offset_norm": [
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.51,
+          0.49
+        ],
+        "error_norm": [
+          -0.010000000000000009,
+          0.010000000000000009
+        ],
+        "error_magnitude_norm": 0.014142135623730963,
+        "correction_direction_norm": [
+          0.7071067811865476,
+          -0.7071067811865476
+        ],
+        "within_deadband": true,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "fixed_offset",
+      "reticle_offset_norm": [
+        0.08,
+        0.01
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.51,
+          0.49
+        ],
+        "error_norm": [
+          0.06999999999999995,
+          0.020000000000000018
+        ],
+        "error_magnitude_norm": 0.07280109889280514,
+        "correction_direction_norm": [
+          -0.961523947640823,
+          -0.27472112789737846
+        ],
+        "within_deadband": false,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "region_nearest",
+      "reticle_offset_norm": [
+        0.03,
+        -0.02
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.53,
+          0.48
+        ],
+        "error_norm": [
+          0.0,
+          0.0
+        ],
+        "error_magnitude_norm": 0.0,
+        "correction_direction_norm": [
+          0.0,
+          0.0
+        ],
+        "within_deadband": true,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "region_nearest",
+      "reticle_offset_norm": [
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.5,
+          0.5
+        ],
+        "error_norm": [
+          0.0,
+          0.0
+        ],
+        "error_magnitude_norm": 0.0,
+        "correction_direction_norm": [
+          0.0,
+          0.0
+        ],
+        "within_deadband": true,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    },
+    {
+      "policy": "region_nearest",
+      "reticle_offset_norm": [
+        0.08,
+        0.01
+      ],
+      "expected": {
+        "valid": true,
+        "aim_point_norm": [
+          0.535,
+          0.51
+        ],
+        "error_norm": [
+          0.04499999999999993,
+          0.0
+        ],
+        "error_magnitude_norm": 0.04499999999999993,
+        "correction_direction_norm": [
+          -1.0,
+          -0.0
+        ],
+        "within_deadband": false,
+        "joint_uncertainty_norm": 0.015620499351813309
+      }
+    }
+  ],
+  "abstention": {
+    "different_frame": "frame_skew_too_large",
+    "stale": "relation_stale",
+    "identity": "identity_changed"
+  },
+  "policy_digest": {
+    "policy": "bbox_center",
+    "fixed_offset_norm": [
+      0.0,
+      0.0
+    ],
+    "lead_time_s": null,
+    "region_margin_norm": 0.0,
+    "deadband_norm": [
+      0.018,
+      0.016
+    ],
+    "max_age_s": 0.35,
+    "max_frame_skew_s": 0.0,
+    "require_same_frame": true,
+    "calibration": "provisional",
+    "provisional": [
+      "policy",
+      "fixed_offset_norm",
+      "lead_time_s",
+      "region_margin_norm",
+      "deadband_norm"
+    ]
+  }
+}

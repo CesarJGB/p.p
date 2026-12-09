@@ -5,15 +5,32 @@ scrcpy ni Petit Planet.** No se declara ningún comportamiento físico del juego
 
 | Dato | Valor |
 | --- | --- |
-| SHA inicial obligatorio | `7bc8364164ef6b2ec4f7525cbfb9887b8cbdfb00` |
-| SHA de implementación y evidencia | `7f7916c2082ebe662ee844d890377942f9004d89` |
-| Rama | `p12/orientacion-autonoma-camara` |
-| SHA final de la rama | el commit que contiene este informe; se verifica con `git rev-parse p12/orientacion-autonoma-camara` y contra el remoto |
-| P11.1 | 12/12 comprobaciones |
-| Regresión P11 | 21/21 comprobaciones |
-| P12 | 28/28 comprobaciones |
+| SHA inicial obligatorio | `ed505efd08f231cd239da54606d0cb7c4528adb3` |
+| Rama | `p14-1/apuntado-autonomo-anzuelo` |
+| P12.1 (F01/F02) | 17/17 comprobaciones |
+| Regresión P12 | 28/28 comprobaciones |
 | Movimiento controlado | 21/21 casos válidos; error máximo 0,000528 |
 | Tablet / juego | **no usados** |
+
+## 0. P12.1 — correcciones de integridad (F01/F02)
+
+P12.1 se ejecutó sobre el SHA `ed505efd...` y no rediseña P12.
+
+- **F01:** `ActionTimeline` separa propuesta, envío, aceptación, inicio,
+  finalización y respuesta. Un cuadro solo consume la acción si el gesto tiene
+  final conocido y su **instante de captura** es posterior a ese final. Se
+  añadieron `capture_mono`, `capture_time_source`, `max_capture_to_decode_s` y
+  `recv_mono` a `FrameIdentity`. `decode_mono` por sí solo no acredita captura.
+- **F02:** `P14Handoff` reevalúa disponibilidad al construir y al consumir;
+  STOP, FAULT, pérdida de objetivo, cambio de identidad/geometría/época y
+  caducidad invalidan las alineaciones históricas. `alignment` solo contiene
+  evidencia actual; `historical_alignment` queda separado.
+- Replay `controlled`: 80 cuadros, 4 acciones, estado final `ALIGNED`.
+- Replay `recorded`: abstención por `observation_timeout` (no finge
+  convergencia).
+- Verificador: [`scripts/p12_1_verify.py`](../../scripts/p12_1_verify.py);
+  informe: [`p12_1_verify_report.json`](p12_1_verify_report.json).
+- Detalle: [`docs/p12-1-integridad-orientacion.md`](../../docs/p12-1-integridad-orientacion.md).
 
 ## 1. Correcciones P11.1
 
@@ -252,6 +269,7 @@ no se redistribuyen.
 | P11.1 | [`../p11/p11_1_verify_report.json`](../p11/p11_1_verify_report.json) |
 | Regresión P11 | [`../p11/p11_verify_report.json`](../p11/p11_verify_report.json) |
 | P12 semántica | [`p12_verify_report.json`](p12_verify_report.json) |
+| P12.1 | [`p12_1_verify_report.json`](p12_1_verify_report.json) |
 | Movimiento controlado | [`motion_sweep.json`](motion_sweep.json), [`motion_sweep.md`](motion_sweep.md) |
 | Replay controlado | [`controlled_manual2/`](controlled_manual2/), [`controlled_onnx_manual2/`](controlled_onnx_manual2/) |
 | Replay sin respuesta | [`recorded_manual2/`](recorded_manual2/) |
@@ -261,6 +279,7 @@ no se redistribuyen.
 ```bash
 PYTHONPATH=src .venv/bin/python scripts/p11_1_verify.py
 PYTHONPATH=src .venv/bin/python scripts/p11_verify.py
+PYTHONPATH=src .venv/bin/python scripts/p12_1_verify.py
 PYTHONPATH=src .venv/bin/python scripts/p12_verify.py
 PYTHONPATH=src .venv/bin/python scripts/p12_motion_sweep.py
 PYTHONPATH=src .venv/bin/python scripts/p12_vectors.py

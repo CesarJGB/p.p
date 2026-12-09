@@ -65,19 +65,19 @@
       "detail": "PulseValidity 10/10 PASS"
     },
     {
-      "check": "e04_1_helper_ready_v2",
+      "check": "e04_1_helper_ready_compatible",
       "ok": true,
-      "detail": "E04 READY test-token 1024 640 1500 4242 36 2 300 5000"
+      "detail": "E04 READY test-token 1024 640 1500 4242 36 3 300 5000 2000 16"
     },
     {
       "check": "e04_1_fresh_pulse_executes",
       "ok": true,
-      "detail": "STUB_INJECT DOWN x=101.0 y=101.0 down=1000007 event=1000007\nE04 ACCEPTED 1 1000007 60 1000605\nE04 DOWN 1 1000007 true 60\nSTUB_INJECT UP x=101.0 y=101.0 down=1000007 event=1000068\nE04 UP 1 1000007 1000068 completed true"
+      "detail": "STUB_INJECT DOWN x=101.0 y=101.0 down=1000008 event=1000008\nE04 ACCEPTED 1 1000008 60 1000606\nE04 DOWN 1 1000008 true 60\nSTUB_INJECT UP x=101.0 y=101.0 down=1000008 event=1000068\nE04 UP 1 1000008 1000068 completed true"
     },
     {
       "check": "e04_1_fresh_pulse_injects_down_and_up",
       "ok": true,
-      "detail": "STUB_INJECT DOWN x=101.0 y=101.0 down=1000007 event=1000007\nE04 ACCEPTED 1 1000007 60 1000605\nE04 DOWN 1 1000007 true 60\nSTUB_INJECT UP x=101.0 y=101.0 down=1000007 event=1000068\nE04 UP 1 1000007 1000068 completed true"
+      "detail": "STUB_INJECT DOWN x=101.0 y=101.0 down=1000008 event=1000008\nE04 ACCEPTED 1 1000008 60 1000606\nE04 DOWN 1 1000008 true 60\nSTUB_INJECT UP x=101.0 y=101.0 down=1000008 event=1000068\nE04 UP 1 1000008 1000068 completed true"
     },
     {
       "check": "e04_1_expired_at_receipt_rejected",
@@ -112,21 +112,21 @@
     {
       "check": "e04_1_stop_releases_active_contact",
       "ok": true,
-      "detail": "STUB_INJECT UP x=111.0 y=111.0 down=1000325 event=1000326\nE04 UP 10 1000325 1000326 stop true\nE04 BYE stop"
+      "detail": "STUB_INJECT UP x=111.0 y=111.0 down=1000323 event=1000325\nE04 UP 10 1000323 1000325 stop true\nE04 BYE stop"
     },
     {
       "check": "e04_1_host_clock_bounded",
       "ok": true,
       "detail": {
         "valid": true,
-        "age_s": 1.2e-05,
+        "age_s": 1.1e-05,
         "max_age_s": 30.0,
         "uncertainty_ms": 13,
-        "rtt_min_ms": 10.493,
+        "rtt_min_ms": 10.384,
         "drift_ppm": 500.0,
         "samples": 3,
-        "theta_lower_s": -6475444.43545581,
-        "theta_upper_s": -6475444.424672839
+        "theta_lower_s": -6482315.312191393,
+        "theta_upper_s": -6482315.301268556
       }
     },
     {
@@ -141,52 +141,52 @@
         "detail": "",
         "delivery": "helper_accepted",
         "contact_state": "down",
-        "submitted_mono": 6479044.487974,
-        "finished_mono": 6479044.487974,
+        "submitted_mono": 6485915.364293,
+        "finished_mono": 6485915.364294,
         "host_elapsed_ms": 0.001,
         "android_down_ms": 3600052,
         "android_up_ms": null,
         "android_duration_ms": null,
         "requested_ms": 80,
         "extra": {
-          "clock_expiry_android_ms": 3600631,
+          "clock_expiry_android_ms": 3600630,
           "clock_uncertainty_ms": 13,
           "clock_now_hi_ms": 3600043,
           "clock_sync": {
-            "theta_lower_s": -6475444.43545581,
-            "theta_upper_s": -6475444.424672839,
-            "validated_mono": 6479044.446166,
+            "theta_lower_s": -6482315.312191393,
+            "theta_upper_s": -6482315.301268556,
+            "validated_mono": 6485915.322653,
             "uncertainty_ms": 13,
-            "rtt_min_ms": 10.493,
+            "rtt_min_ms": 10.384,
             "drift_ppm": 500.0,
             "sample_count": 3,
             "samples": [
               {
                 "ping_id": "1",
-                "host_sent_mono": 6479044.435673,
-                "host_recv_mono": 6479044.446166,
+                "host_sent_mono": 6485915.312269,
+                "host_recv_mono": 6485915.322653,
                 "android_uptime_ms": 3600010,
-                "rtt_ms": 10.493,
-                "theta_lower_s": -6475444.436165975,
-                "theta_upper_s": -6475444.424672839
+                "rtt_ms": 10.384,
+                "theta_lower_s": -6482315.312652998,
+                "theta_upper_s": -6482315.301268556
               },
               {
                 "ping_id": "2",
-                "host_sent_mono": 6479044.435722,
-                "host_recv_mono": 6479044.456456,
-                "android_uptime_ms": 3600021,
-                "rtt_ms": 20.733,
-                "theta_lower_s": -6475444.43545581,
-                "theta_upper_s": -6475444.413722464
+                "host_sent_mono": 6485915.3123,
+                "host_recv_mono": 6485915.332912,
+                "android_uptime_ms": 3600020,
+                "rtt_ms": 20.612,
+                "theta_lower_s": -6482315.312911944,
+                "theta_upper_s": -6482315.291299843
               },
               {
                 "ping_id": "3",
-                "host_sent_mono": 6479044.43573,
-                "host_recv_mono": 6479044.466682,
+                "host_sent_mono": 6485915.312307,
+                "host_recv_mono": 6485915.343191,
                 "android_uptime_ms": 3600031,
-                "rtt_ms": 30.953,
-                "theta_lower_s": -6475444.435682409,
-                "theta_upper_s": -6475444.403729866
+                "rtt_ms": 30.885,
+                "theta_lower_s": -6482315.312191393,
+                "theta_upper_s": -6482315.280306716
               }
             ]
           }
@@ -197,8 +197,8 @@
       "check": "e04_1_host_expiry_is_conservative_android_deadline",
       "ok": true,
       "detail": {
-        "expiry": 3600631,
-        "expected": 3600631,
+        "expiry": 3600630,
+        "expected": 3600630,
         "width_ms": 13
       }
     },
@@ -214,9 +214,9 @@
         "detail": "helper injected UP",
         "delivery": "helper_accepted",
         "contact_state": "up",
-        "submitted_mono": 6479044.490114,
-        "finished_mono": 6479044.490115,
-        "host_elapsed_ms": 0.0,
+        "submitted_mono": 6485915.366429,
+        "finished_mono": 6485915.36643,
+        "host_elapsed_ms": 0.001,
         "android_down_ms": 3600052,
         "android_up_ms": 3600054,
         "android_duration_ms": 2,
@@ -230,7 +230,7 @@
       "check": "e04_1_host_sent_v2_pulse",
       "ok": true,
       "detail": [
-        "IN PULSE 6ec0ef57a596e79f 1 120 130 80 3600631 13"
+        "IN PULSE fd923a109a1a029e 1 120 130 80 3600630 13"
       ]
     },
     {
@@ -242,29 +242,29 @@
         "kind": "down",
         "status": "expired",
         "reason": "offline",
-        "detail": "clock cannot accredit pulse: deadline_within_clock_uncertainty: expiry=2000038ms now_hi=2000045ms",
+        "detail": "clock cannot accredit pulse: deadline_within_clock_uncertainty: expiry=2000036ms now_hi=2000043ms",
         "delivery": "not_delivered",
         "contact_state": "up",
-        "submitted_mono": 6479044.621148,
-        "finished_mono": 6479044.621185,
-        "host_elapsed_ms": 0.037,
+        "submitted_mono": 6485915.512089,
+        "finished_mono": 6485915.512131,
+        "host_elapsed_ms": 0.042,
         "android_down_ms": null,
         "android_up_ms": null,
         "android_duration_ms": null,
         "requested_ms": null,
         "extra": {
           "clock": "deadline_within_clock_uncertainty",
-          "clock_detail": "expiry=2000038ms now_hi=2000045ms",
+          "clock_detail": "expiry=2000036ms now_hi=2000043ms",
           "clock_status": {
             "valid": true,
-            "age_s": 5.8e-05,
+            "age_s": 6.3e-05,
             "max_age_s": 30.0,
-            "uncertainty_ms": 13,
-            "rtt_min_ms": 10.561,
+            "uncertainty_ms": 14,
+            "rtt_min_ms": 10.477,
             "drift_ppm": 500.0,
             "samples": 3,
-            "theta_lower_s": -6477044.587570834,
-            "theta_upper_s": -6477044.576731566
+            "theta_lower_s": -6483915.480653048,
+            "theta_upper_s": -6483915.469605331
           }
         }
       }
@@ -303,52 +303,52 @@
         "detail": "REJECT:expired",
         "delivery": "not_delivered",
         "contact_state": "up",
-        "submitted_mono": 6479046.667118,
-        "finished_mono": 6479046.689281,
-        "host_elapsed_ms": 22.164,
+        "submitted_mono": 6485917.481943,
+        "finished_mono": 6485917.502838,
+        "host_elapsed_ms": 20.895,
         "android_down_ms": null,
         "android_up_ms": null,
         "android_duration_ms": null,
         "requested_ms": null,
         "extra": {
           "clock_expiry_android_ms": 630,
-          "clock_uncertainty_ms": 14,
+          "clock_uncertainty_ms": 13,
           "clock_now_hi_ms": 43,
           "clock_sync": {
-            "theta_lower_s": -6479046.635939696,
-            "theta_upper_s": -6479046.624928664,
-            "validated_mono": 6479046.64644,
-            "uncertainty_ms": 14,
-            "rtt_min_ms": 10.511,
+            "theta_lower_s": -6485917.450774795,
+            "theta_upper_s": -6485917.439889025,
+            "validated_mono": 6485917.461362,
+            "uncertainty_ms": 13,
+            "rtt_min_ms": 10.473,
             "drift_ppm": 500.0,
             "sample_count": 3,
             "samples": [
               {
                 "ping_id": "1",
-                "host_sent_mono": 6479046.635929,
-                "host_recv_mono": 6479046.64644,
+                "host_sent_mono": 6485917.450889,
+                "host_recv_mono": 6485917.461362,
                 "android_uptime_ms": 10,
-                "rtt_ms": 10.511,
-                "theta_lower_s": -6479046.636439697,
-                "theta_upper_s": -6479046.624928664
+                "rtt_ms": 10.473,
+                "theta_lower_s": -6485917.45136216,
+                "theta_upper_s": -6485917.439889025
               },
               {
                 "ping_id": "2",
-                "host_sent_mono": 6479046.635963,
-                "host_recv_mono": 6479046.656779,
+                "host_sent_mono": 6485917.450934,
+                "host_recv_mono": 6485917.471594,
                 "android_uptime_ms": 20,
-                "rtt_ms": 20.816,
-                "theta_lower_s": -6479046.63677925,
-                "theta_upper_s": -6479046.614963247
+                "rtt_ms": 20.659,
+                "theta_lower_s": -6485917.451593918,
+                "theta_upper_s": -6485917.429934425
               },
               {
                 "ping_id": "3",
-                "host_sent_mono": 6479046.63597,
-                "host_recv_mono": 6479046.66694,
+                "host_sent_mono": 6485917.450939,
+                "host_recv_mono": 6485917.481775,
                 "android_uptime_ms": 31,
-                "rtt_ms": 30.969,
-                "theta_lower_s": -6479046.635939696,
-                "theta_upper_s": -6479046.603970368
+                "rtt_ms": 30.835,
+                "theta_lower_s": -6485917.450774795,
+                "theta_upper_s": -6485917.418939343
               }
             ]
           }
@@ -360,5 +360,5 @@
   "failed": 0,
   "verdict": "PASS",
   "java_home": "/home/cesar/tools/e04-sdk/jdk",
-  "timestamp": "2026-12-09T13:02:08-0600"
+  "timestamp": "2026-12-09T14:56:39-0600"
 }

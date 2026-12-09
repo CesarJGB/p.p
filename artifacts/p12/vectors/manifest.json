@@ -14,6 +14,7 @@
         "free_confirmed",
         "rod_equipped"
       ],
+      "capture_to_decode_bound_s": null,
       "command_ttl_s": 0.45,
       "drag_duration_ms": 260,
       "drag_origin_norm": [
@@ -29,14 +30,17 @@
       "gain_alpha": 0.45,
       "gain_min_command_norm": 0.025,
       "gain_min_shift_norm": 0.004,
+      "handoff_alignment_max_age_s": 0.9,
       "initial_gain_x": -1.0,
       "initial_gain_y": -1.0,
       "max_abs_gain": 4.0,
       "max_attempts": 6,
+      "max_handoff_age_s": 0.9,
       "max_step_norm": 0.14,
       "max_step_vector_norm": 0.16,
       "max_target_age_s": 0.9,
       "min_abs_gain": 0.18,
+      "min_post_action_evidence_s": 0.02,
       "min_stabilization_observations": 2,
       "min_step_norm": 0.018,
       "min_target_confidence": 0.35,
@@ -59,9 +63,14 @@
         "time_budget_s",
         "recovery_grace_s",
         "deadband_norm",
-        "desired_center_norm"
+        "desired_center_norm",
+        "capture_to_decode_bound_s",
+        "min_post_action_evidence_s",
+        "max_handoff_age_s",
+        "handoff_alignment_max_age_s"
       ],
       "recovery_grace_s": 0.9,
+      "require_capture_evidence": true,
       "time_budget_s": 8.0
     },
     "motion": {
@@ -195,12 +204,12 @@
       ]
     }
   },
-  "policy_digest": "4ec52b69d5097754f999b82a87fb56e1d8dabcda79b24ca8bd7bc4b3cbbacc0a",
+  "policy_digest": "05bbf08bea3ed7fc5b7ee23bb520f18e6d449e2833a07e975b5f954db6d98aec",
   "purpose": "cross-language equivalence reference, not accuracy evidence",
   "rounding": 6,
   "schema": "petit.p12.vectors.v1",
   "tablet_used": false,
-  "timestamp": "2026-12-09T14:02:56-0600",
+  "timestamp": "2026-12-09T14:57:16-0600",
   "tolerances": {
     "decision_command_abs": 1e-05,
     "float_abs": 1e-05,

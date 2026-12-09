@@ -1,0 +1,28 @@
+{
+  "mode": "controlled_composite",
+  "source_frame": "artifacts/p11/replay_manual2/frames/source_00000.jpg",
+  "game_evidence": false,
+  "simulation_only": true,
+  "frames": 14,
+  "final_state": "aligned_estimated",
+  "final_reason": "visual_alignment_estimated",
+  "aligned_estimated": true,
+  "corrections": 4,
+  "final_error_norm": 0.002225,
+  "gain_estimate": [
+    0.2488,
+    0.251
+  ],
+  "gain_evidence": 8,
+  "reticle_localisation_error_px": {
+    "n": 14,
+    "max": 1.623,
+    "mean": 1.596
+  },
+  "calibration": "provisional; synthetic plant and synthetic ring",
+  "notes": [
+    "real background frame; synthetic ring and plant response",
+    "visual alignment is not a valid cast",
+    "physical launch not authorised"
+  ]
+}

@@ -46,6 +46,7 @@ from typing import Any, Callable
 
 from .clock_sync import (ClockSample, ClockSync, ClockSyncError,
                          estimate_clock_sync)
+from .trajectory import TouchTrajectory
 
 
 class BackendId(StrEnum):
@@ -466,6 +467,8 @@ class LocalAndroidActuator(TouchActuator):
                  clock_sync_timeout_s: float = 2.0,
                  clock_sync_max_age_s: float = 30.0,
                  max_validity_lead_ms: int = 5000,
+                 max_trajectory_ms: int = 2000,
+                 max_trajectory_points: int = 16,
                  spawn: Callable[[GeometryRef], subprocess.Popen] | None = None,
                  ) -> None:
         self.serial = serial
@@ -482,6 +485,8 @@ class LocalAndroidActuator(TouchActuator):
         self.clock_sync_timeout_s = float(clock_sync_timeout_s)
         self.clock_sync_max_age_s = float(clock_sync_max_age_s)
         self.max_validity_lead_ms = int(max_validity_lead_ms)
+        self.max_trajectory_ms = int(max_trajectory_ms)
+        self.max_trajectory_points = int(max_trajectory_points)
         self._spawn = spawn
         self.token = secrets.token_hex(8)
         self._geometry: GeometryRef | None = None
@@ -502,6 +507,9 @@ class LocalAndroidActuator(TouchActuator):
         self._ready = False
         self._pid: int | None = None
         self._sdk: int | None = None
+        self._move_acks: list[dict[str, Any]] = []
+        self._helper_max_trajectory_ms: int | None = None
+        self._helper_max_points: int | None = None
         self._android_down_ms: int | None = None
         self._wire_next = 1
         self._wire_to_action: dict[str, str] = {}
@@ -569,11 +577,18 @@ class LocalAndroidActuator(TouchActuator):
         if parts[2] != self.token:
             self._kill()
             raise ActuatorError("helper_token_mismatch")
-        if parts[8] != "2":
+        if parts[8] not in ("2", "3"):
             self._kill()
             raise ActuatorError("helper_protocol_mismatch",
-                                detail=f"helper protocol {parts[8]!r}, need v2")
+                                detail=f"helper protocol {parts[8]!r}, need v2 or v3")
         self._protocol = parts[8]
+        if parts[8] == "3":
+            self._helper_max_trajectory_ms = (
+                int(parts[11]) if len(parts) > 11 and parts[11].isdigit()
+                else self.max_trajectory_ms)
+            self._helper_max_points = (
+                int(parts[12]) if len(parts) > 12 and parts[12].isdigit()
+                else self.max_trajectory_points)
         self._pid = int(parts[6]) if parts[6].isdigit() else None
         self._sdk = int(parts[7]) if parts[7].isdigit() else None
         self._helper_max_uncertainty_ms = (
@@ -840,6 +855,23 @@ class LocalAndroidActuator(TouchActuator):
                         detail="InputManager refused DOWN",
                         contact_state=ContactState.UP, android_down_ms=down_ms,
                         requested_ms=req, extra=dict(self._active_clock))
+                self._cond.notify_all()
+        elif kind == "MOVE":
+            # E04 MOVE <id> <uptime_ms> <x> <y> <ok>
+            try:
+                aid = self._action_from_id(parts[2])
+                uptime_ms = int(parts[3])
+                x = int(parts[4])
+                y = int(parts[5])
+                ok = parts[6] == "true"
+            except (IndexError, ValueError):
+                return
+            with self._cond:
+                self._move_acks.append({"action_id": aid,
+                                        "uptime_ms": uptime_ms,
+                                        "x": x, "y": y, "ok": ok})
+                if len(self._move_acks) > 64:
+                    del self._move_acks[:-64]
                 self._cond.notify_all()
         elif kind == "UP":
             try:
@@ -1140,9 +1172,259 @@ class LocalAndroidActuator(TouchActuator):
                     "capacity": dict(self.capabilities)}
 
 
+
+class LocalAndroidTrajectoryActuator(LocalAndroidActuator):
+    """E04.1 backend B extension: locally timed DOWN/MOVE/UP trajectories.
+
+    It reuses the same helper process, token, clock relation, owner lock,
+    reader thread and CANCEL/STOP/EOF paths as :class:`LocalAndroidActuator`.
+    There is no second injection system.
+
+    PULSE v2 remains available and unchanged.  Trajectories require a v3
+    helper; a v2 helper is rejected rather than silently falling back to a
+    remote/scrcpy contact.
+    """
+
+    capabilities = dict(LocalAndroidActuator.capabilities)
+    capabilities.update({
+        "trajectory": "down_move_up",
+        "local_move_timing": True,
+        "local_up_timing": True,
+        "max_in_flight": 1,
+        "expiry_checked_before_down": True,
+        "release_on_disconnect": "helper_eof_watchdog",
+    })
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._contact_unknown = False
+        self._trajectory_count = 0
+
+    def _ready_for_trajectory(self) -> str | None:
+        if not self._ready or self._eof:
+            return "helper_not_running"
+        if self._protocol != "3":
+            return "helper_protocol_no_trajectory"
+        if self._fault:
+            return f"helper_fault:{self._fault}"
+        if self._active_id is not None:
+            return "busy"
+        if self._contact_unknown:
+            return "contact_state_unknown"
+        return None
+
+    def execute_trajectory(self, trajectory: TouchTrajectory, *,
+                           deadline_mono: float | None = None,
+                           reason: str = "trajectory",
+                           wait: bool = True) -> ExecutionResult:
+        """Validate, send and (optionally) wait for one bounded trajectory."""
+        now = self._clock()
+        gate = self._ready_for_trajectory()
+        geometry = self._geometry
+        if gate is not None:
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.BUSY if gate == "busy" else
+                ExecutionStatus.REJECTED, now, now, reason=reason,
+                detail=gate,
+                contact_state=(ContactState.DOWN if gate == "busy"
+                               else ContactState.UNKNOWN
+                               if gate == "contact_state_unknown"
+                               else ContactState.UP))
+        if geometry is None:
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.REJECTED, now, now, reason=reason,
+                detail="geometry_unknown", contact_state=ContactState.UP)
+        if deadline_mono is None:
+            deadline_mono = trajectory.valid_until_mono
+        if now > deadline_mono:
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.EXPIRED, now, now, reason=reason,
+                detail="deadline_passed", contact_state=ContactState.UP)
+        reason_invalid = trajectory.validate(
+            now_mono=now, width=geometry.width, height=geometry.height,
+            expected_identity=(geometry.session_id, geometry.geometry_id,
+                               geometry.epoch_id),
+            active_contact_known=not self._contact_unknown,
+            min_duration_ms=24,
+            zone_norm=None)
+        if reason_invalid is not None:
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.REJECTED, now, now, reason=reason,
+                detail=reason_invalid, contact_state=ContactState.UP)
+        if trajectory.duration_ms > self.max_trajectory_ms:
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.REJECTED, now, now, reason=reason,
+                detail="duration_exceeds_helper_cap",
+                contact_state=ContactState.UP)
+        if len(trajectory.points) > self.max_trajectory_points:
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.REJECTED, now, now, reason=reason,
+                detail="too_many_points", contact_state=ContactState.UP)
+        try:
+            expiry_ms, uncertainty_ms, sync, now_hi_ms = (
+                self._expiry_for_deadline(now, deadline_mono))
+        except ClockSyncError as exc:
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.EXPIRED, now, self._clock(), reason=reason,
+                detail=f"clock cannot accredit trajectory: {exc}",
+                contact_state=ContactState.UP,
+                extra={"clock": exc.reason, "clock_detail": exc.detail,
+                       "clock_status": self.clock_status()})
+        pixels = trajectory.to_pixels(geometry.width, geometry.height,
+                                      bounds=(0, 0, geometry.width,
+                                              geometry.height))
+        clock_extra = {
+            "clock_expiry_android_ms": expiry_ms,
+            "clock_uncertainty_ms": uncertainty_ms,
+            "clock_now_hi_ms": now_hi_ms,
+            "clock_sync": sync.as_dict(),
+        }
+        with self._cond:
+            self._active_id = trajectory.action_id
+            self._active_requested_ms = int(trajectory.duration_ms)
+            self._active_expiry_ms = expiry_ms
+            self._active_uncertainty_ms = uncertainty_ms
+            self._active_clock = clock_extra
+            self._down_result = None
+            self._android_down_ms = None
+            self._move_acks.clear()
+            self._up_results.pop(trajectory.action_id, None)
+        wire_id = self._new_wire_id(trajectory.action_id)
+        coords = " ".join(f"{x} {y}" for x, y in pixels)
+        line = (f"TRAJECTORY {self.token} {wire_id} "
+                f"{int(trajectory.duration_ms)} {expiry_ms} "
+                f"{uncertainty_ms} {len(pixels)} {coords}")
+        if not self._send(line):
+            with self._cond:
+                self._active_id = None
+            self._contact_unknown = True
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.TRANSPORT_ERROR, now, self._clock(),
+                reason=reason, detail="cannot write helper stdin",
+                contact_state=ContactState.UNKNOWN, extra=clock_extra)
+        # Wait for DOWN (or an immediate REJECT/BUSY).
+        deadline = self._clock() + self.ack_timeout_s
+        with self._cond:
+            while (self._down_result is None
+                   and trajectory.action_id not in self._rejects):
+                remaining = deadline - self._clock()
+                if remaining <= 0:
+                    break
+                self._cond.wait(min(0.05, remaining))
+            down = self._down_result
+            reject = self._rejects.pop(trajectory.action_id, None)
+        if down is None:
+            with self._cond:
+                self._active_id = None
+            self._contact_unknown = True
+            status = (ExecutionStatus.EXPIRED if reject and
+                      ("expired" in reject or "clock" in reject)
+                      else ExecutionStatus.BUSY if reject and
+                      reject.startswith("BUSY")
+                      else ExecutionStatus.TIMEOUT)
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory", status,
+                now, self._clock(), reason=reason,
+                detail=reject or "no DOWN ack",
+                contact_state=ContactState.UNKNOWN, extra=dict(clock_extra))
+        if down.status is not ExecutionStatus.ACCEPTED:
+            with self._cond:
+                self._active_id = None
+            if down.status is ExecutionStatus.REJECTED:
+                self._contact_unknown = False
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                down.status, now, self._clock(), reason=reason,
+                detail=down.detail or "DOWN refused",
+                contact_state=down.contact_state, extra=dict(clock_extra))
+        self._contact_unknown = False
+        if not wait:
+            down.extra = {**down.extra, **clock_extra,
+                          "trajectory_wait": "deferred",
+                          "duration_ms": trajectory.duration_ms}
+            down.kind = "trajectory_down"
+            return down
+        wait_s = (trajectory.duration_ms / 1000.0
+                  + self.ack_timeout_s + 0.5)
+        result = self._wait_up(trajectory.action_id, wait_s)
+        if result is None:
+            self._contact_unknown = True
+            self._fault = "trajectory_up_timeout"
+            self.force_release("trajectory_up_timeout")
+            return ExecutionResult(
+                trajectory.action_id, self.backend, "trajectory",
+                ExecutionStatus.TIMEOUT, now, self._clock(), reason=reason,
+                detail="no terminal UP ack within local duration",
+                contact_state=ContactState.UNKNOWN, extra=dict(clock_extra))
+        ok = result.status is ExecutionStatus.COMPLETED
+        self._contact_unknown = not ok
+        with self._cond:
+            moves = [m for m in self._move_acks
+                     if m["action_id"] == trajectory.action_id]
+        result.kind = "trajectory"
+        result.reason = result.reason or reason
+        result.requested_ms = int(trajectory.duration_ms)
+        result.extra = {**result.extra, **clock_extra,
+                        "move_acks": len(moves),
+                        "move_ack_sample": moves[:3],
+                        "trajectory_points": len(pixels),
+                        "duration_ms": trajectory.duration_ms}
+        return result
+
+    def cancel_trajectory(self, action_id: str) -> ExecutionResult:
+        result = self.end_hold(action_id, reason="cancel_trajectory")
+        if result.status not in (ExecutionStatus.COMPLETED,
+                                 ExecutionStatus.CANCELLED,
+                                 ExecutionStatus.ALREADY_COMPLETED):
+            self._contact_unknown = True
+        return result
+
+    def _dispatch(self, line: str) -> None:
+        super()._dispatch(line)
+        # The base parser is the single source of truth for ACKs.  Mirror the
+        # contact-state consequence so a failed UP (PULSE or TRAJECTORY) blocks
+        # the next trajectory until a confirmed release.
+        if line.startswith("E04 UP "):
+            parts = line.split()
+            ok = len(parts) >= 7 and parts[6] == "true"
+            self._contact_unknown = not ok
+        elif line.startswith("E04 FATAL") or line.startswith("E04 BYE"):
+            with self._cond:
+                if self._active_id is not None:
+                    self._contact_unknown = True
+
+    def force_release(self, reason: str = "force_release") -> ExecutionResult:
+        result = super().force_release(reason)
+        if result.contact_state is not ContactState.UP:
+            self._contact_unknown = True
+        return result
+
+    def health(self) -> dict:
+        data = super().health()
+        data["capabilities"] = dict(self.capabilities)
+        data["trajectory"] = {
+            "protocol": self._protocol,
+            "max_duration_ms": self.max_trajectory_ms,
+            "max_points": self.max_trajectory_points,
+            "contact_unknown": self._contact_unknown,
+            "executions": self._trajectory_count,
+        }
+        return data
+
+
 def build_actuator(kind: str | BackendId, *, client: Any = None,
                    serial: str | None = None, jar: Path | str | None = None,
-                   max_pulse_ms: int = 1500) -> TouchActuator:
+                   max_pulse_ms: int = 1500, trajectory: bool = False,
+                   max_trajectory_ms: int = 2000,
+                   max_trajectory_points: int = 16) -> TouchActuator:
     """Build one backend.  No silent fallback between A and B."""
     backend = BackendId(kind) if not isinstance(kind, BackendId) else kind
     if backend == BackendId.SCRCPY_REMOTE:
@@ -1152,6 +1434,8 @@ def build_actuator(kind: str | BackendId, *, client: Any = None,
     if backend == BackendId.ANDROID_LOCAL:
         if jar is None:
             jar = Path("artifacts/e04/build/e04touch.jar")
-        return LocalAndroidActuator(serial, jar=jar,
-                                    max_pulse_ms=max_pulse_ms)
+        cls = LocalAndroidTrajectoryActuator if trajectory else LocalAndroidActuator
+        return cls(serial, jar=jar, max_pulse_ms=max_pulse_ms,
+                   max_trajectory_ms=max_trajectory_ms,
+                   max_trajectory_points=max_trajectory_points)
     raise ActuatorError("unknown_backend", detail=str(kind))

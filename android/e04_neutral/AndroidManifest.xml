@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E04/V03 neutral instrumented app (Apache-2.0, original Petit Automation code).
+
+  It does not talk to the game.  It paints a solid colour while a contact is
+  down and writes one JSON line per MotionEvent DOWN/UP/CANCEL to its private
+  files directory.  The app is marked debuggable so the host can read the log
+  with `adb shell run-as petit.e04.neutral cat files/e04_events.jsonl`.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="petit.e04.neutral">
+
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+
+    <application
+        android:label="E04 neutral"
+        android:debuggable="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

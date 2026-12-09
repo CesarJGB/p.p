@@ -1,0 +1,47 @@
+E04 regression run 2026-12-08T19:17:14-06:00
+=== E01 ===
+{
+  "schema": "petit.e01.v01.v1",
+  "verdict": "PASS",
+  "checks": 54,
+  "failed": [],
+  "report": "artifacts/e01/v01_report.json"
+}
+=== E02 ===
+[ WARN:0@0.497] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@0.652] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@0.657] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@0.659] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@1.067] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@1.171] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@1.173] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@1.174] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+{
+  "schema": "petit.e02.v02.v1",
+  "verdict": "PASS",
+  "checks": 48,
+  "failed": [],
+  "report": "artifacts/e02/v02_report.json"
+}
+=== E03 ===
+[ WARN:0@0.116] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@0.316] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@0.319] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+[ WARN:0@0.320] global loadsave.cpp:279 findDecoder imread_('<repo>/research/MaaPetit/resource/image/fishing/bite_icon.png'): can't open/read file: check file path/integrity
+{
+  "summary": {
+    "checks": 87,
+    "passed": 87,
+    "failed": 0,
+    "ok": true
+  },
+  "out": "<repo>/artifacts/e03/e03_report.json"
+}
+=== E04 ===
+{
+  "checks": 82,
+  "passed": 82,
+  "failed": 0,
+  "ok": true
+}
+report: <repo>/artifacts/e04/e04_report.json

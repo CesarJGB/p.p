@@ -46,11 +46,16 @@ from typing import Callable
 
 import numpy as np
 
+from .actuator import (ContactState, ExecutionResult, ExecutionStatus,
+                       ScrcpyActuator, TouchActuator)
 from .android_vision import ACTION_BTN, AndroidFishingVision, BiteHit, TOOL_BTN
 from .observable import (ActionDeclaration, ActionGate, ActionKind,
                         AttemptLedger, AttemptOutcome, FrameRef, Observation,
                         ObservableWorld, ResultEvidence, WorldState,
                         classify_result)
+from .recovery import (RecoveryConfig, RecoveryOutcome, RecoveryPhase,
+                       RecoveryPolicy, RecoveryResult, RecoverySample,
+                       run_recovery)
 from .recording import (PRIORITY_OPTIONAL, PRIORITY_RED, PRIORITY_TERMINAL,
                         AsyncConsole, RunRecorder)
 from .scrcpy import ScrcpyClient
@@ -61,11 +66,14 @@ REPO = Path(__file__).resolve().parents[2]
 DEFAULT_STOP = REPO / "artifacts" / "STOP"
 DEFAULT_RUNS = REPO / "artifacts" / "fishing"
 
-# --- Android reel timings (see module docstring) --------------------------
-INITIAL_LIFT_HOLD_S = 1.10      # MaaPetit: unconditional hookset hold
-RED_HOLD_S = 0.14               # MaaPetit PC: 0.16
-RED_RELEASE_S = 0.070           # MaaPetit PC: 0.045 (longer over Tailscale)
-HEARTBEAT_HOLD_S = 0.45         # continuous-hold cap without red (Android)
+# --- Provisional compatibility envelope (NOT game rules) ------------------
+# These historical values keep the live mechanism inside the same envelope
+# while E05/E06 calibrate the real bite/tension windows.  They are read into
+# RecoveryConfig as provisional limits; they are not definitive game rules.
+INITIAL_LIFT_HOLD_S = 1.10      # provisional hookset envelope, not calibrated
+RED_HOLD_S = 0.14               # provisional tension-release envelope
+RED_RELEASE_S = 0.070           # provisional safe gap (E04 uses HEARTBEAT_RELEASE_S)
+HEARTBEAT_HOLD_S = 0.45         # provisional reel segment, not a rule
 HEARTBEAT_RELEASE_S = 0.080
 RED_ENTRY_MIN_HOLD_S = 0.08
 RED_EVENT_DEBOUNCE_S = 0.35
@@ -114,6 +122,7 @@ class ReelResult:
     final_idle: bool = False
     toast_score: float = 0.0
     notes: list[str] = field(default_factory=list)
+    recovery: dict | None = None
 
 
 # --------------------------------------------------------------------------
@@ -275,6 +284,8 @@ class SemiAutoFisher:
                  log: Callable[[str], None] | None = None,
                  recorder: RunRecorder | None = None,
                  vision: AndroidFishingVision | None = None,
+                 actuator: TouchActuator | None = None,
+                 recovery_config: RecoveryConfig | None = None,
                  clock: Callable[[], float] = time.monotonic) -> None:
         assert mode in ("manual", "auto")
         self.client = client
@@ -316,6 +327,14 @@ class SemiAutoFisher:
         self.log = log if log is not None else AsyncConsole()
 
         self._phase = Phase.PREFLIGHT
+        self.actuator = actuator
+        self.recovery_config = recovery_config
+        self._owns_actuator = False
+        self._actuator_open = False
+        self._down_action_id: str | None = None
+        self._touch_seq = 0
+        self._last_sample_seq = -1
+        self._policy: RecoveryPolicy | None = None
         self._down = False
         self._down_at = 0.0
         self._down_xy: tuple[float, float] | None = None
@@ -336,6 +355,8 @@ class SemiAutoFisher:
                        "no_bite": 0, "cancelled": 0, "indeterminate": 0,
                        "duplicate_terminals": 0},
             "latency": {},
+            "actuator": None,
+            "recovery": None,
         }
 
     def request_stop(self) -> None:
@@ -527,8 +548,22 @@ class SemiAutoFisher:
         h, w = (frame.shape[:2] if frame is not None else (640, 1024))
         return ACTION_BTN[0] * w, ACTION_BTN[1] * h
 
+    def _next_action_id(self, kind: str) -> str:
+        self._touch_seq += 1
+        return f"press-{self._touch_seq:03d}-{kind}"
+
+    def _ensure_actuator(self) -> TouchActuator:
+        if self.actuator is None:
+            self.actuator = ScrcpyActuator(self.client, max_pulse_ms=1500)
+            self._owns_actuator = True
+        if not self._actuator_open:
+            self.actuator.open()
+            self._actuator_open = True
+        return self.actuator
+
     def _press(self, *, reason: str = "hold",
-               expected: WorldState | None = None) -> bool:
+               expected: WorldState | None = None,
+               duration_s: float | None = None) -> bool:
         if self._down:
             return True
         snapshot = self._last_world
@@ -536,39 +571,39 @@ class SemiAutoFisher:
             snapshot = self._observe(self._last_pkt, note=f"pre_press:{reason}")
         action = (ActionKind.HOOKSET if reason.startswith("bite_hookset")
                   else ActionKind.HOLD)
+        hold_s = float(duration_s if duration_s is not None else
+                       (HEARTBEAT_HOLD_S if action == ActionKind.HOLD else 1.2))
         if not self._authorize_action(
                 action, snapshot,
                 expected=expected or WorldState.REELING,
-                max_duration_s=HEARTBEAT_HOLD_S if action == ActionKind.HOLD else 1.2,
+                max_duration_s=hold_s,
                 reason=reason):
             return False
         x, y = self._btn_xy()
-        try:
-            self.client.hold_start(x, y)
-        except CaptureUnavailable as exc:
-            # E01 safety: never inject a new contact against an expired
-            # session or geometry.  Stop this attempt instead of retrying.
+        action_id = self._next_action_id("hookset" if action == ActionKind.HOOKSET
+                                         else "hold")
+        deadline = (None if self._last_action_decision is None else
+                    self._last_action_decision.declaration.deadline_mono)
+        actuator = self._ensure_actuator()
+        result = actuator.begin_hold(
+            x, y, duration_ms=max(1, int(round(hold_s * 1000))),
+            action_id=action_id,
+            deadline_mono=deadline if deadline is not None else self._clock() + 0.6,
+            reason=reason)
+        if not result.ok:
             self.rec.log("capture_invalid", state=self._phase.value,
                          data={"action": "down", "reason": reason,
-                               "error": str(exc),
-                               "declaration": (None if self._last_action_decision
-                                               is None else
-                                               self._last_action_decision.as_dict())})
-            self.log(f"ERROR: captura no accionable ({exc.reason}); parando.")
-            self._abort = True
-            self._aborts += 1
-            return False
-        except OSError as exc:
-            self.rec.log("capture_invalid", state=self._phase.value,
-                         data={"action": "down", "reason": reason,
-                               "error": f"transport: {exc}"})
-            self.log(f"ERROR: transporte táctil: {exc}.")
+                               "error": result.detail,
+                               "actuator": result.as_dict()})
+            self.log(f"ERROR: no se pudo iniciar el contacto ({result.status.value}: "
+                     f"{result.detail}); parando.")
             self._abort = True
             self._aborts += 1
             return False
         self._down = True
-        self._down_at = self._clock()
+        self._down_at = result.finished_mono
         self._down_xy = (x, y)
+        self._down_action_id = action_id
         self._touch_events += 1
         if action == ActionKind.HOOKSET:
             self.world.note_hookset()
@@ -579,19 +614,19 @@ class SemiAutoFisher:
                            "frame_age_rel_ms": self._age_rel_ms(),
                            "declared_state": snapshot.state.value,
                            "frame_id": snapshot.frame_id,
-                           "action_deadline_mono": (
-                               None if self._last_action_decision is None else
-                               self._last_action_decision.declaration.deadline_mono)})
+                           "action_id": action_id,
+                           "actuator": result.as_dict(),
+                           "action_deadline_mono": deadline})
         return True
 
     def _release(self, *, reason: str = "release",
                  scheduled_up_mono: float | None = None) -> None:
-        """Release the contact and stamp the UP scheduling contract.
+        """Release the contact through the single actuator owner.
 
-        ``scheduled_up_mono`` is the instant the policy *wanted* the UP (for
-        example ``red_release_due``).  ``sent_up_mono`` is sampled right after
-        the transport call returns.  Both are recorded so V02 can prove that a
-        slow diagnostics writer cannot move the scheduled UP.
+        ``scheduled_up_mono`` is the instant the policy wanted the UP.  The
+        recorded ``sent_up_mono`` is sampled after the actuator returned.  For
+        backend B the helper also reports its Android uptime DOWN/UP stamps;
+        those are explicitly not a receiver confirmation.
         """
         if not self._down:
             return
@@ -600,29 +635,54 @@ class SemiAutoFisher:
         x, y = self._down_xy or self._btn_xy()
         release_status = "sent"
         release_error = None
-        try:
-            self.client.hold_end(x, y)
-        except CaptureUnavailable as exc:
-            release_status = "failed"
-            release_error = f"{exc.reason}"
-            self.rec.log("capture_invalid", state=self._phase.value,
-                         data={"action": "up", "reason": reason,
-                               "error": str(exc), "release": "not_sent"})
-            self.log(f"ERROR: no se pudo enviar la liberación ({exc.reason}).")
-            self._abort = True
-            self._aborts += 1
-        except OSError as exc:
-            # A broken control socket is not a confirmed release either.
-            release_status = "failed"
-            release_error = f"transport: {exc}"
-            self.rec.log("capture_invalid", state=self._phase.value,
-                         data={"action": "up", "reason": reason,
-                               "error": release_error, "release": "not_sent"})
-            self.log(f"ERROR: transporte de liberación: {exc}.")
-            self._abort = True
-            self._aborts += 1
+        actuator_payload = None
+        if self.actuator is not None and self._down_action_id is not None:
+            result = self.actuator.end_hold(
+                self._down_action_id, reason=reason,
+                deadline_mono=self._clock() + 0.9)
+            actuator_payload = result.as_dict()
+            if result.released:
+                if result.delivery == "transport_sent":
+                    release_status = "sent"
+                elif result.delivery == "helper_accepted":
+                    release_status = "helper_accepted"
+                else:
+                    release_status = result.delivery or "sent"
+            else:
+                release_status = "failed"
+                release_error = result.detail or result.status.value
+                self._abort = True
+                self._aborts += 1
+                self.rec.log("capture_invalid", state=self._phase.value,
+                             data={"action": "up", "reason": reason,
+                                   "error": release_error, "release": "not_sent",
+                                   "actuator": actuator_payload})
+                self.log(f"ERROR: no se pudo liberar el contacto "
+                         f"({result.status.value}: {result.detail}).")
+        else:
+            try:
+                self.client.hold_end(x, y)
+            except CaptureUnavailable as exc:
+                release_status = "failed"
+                release_error = f"{exc.reason}"
+                self.rec.log("capture_invalid", state=self._phase.value,
+                             data={"action": "up", "reason": reason,
+                                   "error": str(exc), "release": "not_sent"})
+                self.log(f"ERROR: no se pudo enviar la liberación ({exc.reason}).")
+                self._abort = True
+                self._aborts += 1
+            except OSError as exc:
+                release_status = "failed"
+                release_error = f"transport: {exc}"
+                self.rec.log("capture_invalid", state=self._phase.value,
+                             data={"action": "up", "reason": reason,
+                                   "error": release_error, "release": "not_sent"})
+                self.log(f"ERROR: transporte de liberación: {exc}.")
+                self._abort = True
+                self._aborts += 1
         sent = self._clock()
         self._down = False
+        self._down_action_id = None
         self._touch_events += 1
         self.rec.log("touch", state=self._phase.value,
                      data={"action": "up", "x": round(x, 1), "y": round(y, 1),
@@ -636,6 +696,7 @@ class SemiAutoFisher:
                            "release_confirmation": release_status,
                            "release_confirmed": False,
                            "release_error": release_error,
+                           "actuator": actuator_payload,
                            "frame_age_rel_ms": self._age_rel_ms()})
 
     def _age_rel_ms(self) -> float | None:
@@ -801,7 +862,8 @@ class SemiAutoFisher:
         self.rec.log("cast_start", state=Phase.CASTING.value,
                      data={"source": "auto", "x": round(x, 1),
                            "y": round(y, 1), "world": snap.as_dict()})
-        if not self._press(reason="auto_cast", expected=WorldState.LINE_CAST):
+        if not self._press(reason="auto_cast", expected=WorldState.LINE_CAST,
+                           duration_s=self.cast_hold_s):
             return None
         self._sleep_release(self.cast_hold_s)
         self._release(reason="auto_cast")
@@ -949,235 +1011,259 @@ class SemiAutoFisher:
         return None
 
     # ------------------------------------------------------------- reel loop
+    def _recovery_config(self) -> RecoveryConfig:
+        if self.recovery_config is not None:
+            return self.recovery_config
+        # Compatibility profile: the historical numbers are *not* promoted to
+        # game rules.  They keep the live mechanism in the same envelope while
+        # E05/E06 calibrate the real windows.  The neutral lab profile lives in
+        # RecoveryConfig.lab_neutral() and is what V03 uses.
+        return RecoveryConfig(
+            hookset_s=INITIAL_LIFT_HOLD_S,
+            reel_segment_s=HEARTBEAT_HOLD_S,
+            tension_hold_s=RED_HOLD_S,
+            tension_min_hold_s=RED_ENTRY_MIN_HOLD_S,
+            safe_pause_s=HEARTBEAT_RELEASE_S,
+            release_ack_s=0.80,
+            max_reel_s=self.reel_timeout_s,
+            max_hold_s=1.50,
+        )
+
+    def _recovery_sample(self) -> RecoverySample | None:
+        pkt = self._packet()
+        if pkt is None or pkt.seq == self._last_sample_seq:
+            return None
+        self._last_sample_seq = pkt.seq
+        snap = self._observe(pkt, note="reel")
+        metrics = self._last_signal_metrics
+        tension = bool(metrics is not None and metrics.red_segment is not None)
+        free_evidence = any(str(e).startswith("hud_free")
+                            for e in snap.evidence)
+        stream_state = str(getattr(self.client, "stream_state", "live"))
+        stream_ok = (bool(getattr(pkt, "time_valid", True))
+                     and bool(getattr(pkt, "geometry_valid", True))
+                     and str(getattr(pkt, "stream_state", "live")) in
+                     ("live", "starting")
+                     and stream_state in ("live", "starting"))
+        session_ok = (snap.session_id is None
+                      or snap.session_id == getattr(self.client, "session_id",
+                                                    snap.session_id))
+        grabber = getattr(self.client, "grabber", None)
+        geom = getattr(grabber, "geometry", None)
+        live_geometry = getattr(geom, "geometry_id", None)
+        geometry_ok = (snap.geometry_id is None or live_geometry is None
+                       or snap.geometry_id == live_geometry)
+        return RecoverySample(
+            now=self._clock(), state=snap.state, frame_seq=pkt.seq,
+            frame_decode_mono=pkt.decode_mono, observed_mono=self._clock(),
+            tension=tension, free_evidence=free_evidence,
+            stream_ok=stream_ok, session_ok=session_ok,
+            geometry_ok=geometry_ok, opaque_reason=snap.reason,
+            duplicate=bool(snap.duplicate))
+
+    def _recovery_touch_log(self, action: str, command, result: ExecutionResult,
+                            *, held_ms: float | None = None,
+                            release_status: str | None = None) -> None:
+        payload = result.as_dict()
+        data = {
+            "action": action,
+            "x": round(command.x, 1),
+            "y": round(command.y, 1),
+            "reason": command.reason,
+            "seq": self._last_seq,
+            "action_id": command.action_id,
+            "actuator": payload,
+            "frame_age_rel_ms": self._age_rel_ms(),
+            "declared_state": self._last_world.state.value,
+            "frame_id": self._last_world.frame_id,
+        }
+        if held_ms is not None:
+            data["held_ms"] = round(held_ms, 1)
+        if action == "up":
+            data["release_confirmation"] = release_status or "unknown"
+            data["release_confirmed"] = False
+        self.rec.log("touch", state=self._phase.value, data=data)
+
+    def _execute_recovery(self, command) -> ExecutionResult:
+        actuator = self.actuator
+        if actuator is None:
+            raise RuntimeError("recovery executed without an actuator")
+        if command.kind == "down":
+            snapshot = self._last_world
+            action = (ActionKind.HOOKSET if command.reason == "hookset"
+                      else ActionKind.HOLD)
+            if not self._authorize_action(
+                    action, snapshot, expected=command.expected_state,
+                    max_duration_s=max(0.001, command.duration_ms / 1000.0),
+                    deadline_s=max(0.05, command.deadline_mono - self._clock()),
+                    reason=command.reason):
+                result = ExecutionResult(
+                    command.action_id, actuator.backend, "down",
+                    ExecutionStatus.REJECTED, self._clock(), self._clock(),
+                    reason=command.reason, detail="ActionGate denied",
+                    contact_state=ContactState.UP)
+                self._recovery_touch_log("down", command, result)
+                return result
+            declaration = (None if self._last_action_decision is None
+                           else self._last_action_decision.declaration)
+            deadline = (command.deadline_mono if declaration is None
+                        else declaration.deadline_mono)
+            result = actuator.begin_hold(
+                command.x, command.y, duration_ms=command.duration_ms,
+                action_id=command.action_id, deadline_mono=deadline,
+                reason=command.reason)
+            if result.ok:
+                self._down = True
+                self._down_at = result.finished_mono
+                self._down_xy = (command.x, command.y)
+                self._down_action_id = command.action_id
+                self._touch_events += 1
+                if action == ActionKind.HOOKSET:
+                    self.world.note_hookset()
+            self._recovery_touch_log("down", command, result)
+            return result
+        if command.kind in ("up", "force_release"):
+            if command.kind == "up":
+                # Normal hookset/segment completion waits for the local timer;
+                # safety or tension releases cancel immediately.
+                cancel = command.reason not in ("hookset_complete",
+                                                "segment_complete")
+                result = actuator.end_hold(
+                    command.action_id, reason=command.reason,
+                    deadline_mono=command.deadline_mono, cancel=cancel)
+            else:
+                result = actuator.force_release(command.reason)
+            held = ((self._clock() - self._down_at) * 1000.0
+                    if self._down else None)
+            if result.released:
+                status = ("sent" if result.delivery == "transport_sent"
+                          else "helper_accepted" if result.delivery ==
+                          "helper_accepted" else result.delivery or "sent")
+            else:
+                status = "failed"
+            self._down = False
+            self._down_action_id = None
+            self._touch_events += 1
+            self._recovery_touch_log("up", command, result, held_ms=held,
+                                     release_status=status)
+            return result
+        raise RuntimeError(f"unknown recovery command {command.kind}")
+
     def _reel(self) -> ReelResult:
+        """Canonical recovery: hookset, reel, tension flush, release, pause."""
         self._set_phase(Phase.REEL)
-        t0 = time.monotonic()
-        deadline = t0 + self.reel_timeout_s
+        t0 = self._clock()
         self.world.set_reel_context(True)
-        if not self._press(reason="bite_hookset", expected=WorldState.REELING):
-            self.world.set_reel_context(False)
-            return ReelResult(outcome="action_denied", notes=["hookset_denied"])
-
-        last_seq = -1
-        last_rx = t0
-        idle_streak = 0
+        self._last_sample_seq = -1
+        pkt = self._packet() or self._last_pkt
+        result: RecoveryResult | None = None
+        policy: RecoveryPolicy | None = None
         frames = 0
-        red_active = False
-        red_events = 0
-        last_red_event = -1e9
-        red_release_due: float | None = None
-        red_clear = 0
-        holds = 1
-        releases = 0
-        blind_releases = 0
-        max_hold = 0.0
-        outcome = "timeout"
-        notes: list[str] = []
-        red_saved = 0
-        paused_no_frames = False
-
         try:
-            while time.monotonic() < deadline:
-                if self._stop_requested():
-                    outcome = "stopped"
-                    break
-                pkt = self._packet()
-                now = time.monotonic()
-                fresh = pkt is not None and pkt.seq != last_seq
-                if fresh:
-                    gap_s = now - last_rx
-                    last_seq = pkt.seq
-                    last_rx = now
+            if pkt is None:
+                return ReelResult(outcome="stream_lost",
+                                  notes=["no_frame_at_reel_start"])
+            snap = self._observe(pkt, note="reel_start")
+            if snap.state not in (WorldState.BITE, WorldState.REELING):
+                self.rec.log("action_denied", state=snap.state.value,
+                             data={"action": "hookset",
+                                   "reason": "reel_start_not_actionable",
+                                   "world": snap.as_dict()})
+                return ReelResult(outcome="action_denied",
+                                  notes=[f"reel_start:{snap.state.value}"])
+            x, y = self._btn_xy(pkt.img)
+            actuator = self._ensure_actuator()
+            cfg = self._recovery_config()
+            # The hold clock starts when the policy is about to request DOWN,
+            # not when _reel() began: vision processing precedes this point and
+            # must not shorten the hookset deadline.
+            policy_start = self._clock()
+            policy = RecoveryPolicy(
+                cfg, start_mono=policy_start, x=x, y=y,
+                actuator_max_ms=int(getattr(actuator, "max_pulse_ms",
+                                            cfg.max_hold_s * 1000)),
+                clock=self._clock)
+            sample = RecoverySample(
+                now=policy_start, state=snap.state, frame_seq=pkt.seq,
+                frame_decode_mono=pkt.decode_mono, observed_mono=policy_start,
+                tension=False,
+                free_evidence=any(str(e).startswith("hud_free")
+                                  for e in snap.evidence),
+                stream_ok=True, session_ok=True, geometry_ok=True,
+                opaque_reason=snap.reason, duplicate=False)
+            policy.start(policy_start, sample)
+            self._policy = policy
+
+            def sample_fn():
+                nonlocal frames
+                observed = self._recovery_sample()
+                if observed is not None:
                     frames += 1
-                    img = pkt.img
-                    elapsed = now - t0
-                    if paused_no_frames:
-                        paused_no_frames = False
-                        self.rec.log("stream_resumed", state=Phase.REEL.value,
-                                     data={"gap_s": round(gap_s, 2)},
-                                     seq=pkt.seq)
+                return observed
 
-                    # -- end of minigame: the observable world returns to
-                    #    free.  This is NOT a catch: the result window and
-                    #    E07 evidence decide the terminal.
-                    snap = self._observe(pkt, note="reel")
-                    free_evidence = any(
-                        str(e).startswith("hud_free") for e in snap.evidence)
-                    if elapsed >= 0.80:
-                        if snap.state == WorldState.FREE_CONFIRMED:
-                            idle_streak += 1
-                            if idle_streak >= IDLE_CONFIRM_FRAMES:
-                                self._idle_returns += 1
-                                outcome = "minigame_ended"
-                                break
-                        elif (snap.state == WorldState.TRANSITION
-                              and free_evidence):
-                            # The minigame disappeared and the free HUD is
-                            # already visible; the second unique frame only
-                            # confirms it.  Release now: this is a transition,
-                            # never a catch.
-                            self._idle_returns += 1
-                            outcome = "minigame_ended"
-                            break
-                        else:
-                            idle_streak = 0
-                    if snap.state in (WorldState.UNKNOWN, WorldState.BLOCKED):
-                        # Unknown/blocked: never rehold or retract blind.
-                        notes.append(f"world_opaque:{snap.reason}")
-                        outcome = "state_unknown"
-                        break
+            def execute_fn(command):
+                return self._execute_recovery(command)
 
-                    # -- hookset protection: ignore early red clutter
-                    if elapsed >= INITIAL_LIFT_HOLD_S:
-                        # The red segment was already computed by _observe for
-                        # this frame; do not run the same detector twice.
-                        metrics = self._last_signal_metrics
-                        red = (None if metrics is None
-                               else metrics.red_segment)
-                        t_red_end = time.monotonic()
-                        red_detect_ms = 0.0
-                        if red is not None:
-                            red_clear = 0
-                            if not red_active:
-                                red_active = True
-                                if now - last_red_event >= RED_EVENT_DEBOUNCE_S:
-                                    red_events += 1
-                                    last_red_event = now
-                                held_s = (now - self._down_at) if self._down else 0.0
-                                if held_s >= RED_ENTRY_MIN_HOLD_S:
-                                    red_release_due = now      # crisp flush now
-                                else:
-                                    red_release_due = now + RED_HOLD_S
-                                self.rec.log("red", state=Phase.REEL.value,
-                                             data={"event": red_events,
-                                                   "held_ms": round(held_s * 1000, 1),
-                                                   "detect_ms": round(red_detect_ms, 3),
-                                                   "segment": [int(v) for v in red]},
-                                             seq=pkt.seq, detect_end_mono=t_red_end)
-                                if red_saved < 3:
-                                    red_saved += 1
-                                    self._save(img, f"red_{red_events}",
-                                               priority=PRIORITY_RED,
-                                               overlay={"red": red,
-                                                        "text": "RED tension"})
-                            else:
-                                if red_release_due is None:
-                                    red_release_due = now + RED_HOLD_S
-                        else:
-                            if red_active:
-                                red_clear += 1
-                                if red_clear >= 1:
-                                    red_active = False
-                                    red_release_due = None
-
-                held = (now - self._down_at) if self._down else 0.0
-                max_hold = max(max_hold, held)
-
-                # -- scheduled red flush (time driven, not frame driven)
-                if self._down and red_release_due is not None and now >= red_release_due:
-                    # The due time comes from the policy, not from the writer.
-                    self._release(reason="red_flush",
-                                  scheduled_up_mono=red_release_due)
-                    releases += 1
-                    self._sleep_release(RED_RELEASE_S)
-                    # Never re-press based on the frame that triggered the
-                    # release: require a newer frame and a free world.
-                    probe = self._fresh(timeout=0.15)
-                    if probe is not None:
-                        psnap = self._observe(probe, note="red_release_probe")
-                        if psnap.state == WorldState.FREE_CONFIRMED or any(
-                                str(e).startswith("hud_free")
-                                for e in psnap.evidence):
-                            self._idle_returns += 1
-                            outcome = "minigame_ended"
-                            break
-                        if psnap.state in (WorldState.UNKNOWN,
-                                           WorldState.BLOCKED):
-                            notes.append(f"world_opaque_after_red:{psnap.reason}")
-                            outcome = "state_unknown"
-                            break
-                    if self._stop_requested():
-                        outcome = "stopped"
-                        break
-                    if not self._press(reason="red_rehold", expected=WorldState.REELING):
-                        outcome = "action_denied"
-                        notes.append("red_rehold_denied")
-                        break
-                    holds += 1
-                    red_release_due = None
-                    continue
-
-                # -- stale-frame guard / heartbeat
-                stale = now - last_rx
-                if stale > STREAM_LOST_S:
-                    outcome = "stream_lost"
-                    notes.append(f"no frame for {stale:.1f}s")
-                    break
-                if stale > 0.60:
-                    # Do not press blind: hold is released and re-pressing waits
-                    # for a frame newer than the release decision.
-                    if self._down:
-                        self._release(reason="stale_probe", scheduled_up_mono=now)
-                        releases += 1
-                        blind_releases += 1
-                    paused_no_frames = True
-                    time.sleep(0.02)
-                    continue
-                if self._down:
-                    if held >= HEARTBEAT_HOLD_S:
-                        self._release(reason="heartbeat",
-                                      scheduled_up_mono=self._down_at + HEARTBEAT_HOLD_S)
-                        releases += 1
-                        self._sleep_release(HEARTBEAT_RELEASE_S)
-                        probe = self._fresh(timeout=0.15)
-                        if probe is not None:
-                            psnap = self._observe(probe, note="heartbeat_probe")
-                            if psnap.state == WorldState.FREE_CONFIRMED or any(
-                                    str(e).startswith("hud_free")
-                                    for e in psnap.evidence):
-                                self._idle_returns += 1
-                                outcome = "minigame_ended"
-                                break
-                            if psnap.state in (WorldState.UNKNOWN,
-                                               WorldState.BLOCKED):
-                                notes.append(f"world_opaque_after_hold:{psnap.reason}")
-                                outcome = "state_unknown"
-                                break
-                        if self._stop_requested():
-                            outcome = "stopped"
-                            break
-                        if not self._press(reason="heartbeat_rehold",
-                                           expected=WorldState.REELING):
-                            outcome = "action_denied"
-                            notes.append("heartbeat_rehold_denied")
-                            break
-                        holds += 1
-                        continue
-                elif not paused_no_frames:
-                    # Should only happen transiently; re-arm the hold.
-                    if self._press(reason="rehold", expected=WorldState.REELING):
-                        holds += 1
-                    else:
-                        outcome = "action_denied"
-                        notes.append("rehold_denied")
-                        break
-
-                time.sleep(0.008)
-
-            elapsed = time.monotonic() - t0
-            final_idle = False
-            toast = 0.0
-            if self._last_pkt is not None:
-                final_idle = self._is_idle(self._last_pkt.img)
-                toast = float(self.vision.score_catch_toast(self._last_pkt.img))
-            return ReelResult(outcome=outcome, red_events=red_events, frames=frames,
-                              elapsed_s=elapsed, max_hold_s=max_hold, holds=holds,
-                              releases=releases, blind_releases=blind_releases,
-                              final_idle=final_idle, toast_score=toast, notes=notes)
+            result = run_recovery(
+                policy, clock=self._clock, sample=sample_fn,
+                execute=execute_fn, stop_check=self._stop_requested,
+                sleep_s=0.004,
+                max_wall_s=max(5.0, self.reel_timeout_s + 5.0))
+        except Exception as exc:
+            self.rec.log("error", state=Phase.REEL.value,
+                         data={"error": "recovery_exception",
+                               "detail": str(exc)})
+            if self.actuator is not None:
+                self.actuator.force_release("recovery_exception")
+            self._down = False
+            return ReelResult(outcome="state_unknown", frames=frames,
+                              notes=[f"recovery_exception:{exc}"])
         finally:
-            self._release(reason="reel_end")
+            if self.actuator is not None and (self._down or
+                                              (policy is not None and
+                                               policy.contact)):
+                force = self.actuator.force_release("reel_finally")
+                self._recovery_touch_log(
+                    "up", type("C", (), {"x": 0.0, "y": 0.0,
+                                         "reason": "reel_finally",
+                                         "action_id": force.action_id})(),
+                    force, release_status=("sent" if force.released else "failed"))
+                self._down = False
+                self._down_action_id = None
             self.world.set_reel_context(False)
             self.world.begin_transition("reel_end")
+
+        assert result is not None
+        self.summary["recovery"] = result.as_dict()
+        self.rec.log("recovery_result", state=Phase.REEL.value,
+                     data=result.as_dict())
+        outcome_map = {
+            RecoveryOutcome.MINIGAME_ENDED: "minigame_ended",
+            RecoveryOutcome.STOPPED: "stopped",
+            RecoveryOutcome.STREAM_LOST: "stream_lost",
+            RecoveryOutcome.SESSION_INVALID: "state_unknown",
+            RecoveryOutcome.ACTION_DENIED: "action_denied",
+            RecoveryOutcome.CONTACT_FAULT: "contact_fault",
+            RecoveryOutcome.TIMEOUT: "timeout",
+            RecoveryOutcome.INCOMPLETE: "timeout",
+        }
+        outcome = outcome_map.get(result.outcome, "timeout")
+        final_idle = False
+        toast = 0.0
+        if self._last_pkt is not None:
+            final_idle = self._is_idle(self._last_pkt.img)
+            toast = float(self.vision.score_catch_toast(self._last_pkt.img))
+        notes = list(result.notes)
+        if result.outcome == RecoveryOutcome.CONTACT_FAULT:
+            notes.append("contact_state_unknown")
+        return ReelResult(outcome=outcome,
+                          red_events=result.tension_releases, frames=frames,
+                          elapsed_s=result.elapsed_s,
+                          max_hold_s=result.max_hold_ms / 1000.0,
+                          holds=result.holds, releases=result.releases,
+                          blind_releases=result.stale_rehold_attempts,
+                          final_idle=final_idle, toast_score=toast,
+                          notes=notes, recovery=result.as_dict())
 
     # ------------------------------------------------------------- result
     def _result(self, reel: ReelResult) -> tuple[dict, ResultEvidence]:
@@ -1331,12 +1417,14 @@ class SemiAutoFisher:
                 "releases": reel.releases,
                 "blind_releases": reel.blind_releases,
                 "notes": list(reel.notes),
+                "recovery": reel.recovery,
             }
             if reel.outcome in ("stopped", "stream_lost", "action_denied",
-                                "state_unknown"):
+                                "state_unknown", "contact_fault"):
                 evidence = ResultEvidence(
                     stopped=(reel.outcome == "stopped"),
-                    error=(reel.outcome in ("action_denied", "state_unknown")),
+                    error=(reel.outcome in ("action_denied", "state_unknown",
+                                            "contact_fault")),
                     disconnected=(reel.outcome == "stream_lost"),
                     result_window_frames=0,
                     notes=tuple(reel.notes + [f"reel:{reel.outcome}"]))
@@ -1408,7 +1496,17 @@ class SemiAutoFisher:
         self.rec.log("retract", state=self._phase.value,
                      data={"x": round(x, 1), "y": round(y, 1),
                            "world": snap.as_dict()})
-        self.client.tap(x, y, hold_s=0.08)
+        if self.actuator is not None:
+            result = self.actuator.tap(x, y, hold_ms=80,
+                                       action_id=self._next_action_id("retract"))
+            if not result.ok:
+                self.rec.log("error", state=self._phase.value,
+                             data={"error": "retract_actuator",
+                                   "detail": result.detail,
+                                   "actuator": result.as_dict()})
+                return False
+        else:
+            self.client.tap(x, y, hold_s=0.08)
         self._touch_events += 1
         ok = self._wait_idle_state(timeout_s=4.0)
         self.rec.log("retract_result", data={"idle": ok,
@@ -1461,6 +1559,13 @@ class SemiAutoFisher:
             self.summary["duration_s"] = round(time.time() - self._started_at, 1)
             self.summary["touch_events"] = self._touch_events
             self.summary["latency"] = self.lat.stats()
+            if self.actuator is not None:
+                self.summary["actuator"] = self.actuator.health()
+                try:
+                    self.actuator.close()
+                except Exception as exc:
+                    self.rec.log("error", data={"error": "actuator_close",
+                                                "detail": str(exc)})
             self.rec.log("run_end", data=self.summary["totals"])
             try:
                 self.rec.close(final_summary=self.summary)

@@ -1,0 +1,441 @@
+{
+  "android_events": [
+    {
+      "event": "app_start",
+      "pkg": "petit.e04.neutral",
+      "uptime_ms": 126537434,
+      "wall_ms": 1796778907101
+    },
+    {
+      "action": 0,
+      "device_id": -1,
+      "down_time_ms": 126539529,
+      "down_time_ms_event": 126539529,
+      "event": "down",
+      "event_time_ms": 126539529,
+      "events": 2,
+      "flags": 0,
+      "pointer_count": 1,
+      "pressure": 1.0,
+      "seq": 1,
+      "source": 4098,
+      "uptime_ms": 126539534,
+      "x": 895.0,
+      "y": 490.0
+    },
+    {
+      "action": 1,
+      "device_id": -1,
+      "down_time_ms": 126539529,
+      "down_time_ms_event": 126539529,
+      "event": "up",
+      "event_time_ms": 126540629,
+      "events": 3,
+      "flags": 0,
+      "pointer_count": 1,
+      "pressure": 0.0,
+      "seq": 1,
+      "source": 4098,
+      "uptime_ms": 126540631,
+      "x": 895.0,
+      "y": 490.0
+    },
+    {
+      "action": 0,
+      "device_id": -1,
+      "down_time_ms": 126540900,
+      "down_time_ms_event": 126540900,
+      "event": "down",
+      "event_time_ms": 126540900,
+      "events": 4,
+      "flags": 0,
+      "pointer_count": 1,
+      "pressure": 1.0,
+      "seq": 2,
+      "source": 4098,
+      "uptime_ms": 126540902,
+      "x": 895.0,
+      "y": 490.0
+    },
+    {
+      "action": 1,
+      "device_id": -1,
+      "down_time_ms": 126540900,
+      "down_time_ms_event": 126540900,
+      "event": "up",
+      "event_time_ms": 126541350,
+      "events": 5,
+      "flags": 0,
+      "pointer_count": 1,
+      "pressure": 0.0,
+      "seq": 2,
+      "source": 4098,
+      "uptime_ms": 126541352,
+      "x": 895.0,
+      "y": 490.0
+    },
+    {
+      "action": 0,
+      "device_id": -1,
+      "down_time_ms": 126541626,
+      "down_time_ms_event": 126541626,
+      "event": "down",
+      "event_time_ms": 126541626,
+      "events": 6,
+      "flags": 0,
+      "pointer_count": 1,
+      "pressure": 1.0,
+      "seq": 3,
+      "source": 4098,
+      "uptime_ms": 126541628,
+      "x": 895.0,
+      "y": 490.0
+    },
+    {
+      "action": 1,
+      "device_id": -1,
+      "down_time_ms": 126541626,
+      "down_time_ms_event": 126541626,
+      "event": "up",
+      "event_time_ms": 126541809,
+      "events": 7,
+      "flags": 0,
+      "pointer_count": 1,
+      "pressure": 0.0,
+      "seq": 3,
+      "source": 4098,
+      "uptime_ms": 126541811,
+      "x": 895.0,
+      "y": 490.0
+    }
+  ],
+  "contacts_left": 0,
+  "free_after_s": 2.2,
+  "hookset_pulse_ms": 1100,
+  "later_pulses_ms": [
+    450,
+    183
+  ],
+  "n_pulses": 3,
+  "notes": [
+    "Synthetic visual observations; no game capture is claimed.",
+    "Pulse durations are Android MotionEvent UP-DOWN.",
+    "Hookset should be ~1100 ms (provisional), not the 450 ms heartbeat."
+  ],
+  "policy": {
+    "android_confirmed": false,
+    "commands": [
+      {
+        "action_id": "rec-001-down",
+        "deadline_mono": 6415027.484881,
+        "duration_ms": 1100,
+        "expected_state": "reeling",
+        "kind": "down",
+        "reason": "hookset",
+        "x": 894.98,
+        "y": 490.24
+      },
+      {
+        "action_id": "rec-001-down",
+        "deadline_mono": 6415028.587279,
+        "duration_ms": 0,
+        "expected_state": "reeling",
+        "kind": "up",
+        "reason": "hookset_complete",
+        "x": 894.98,
+        "y": 490.24
+      },
+      {
+        "action_id": "rec-003-down",
+        "deadline_mono": 6415028.857213,
+        "duration_ms": 450,
+        "expected_state": "reeling",
+        "kind": "down",
+        "reason": "reel",
+        "x": 894.98,
+        "y": 490.24
+      },
+      {
+        "action_id": "rec-003-down",
+        "deadline_mono": 6415029.309299,
+        "duration_ms": 0,
+        "expected_state": "reeling",
+        "kind": "up",
+        "reason": "segment_complete",
+        "x": 894.98,
+        "y": 490.24
+      },
+      {
+        "action_id": "rec-005-down",
+        "deadline_mono": 6415029.581452,
+        "duration_ms": 450,
+        "expected_state": "reeling",
+        "kind": "down",
+        "reason": "reel",
+        "x": 894.98,
+        "y": 490.24
+      },
+      {
+        "action_id": "rec-005-down",
+        "deadline_mono": 6415029.766235,
+        "duration_ms": 0,
+        "expected_state": "reeling",
+        "kind": "up",
+        "reason": "minigame_ended",
+        "x": 894.98,
+        "y": 490.24
+      }
+    ],
+    "config": {
+      "hookset_s": 1.1,
+      "max_hold_s": 1.5,
+      "max_reel_s": 45.0,
+      "max_safe_wait_s": 2.0,
+      "provenance": "provisional_lab_or_historical_not_game_calibration",
+      "reel_segment_s": 0.45,
+      "release_ack_s": 0.8,
+      "require_new_frame_after_release": true,
+      "safe_pause_s": 0.08,
+      "tension_hold_s": 0.14,
+      "tension_min_hold_s": 0.08
+    },
+    "elapsed_s": 2.456,
+    "holds": 3,
+    "hookset_ms": 1100.0,
+    "max_hold_ms": 1100.0,
+    "notes": [
+      "release_done"
+    ],
+    "outcome": "minigame_ended",
+    "phase": "done",
+    "reholds": 2,
+    "release_delivery": "helper_accepted",
+    "releases": 3,
+    "results": [
+      {
+        "command": {
+          "action_id": "rec-001-down",
+          "deadline_mono": 6415027.484881,
+          "duration_ms": 1100,
+          "expected_state": "reeling",
+          "kind": "down",
+          "reason": "hookset",
+          "x": 894.98,
+          "y": 490.24
+        },
+        "result": {
+          "action_id": "rec-001-down",
+          "android_down_ms": 126539529,
+          "android_duration_ms": null,
+          "android_up_ms": null,
+          "backend": "b_android_local",
+          "contact_state": "down",
+          "delivery": "helper_accepted",
+          "detail": "",
+          "extra": {},
+          "finished_mono": 6415027.028769,
+          "host_elapsed_ms": 0.001,
+          "kind": "down",
+          "reason": "",
+          "requested_ms": 1100,
+          "status": "accepted",
+          "submitted_mono": 6415027.028769
+        }
+      },
+      {
+        "command": {
+          "action_id": "rec-001-down",
+          "deadline_mono": 6415028.587279,
+          "duration_ms": 0,
+          "expected_state": "reeling",
+          "kind": "up",
+          "reason": "hookset_complete",
+          "x": 894.98,
+          "y": 490.24
+        },
+        "result": {
+          "action_id": "rec-001-down",
+          "android_down_ms": 126539529,
+          "android_duration_ms": 1100,
+          "android_up_ms": 126540629,
+          "backend": "b_android_local",
+          "contact_state": "up",
+          "delivery": "helper_accepted",
+          "detail": "helper injected UP",
+          "extra": {
+            "helper_reason": "completed"
+          },
+          "finished_mono": 6415027.964314,
+          "host_elapsed_ms": 0.001,
+          "kind": "up",
+          "reason": "completed",
+          "requested_ms": 1100,
+          "status": "completed",
+          "submitted_mono": 6415027.964313
+        }
+      },
+      {
+        "command": {
+          "action_id": "rec-003-down",
+          "deadline_mono": 6415028.857213,
+          "duration_ms": 450,
+          "expected_state": "reeling",
+          "kind": "down",
+          "reason": "reel",
+          "x": 894.98,
+          "y": 490.24
+        },
+        "result": {
+          "action_id": "rec-003-down",
+          "android_down_ms": 126540900,
+          "android_duration_ms": null,
+          "android_up_ms": null,
+          "backend": "b_android_local",
+          "contact_state": "down",
+          "delivery": "helper_accepted",
+          "detail": "",
+          "extra": {},
+          "finished_mono": 6415028.234353,
+          "host_elapsed_ms": 0.001,
+          "kind": "down",
+          "reason": "",
+          "requested_ms": 450,
+          "status": "accepted",
+          "submitted_mono": 6415028.234353
+        }
+      },
+      {
+        "command": {
+          "action_id": "rec-003-down",
+          "deadline_mono": 6415029.309299,
+          "duration_ms": 0,
+          "expected_state": "reeling",
+          "kind": "up",
+          "reason": "segment_complete",
+          "x": 894.98,
+          "y": 490.24
+        },
+        "result": {
+          "action_id": "rec-003-down",
+          "android_down_ms": 126540900,
+          "android_duration_ms": 450,
+          "android_up_ms": 126541350,
+          "backend": "b_android_local",
+          "contact_state": "up",
+          "delivery": "helper_accepted",
+          "detail": "helper injected UP",
+          "extra": {
+            "helper_reason": "completed"
+          },
+          "finished_mono": 6415028.687856,
+          "host_elapsed_ms": 0.0,
+          "kind": "up",
+          "reason": "completed",
+          "requested_ms": 450,
+          "status": "completed",
+          "submitted_mono": 6415028.687855
+        }
+      },
+      {
+        "command": {
+          "action_id": "rec-005-down",
+          "deadline_mono": 6415029.581452,
+          "duration_ms": 450,
+          "expected_state": "reeling",
+          "kind": "down",
+          "reason": "reel",
+          "x": 894.98,
+          "y": 490.24
+        },
+        "result": {
+          "action_id": "rec-005-down",
+          "android_down_ms": 126541626,
+          "android_duration_ms": null,
+          "android_up_ms": null,
+          "backend": "b_android_local",
+          "contact_state": "down",
+          "delivery": "helper_accepted",
+          "detail": "",
+          "extra": {},
+          "finished_mono": 6415028.96176,
+          "host_elapsed_ms": 0.001,
+          "kind": "down",
+          "reason": "",
+          "requested_ms": 450,
+          "status": "accepted",
+          "submitted_mono": 6415028.961759
+        }
+      },
+      {
+        "command": {
+          "action_id": "rec-005-down",
+          "deadline_mono": 6415029.766235,
+          "duration_ms": 0,
+          "expected_state": "reeling",
+          "kind": "up",
+          "reason": "minigame_ended",
+          "x": 894.98,
+          "y": 490.24
+        },
+        "result": {
+          "action_id": "rec-005-down",
+          "android_down_ms": 126541626,
+          "android_duration_ms": 183,
+          "android_up_ms": 126541809,
+          "backend": "b_android_local",
+          "contact_state": "up",
+          "delivery": "helper_accepted",
+          "detail": "helper injected UP",
+          "extra": {
+            "helper_reason": "cancelled"
+          },
+          "finished_mono": 6415029.141059,
+          "host_elapsed_ms": 0.0,
+          "kind": "up",
+          "reason": "cancelled",
+          "requested_ms": 450,
+          "status": "completed",
+          "submitted_mono": 6415029.141059
+        }
+      }
+    ],
+    "stale_rehold_attempts": 0,
+    "tension_releases": 0
+  },
+  "pulses": [
+    {
+      "down_event_ms": 126539529,
+      "duration_ms": 1100,
+      "seq": 1,
+      "up_action": "up",
+      "up_event_ms": 126540629
+    },
+    {
+      "down_event_ms": 126540900,
+      "duration_ms": 450,
+      "seq": 2,
+      "up_action": "up",
+      "up_event_ms": 126541350
+    },
+    {
+      "down_event_ms": 126541626,
+      "duration_ms": 183,
+      "seq": 3,
+      "up_action": "up",
+      "up_event_ms": 126541809
+    }
+  ],
+  "reel_result": {
+    "frames": 13,
+    "holds": 3,
+    "max_hold_ms": 1100.0,
+    "notes": [
+      "release_done"
+    ],
+    "outcome": "minigame_ended",
+    "releases": 3,
+    "tension_releases": 0
+  },
+  "schema": "petit.e04.policy_physical.v1",
+  "scope": "canonical _reel + real backend B + synthetic observations"
+}

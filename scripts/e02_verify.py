@@ -436,10 +436,23 @@ def static_checks() -> dict:
           and release_src.index("sent = self._clock()")
           < release_src.index('self.rec.log("touch"'),
           "sent time is sampled before the event is queued")
+    # E04 moved the recovery loop into petit.recovery.RecoveryPolicy.  The
+    # intent of this check is unchanged: a release must be driven by an
+    # absolute policy deadline, not by the next frame or by the writer.  Accept
+    # either the pre-E04 direct call sites or the canonical E04 command with
+    # its monotonic deadline.
+    recovery_src = (ROOT / "src/petit/recovery.py").read_text(encoding="utf-8")
+    legacy_deadline = (
+        "scheduled_up_mono=red_release_due" in semiauto
+        and "scheduled_up_mono=self._down_at + HEARTBEAT_HOLD_S" in semiauto)
+    canonical_deadline = (
+        "class RecoveryCommand" in recovery_src
+        and "deadline_mono" in recovery_src
+        and "run_recovery" in semiauto
+        and "run_recovery" in recovery_src)
     check("static/red_due_uses_policy_clock",
-          "scheduled_up_mono=red_release_due" in semiauto
-          and "scheduled_up_mono=self._down_at + HEARTBEAT_HOLD_S" in semiauto,
-          "red flush and heartbeat pass their policy deadline")
+          legacy_deadline or canonical_deadline,
+          "release is driven by an absolute monotonic policy deadline")
     check("static/no_record_flag",
           "record_frames=not args.no_record" in cli,
           "--no-record disables frames at the recorder boundary")

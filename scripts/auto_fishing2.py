@@ -135,7 +135,11 @@ class CameraAimRun(FishingRun):
                 continue
             entry["reel"] = self.reel(timeout_s=20)
             out.append(entry)
-            if entry["reel"]["outcome"] in ("caught", "new_catch"):
+            # E04: the recovery policy is not executable from this aiming
+            # prototype.  Stop after the bite and leave a clean line.
+            if entry["reel"]["outcome"] in ("caught", "new_catch",
+                                            "recovery_disabled_e04"):
+                self.retract()
                 break
             self.retract()
         (self.out / "run.json").write_text(json.dumps(out, indent=2))

@@ -8,7 +8,7 @@ Pipeline (each stage maps to a MaaPetit stage, see docs/04-port-maapetit.md):
                      (coastal_vision.detect_cast_reticle), release on hit
   4. verify cast   : bobber (red/white float) vs fish screen position
   5. wait bite     : gold-hook template (fishing_vision.detect_bite)
-  6. reel          : continuous hold + red-line anti-snap (run_reel_loop)
+  6. reel          : E04 gate; recovery is disabled in this aim prototype
   7. result        : catch toast / idle HUD back
 
 Safety: hard limits on casts/time, STOP file, aborts on unknown full-screen
@@ -32,7 +32,6 @@ from petit.scrcpy import ScrcpyClient                      # noqa: E402
 from petit.vision import FishDetector, draw_detections      # noqa: E402
 from petit.android_vision import (AndroidFishingVision, draw_overlay, px_roi,  # noqa: E402
                                   ACTION_BTN, TOOL_BTN, WATER_ROI)
-from petit.fishing import ReelController, RED_HOLD_S, RED_RELEASE_S  # noqa: E402
 
 WATER_EXCLUDE = [(0.80, 0.45, 0.20, 0.50),   # right side tool/action buttons
                  (0.00, 0.00, 1.00, 0.10),   # top bar
@@ -218,24 +217,20 @@ class FishingRun:
         return None, frame
 
     def reel(self, timeout_s: float = 18.0) -> dict:
-        ctrl = ReelController(
-            self.client, layout=self._layout(),
-            red_detector=lambda f: self.vision.detect_red_line(f),
-            idle_detector=self.is_idle_hud,
-            stop_check=lambda: (ROOT / "artifacts" / "STOP").exists(),
-            log=self.log,
-        )
-        t0 = time.time()
-        res = ctrl.run(timeout_s=timeout_s, red_hold_s=RED_HOLD_S,
-                       red_release_s=RED_RELEASE_S)
-        frame = self.frame()
-        toast = self.vision.score_catch_toast(frame)
-        self.save(draw_overlay(frame, text=f"reel {res.outcome} red={res.red_events}"),
-                  "reel_result")
-        self.log(f"reel outcome={res.outcome} red_events={res.red_events} "
-                 f"frames={res.frames} elapsed={time.time()-t0:.1f}s toast={toast:.0f}")
-        return {"outcome": res.outcome, "red_events": res.red_events,
-                "toast": toast, "elapsed": round(time.time() - t0, 1)}
+        """E04 gate: this prototype is aiming/diagnostic only.
+
+        The old parallel controller was a second executable recovery policy.  It
+        is removed.  A prototype that wants to reel must hand the session to
+        ``scripts/fish_semiauto.py`` (SemiAutoFisher + TouchActuator) instead of
+        continuing here.
+        """
+        self.log("E04: recobrado deshabilitado en este prototipo de apuntado. "
+                 "Usa scripts/fish_semiauto.py --actuator local|scrcpy.")
+        self.save(draw_overlay(self.frame(),
+                               text="E04 recovery disabled in aiming prototype"),
+                  "recovery_disabled_e04")
+        return {"outcome": "recovery_disabled_e04", "red_events": 0,
+                "toast": 0.0, "elapsed": 0.0}
 
     def _layout(self):
         from petit.fishing import Layout
@@ -291,9 +286,10 @@ class FishingRun:
                 continue
             entry["reel"] = self.reel(timeout_s=20)
             results.append(entry)
-            if entry["reel"]["outcome"] in ("caught", "new_catch"):
-                break
+            # Aiming diagnostics stop at the bite.  Retract only to leave the
+            # line in a known state; no recovery hold is executed.
             self.retract()
+            break
         (self.out / "run.json").write_text(json.dumps(results, indent=2))
         return {"results": results}
 

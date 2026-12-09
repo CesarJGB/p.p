@@ -82,6 +82,9 @@ def _print_summary(summary: dict) -> None:
 
 def _run(args: argparse.Namespace) -> int:
     # Live imports are intentionally local: --analyze must never reach them.
+    from petit.actuator import (BackendId, GeometryRef, LocalAndroidActuator,
+                                ScrcpyActuator)
+    from petit.recovery import RecoveryConfig
     from petit.semiauto import DEFAULT_RUNS, DEFAULT_STOP, SemiAutoFisher
     from petit.scrcpy import ScrcpyClient
 
@@ -99,10 +102,31 @@ def _run(args: argparse.Namespace) -> int:
                           max_fps=args.max_fps, bitrate=args.bitrate).start()
     print(f"[semiauto] captura lista: {client.info}")
     print(f"[semiauto] grabación: {run_dir}")
+    geom = client.grabber.geometry
+    geometry = GeometryRef(width=geom.width, height=geom.height,
+                           geometry_id=geom.geometry_id,
+                           session_id=client.session_id)
+    if args.actuator == "local":
+        actuator = LocalAndroidActuator(
+            args.serial, jar=args.actuator_jar, max_pulse_ms=1500,
+            ack_timeout_s=1.0)
+        actuator.update_geometry(geometry)
+        actuator.open()
+        print(f"[semiauto] actuador B local: pid={actuator.health().get('pid')} "
+              f"geometría={geom.width}x{geom.height}")
+    else:
+        actuator = ScrcpyActuator(client, max_pulse_ms=1500)
+        actuator.update_geometry(geometry)
+        actuator.open()
+        print("[semiauto] actuador A scrcpy remoto (sin garantía de liberación "
+              "si se pierde el enlace)")
+    recovery_config = (RecoveryConfig.lab_neutral()
+                       if args.recovery_profile == "lab" else None)
     session = SemiAutoFisher(
         client, run_dir=run_dir, mode=args.mode, stop_file=stop_file,
         cast_hold_s=args.cast_hold, bite_timeout_s=args.bite_timeout,
         reel_timeout_s=args.reel_timeout, record_frames=not args.no_record,
+        actuator=actuator, recovery_config=recovery_config,
     )
 
     def _sigint(_signo, _frame):
@@ -176,6 +200,15 @@ def main() -> int:
     ap.add_argument("--bitrate", type=int, default=900_000)
     ap.add_argument("--stop-file", default=None,
                     help="fichero de parada (por defecto artifacts/STOP)")
+    ap.add_argument("--actuator", choices=("scrcpy", "local"), default="local",
+                    help="backend B local (seleccionado por V03) o A scrcpy remoto "
+                         "(solo diagnóstico supervisado)")
+    ap.add_argument("--actuator-jar", default="artifacts/e04/build/e04touch.jar",
+                    help="jar del helper local E04Touch (backend B)")
+    ap.add_argument("--recovery-profile", choices=("compat", "lab"),
+                    default="compat",
+                    help="compat: envolvente histórica provisional; lab: pulsos "
+                         "cortos del receptor neutro")
     ap.add_argument("--analyze", default=None,
                     help="analiza un run ya grabado y sale (offline)")
     ap.add_argument("--check", action="store_true",

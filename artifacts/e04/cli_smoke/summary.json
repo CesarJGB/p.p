@@ -1,0 +1,193 @@
+{
+  "started_at": "2026-12-08T19:12:53",
+  "mode": "manual",
+  "capture": {
+    "width": 1024,
+    "height": 640,
+    "video": "VideoInfo(codec_id=1748121140, width=1024, height=640)",
+    "max_fps": 12,
+    "bitrate": 900000,
+    "session_id": "s-d39b8b94e385",
+    "geometry_id": "s-d39b8b94e385:g0",
+    "pts_identity": "verified",
+    "pts_time_base": [
+      1,
+      1000000
+    ]
+  },
+  "attempts": [],
+  "totals": {
+    "attempts": 0,
+    "casts": 0,
+    "bites": 0,
+    "catches": 0,
+    "idle_returns": 0,
+    "aborts": 0,
+    "terminals": 0,
+    "escapes": 0,
+    "line_breaks": 0,
+    "no_bite": 0,
+    "cancelled": 0,
+    "indeterminate": 0,
+    "duplicate_terminals": 0
+  },
+  "latency": {
+    "frames": 1,
+    "gap_ms_p50": null,
+    "gap_ms_p90": null,
+    "gap_ms_max": null,
+    "age_above_best_ms_p50": 163.7,
+    "age_above_best_ms_p90": 163.7,
+    "recv_gap_ms": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "max": null
+    },
+    "decode_gap_ms": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "max": null
+    },
+    "consume_gap_ms": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "max": null
+    },
+    "pts_gap_ms": {
+      "n": 0,
+      "p50": null,
+      "p90": null,
+      "max": null
+    },
+    "recv_to_decode_ms": {
+      "n": 1,
+      "p50": 2.3,
+      "p90": 2.3,
+      "max": 2.3
+    },
+    "decode_to_consume_ms": {
+      "n": 1,
+      "p50": 163.7,
+      "p90": 163.7,
+      "max": 163.7
+    },
+    "stream_gap_count": 0,
+    "stream_gap_max_ms": 0.0,
+    "pts_identity": {
+      "verified": 1,
+      "missing": 0,
+      "ambiguous": 0,
+      "unmapped": 0,
+      "total": 1,
+      "fraction_verified": 1.0
+    },
+    "pts_resolution_us": 1,
+    "temporal_uncertainty": "PTS identity verified per frame; monotonic VPS intervals; 1 us PTS quantization; absolute device age not measured",
+    "clock_domain": {
+      "intervals": "host CLOCK_MONOTONIC",
+      "pts": "Android MediaCodec microseconds (relative per epoch)",
+      "absolute_age": "not measured"
+    }
+  },
+  "actuator": {
+    "backend": "b_android_local",
+    "ok": true,
+    "fault": "",
+    "eof": false,
+    "ready": true,
+    "pid": 27812,
+    "sdk": 36,
+    "active": null,
+    "geometry": {
+      "width": 1024,
+      "height": 640,
+      "geometry_id": "s-d39b8b94e385:g0",
+      "session_id": "s-d39b8b94e385",
+      "epoch_id": ""
+    },
+    "capacity": {
+      "finite_deadline": true,
+      "owner_lock": true,
+      "cancel": "cancel_ack",
+      "release_on_disconnect": "helper_eof_and_local_deadline",
+      "delivery": "helper_accepted",
+      "android_timing": true,
+      "max_in_flight": 1
+    }
+  },
+  "recovery": null,
+  "ended_at": "2026-12-08T19:13:19",
+  "duration_s": 25.2,
+  "touch_events": 0,
+  "frames_saved": 0,
+  "frames_queued": 0,
+  "diagnostics": {
+    "schema": "petit.e02.recorder.v1",
+    "frames_enabled": false,
+    "writer_started": true,
+    "writer_alive": false,
+    "writer_error": null,
+    "event_queue": {
+      "capacity": 4096,
+      "peak": 2,
+      "pressure_events": 0,
+      "enqueued": 6,
+      "written": 6,
+      "dropped": 0,
+      "critical_evicted": 0,
+      "critical_dropped": 0
+    },
+    "image_queue": {
+      "capacity_items": 48,
+      "capacity_bytes": 100663296,
+      "peak_items": 0,
+      "peak_bytes": 0,
+      "pressure_events": 0,
+      "enqueued": 0,
+      "saved": 0,
+      "encoded": 0,
+      "dropped": 0,
+      "failed": 0,
+      "drops_by_priority": {},
+      "dropped_samples": []
+    },
+    "ring": {
+      "stored": 0,
+      "dropped": 0,
+      "peak_bytes": 0
+    },
+    "overlays_drawn": 0,
+    "enqueue_to_written_ms": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p90": null,
+      "max": null
+    },
+    "image_write_ms": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p90": null,
+      "max": null
+    },
+    "event_write_ms": {
+      "n": 4,
+      "min": 0.076,
+      "p50": 0.162,
+      "p90": 0.232,
+      "max": 0.253
+    },
+    "io_errors": 0,
+    "last_error": null,
+    "flush_timeout": false,
+    "terminal_events_cached": 2,
+    "terminal_events_recovered": 0,
+    "diagnostic_incomplete_reasons": [],
+    "diagnostic_complete": true
+  },
+  "diagnostic_complete": true
+}

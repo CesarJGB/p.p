@@ -1,0 +1,547 @@
+{
+  "checks": [
+    {
+      "detail": null,
+      "id": "hookset_starts_with_one_down",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "hookset_contact_owned",
+      "pass": true
+    },
+    {
+      "detail": {
+        "phase": "hookset"
+      },
+      "id": "hookset_ignores_tension_and_heartbeat",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "hookset_not_released_before_absolute_deadline",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "hookset_releases_at_absolute_deadline",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "hookset_enters_safe_pause",
+      "pass": true
+    },
+    {
+      "detail": 300.0,
+      "id": "hookset_planned_ms_not_historical_rule",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stop_during_hookset_requests_up",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stop_during_hookset_terminal",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "hookset_release_enters_pause",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "safe_pause_reholds_on_fresh_frame",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "reel_hold_owned",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "reel_segment_releases_without_any_frame",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "reel_release_enters_pause",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "safe_pause_does_not_rehold_on_duplicate",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "safe_pause_explicit_duplicate_no_rehold",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "safe_pause_reholds_only_on_newer_frame",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "tension_requests_release",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "tension_release_counted",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stream_invalidates_contact",
+      "pass": true
+    },
+    {
+      "detail": "stream_lost",
+      "id": "stream_terminal_stream_lost",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stream_no_rehold",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "session_invalidates_contact",
+      "pass": true
+    },
+    {
+      "detail": "session_invalid",
+      "id": "session_terminal_session_invalid",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "session_no_rehold",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "geometry_invalidates_contact",
+      "pass": true
+    },
+    {
+      "detail": "session_invalid",
+      "id": "geometry_terminal_session_invalid",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "geometry_no_rehold",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "up_transport_failure_is_contact_fault",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "up_failure_never_reholds",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "timeout_requests_release",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "timeout_terminal_and_no_rehold",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "unknown_state_invalidates_contact",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "unknown_state_is_terminal_no_rehold",
+      "pass": true
+    },
+    {
+      "detail": "stopped",
+      "id": "runner_stop_check_releases_and_stops",
+      "pass": true
+    },
+    {
+      "detail": 1000,
+      "id": "duration_bounded_by_actuator_and_config",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "single_command_in_flight",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stop_while_down_pending_sets_release",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stop_while_down_pending_issues_up",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stop_while_down_pending_terminal",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_down_accepted",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_single_owner_busy",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_rejects_over_max",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_up_completed_transport_sent",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_does_not_claim_receiver_confirmation",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_transport_failure_not_released",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_capabilities_admit_no_disconnect_release",
+      "pass": true
+    },
+    {
+      "detail": {
+        "ends": 1
+      },
+      "id": "a_watchdog_releases_overdue_contact",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "old_reel_controller_is_not_executable",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "old_scripts_do_not_import_reelcontroller",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "aiming_scripts_stop_before_recovery",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "canonical_policy_is_wired",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "actuator_has_two_backends_and_capabilities",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "e04_docs_present",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "e03_contract_still_intact",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "physical_ab_report_present",
+      "pass": true
+    },
+    {
+      "detail": {
+        "a": 40,
+        "b": 40
+      },
+      "id": "physical_ab_has_40_pulses_per_backend",
+      "pass": true
+    },
+    {
+      "detail": {
+        "max": 1.0,
+        "mean": 0.075,
+        "n": 40,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p95": 1.0,
+        "stdev": 0.267
+      },
+      "id": "b_p95_error_within_2ms",
+      "pass": true
+    },
+    {
+      "detail": {
+        "max": 1.0,
+        "mean": 0.075,
+        "n": 40,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p95": 1.0,
+        "stdev": 0.267
+      },
+      "id": "b_max_error_within_5ms",
+      "pass": true
+    },
+    {
+      "detail": {
+        "a_p95": 98.05,
+        "b_p95": 1.0
+      },
+      "id": "a_is_less_precise_than_b",
+      "pass": true
+    },
+    {
+      "detail": {
+        "min": 93.0,
+        "n": 8
+      },
+      "id": "a_short_pulse_overshoot_is_material",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_short_pulse_is_not_reported_as_exact",
+      "pass": true
+    },
+    {
+      "detail": 0,
+      "id": "b_has_no_unreleased_contacts",
+      "pass": true
+    },
+    {
+      "detail": {
+        "max": 0.0,
+        "mean": 0.0,
+        "n": 40,
+        "p50": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "stdev": 0.0
+      },
+      "id": "b_helper_to_app_receipt_zero_ms",
+      "pass": true
+    },
+    {
+      "detail": {
+        "android_duration_ms": 518.0,
+        "contact_left": false,
+        "down_status": "accepted",
+        "host_cancel_call_ms": 181.733,
+        "up_reason": "cancelled",
+        "up_status": "completed"
+      },
+      "id": "b_stop_leaves_no_contact",
+      "pass": true
+    },
+    {
+      "detail": {
+        "android_duration_ms": 515.0,
+        "contact_left": false,
+        "down_status": "accepted",
+        "host_kill_mono": 6413972.793750557
+      },
+      "id": "b_eof_leaves_no_contact",
+      "pass": true
+    },
+    {
+      "detail": {
+        "android_duration_ms": 172.0,
+        "contact_left": false,
+        "down_status": "accepted",
+        "up_status": "completed"
+      },
+      "id": "a_stop_leaves_no_contact_in_this_scenario",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "a_transport_loss_report_present",
+      "pass": true
+    },
+    {
+      "detail": {
+        "android_duration_ms": null,
+        "contact_left_after_wait": true,
+        "control_socket_closed": true,
+        "down_status": "accepted",
+        "host_close_mono": 6414061.06087938,
+        "probe2_error": "",
+        "probe_after_loss": "rejected",
+        "probe_after_recovery": "accepted",
+        "probe_error": "",
+        "recovery": "force-stop neutral app after measurement",
+        "recovery_tap": "adb shell input tap 500 500",
+        "up_present": false
+      },
+      "id": "a_transport_loss_leaves_contact",
+      "pass": true
+    },
+    {
+      "detail": {
+        "android_duration_ms": null,
+        "contact_left_after_wait": true,
+        "control_socket_closed": true,
+        "down_status": "accepted",
+        "host_close_mono": 6414061.06087938,
+        "probe2_error": "",
+        "probe_after_loss": "rejected",
+        "probe_after_recovery": "accepted",
+        "probe_error": "",
+        "recovery": "force-stop neutral app after measurement",
+        "recovery_tap": "adb shell input tap 500 500",
+        "up_present": false
+      },
+      "id": "a_transport_loss_blocks_fresh_injection",
+      "pass": true
+    },
+    {
+      "detail": {
+        "android_duration_ms": null,
+        "contact_left_after_wait": true,
+        "control_socket_closed": true,
+        "down_status": "accepted",
+        "host_close_mono": 6414061.06087938,
+        "probe2_error": "",
+        "probe_after_loss": "rejected",
+        "probe_after_recovery": "accepted",
+        "probe_error": "",
+        "recovery": "force-stop neutral app after measurement",
+        "recovery_tap": "adb shell input tap 500 500",
+        "up_present": false
+      },
+      "id": "a_transport_loss_requires_external_recovery",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "diagnostic_load_report_present",
+      "pass": true
+    },
+    {
+      "detail": {
+        "max": 1.0,
+        "mean": 0.133,
+        "n": 30,
+        "p50": 0.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "stdev": 0.346
+      },
+      "id": "b_timing_unaffected_by_diagnostic_flood",
+      "pass": true
+    },
+    {
+      "detail": {
+        "a": {
+          "max": 495.0,
+          "mean": 56.704,
+          "n": 27,
+          "p50": 34.0,
+          "p90": 100.8,
+          "p95": 126.9,
+          "stdev": 96.955
+        },
+        "b": {
+          "max": 1.0,
+          "mean": 0.133,
+          "n": 30,
+          "p50": 0.0,
+          "p90": 1.0,
+          "p95": 1.0,
+          "stdev": 0.346
+        }
+      },
+      "id": "a_timing_worse_than_b_under_flood",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "physical_policy_trace_present",
+      "pass": true
+    },
+    {
+      "detail": 1100,
+      "id": "physical_hookset_not_cut_by_heartbeat",
+      "pass": true
+    },
+    {
+      "detail": [
+        450,
+        183
+      ],
+      "id": "physical_reel_segment_near_450ms",
+      "pass": true
+    },
+    {
+      "detail": 0,
+      "id": "physical_policy_no_contacts_left",
+      "pass": true
+    },
+    {
+      "detail": "minigame_ended",
+      "id": "physical_policy_terminal_minigame_ended",
+      "pass": true
+    },
+    {
+      "detail": {
+        "down": 40,
+        "up": 40
+      },
+      "id": "physical_b_raw_android_events_present",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "physical_b_timestamps_are_android_event_time",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "physical_b_all_contacts_closed",
+      "pass": true
+    }
+  ],
+  "schema": "petit.e04.verify.v1",
+  "summary": {
+    "checks": 82,
+    "failed": 0,
+    "ok": true,
+    "passed": 82
+  }
+}

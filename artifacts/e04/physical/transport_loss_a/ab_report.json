@@ -1,0 +1,45 @@
+{
+  "android_release": "16",
+  "android_sdk": "36",
+  "backends": {},
+  "count_per_backend": 0,
+  "device": "SM-X810",
+  "durations_requested_ms": [
+    80,
+    140,
+    200,
+    300,
+    450
+  ],
+  "finished_at": "2026-12-08T18:59:10",
+  "notes": [
+    "Android durations are from MotionEvent.getEventTime() in the receiver.",
+    "Host timestamps and Android uptime are separate clock domains.",
+    "A relative_start_ms removes the minimum host/Android offset; it is not an absolute latency.",
+    "helper_to_app_down_ms is available for B only, in the Android clock domain.",
+    "sendall/transport_sent and helper_accepted are not receiver confirmation."
+  ],
+  "schema": "petit.e04.v03.ab.v1",
+  "scrcpy": {
+    "bitrate": 900000,
+    "height": 640,
+    "max_fps": 12,
+    "width": 1024
+  },
+  "serial": "masked",
+  "started_at": "2026-12-08T18:58:59",
+  "transport_loss_a": {
+    "android_duration_ms": null,
+    "contact_left_after_wait": true,
+    "control_socket_closed": true,
+    "down_status": "accepted",
+    "host_close_mono": 6414061.06087938,
+    "probe2_error": "",
+    "probe_after_loss": "rejected",
+    "probe_after_recovery": "accepted",
+    "probe_error": "",
+    "recovery": "force-stop neutral app after measurement",
+    "recovery_tap": "adb shell input tap 500 500",
+    "up_present": false
+  }
+}

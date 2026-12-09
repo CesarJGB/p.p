@@ -28,16 +28,20 @@ de referencia de MaaPetit, los modelos ONNX ni las grabaciones masivas.
    E02: grabador asíncrono, colas acotadas, presupuesto de UP y V02.
 9. [`docs/e03-estados-observables.md`](docs/e03-estados-observables.md) —
    E03: estado observable único, autorización de acciones y cierre conservador.
+10. [`docs/e04-actuador-recobrado.md`](docs/e04-actuador-recobrado.md) —
+   E04: política única de recobrado, actuador medible A/B y V03 física.
 
 ## Estado en una frase
 
 La captura y el control funcionan; la detección de peces, la picadura y el
 lanzamiento están portados. E03 fija un estado observable único y un cierre
-conservador: un regreso al HUD libre ya **no** cuenta como captura. La
-**captura automatizada verificable** sigue pendiente de E05–E08; en la fase E03
-el operador observó una captura real, conservada como evidencia manual para E07.
-El detalle está en `AUDIT.md`, `docs/04-resultados.md` y
-`docs/e03-estados-observables.md`.
+conservador: un regreso al HUD libre ya **no** cuenta como captura. E04 fija una
+única política de recobrado y selecciona el backend local Android tras medir
+A/B: error de duración p95 de 1 ms frente a 98 ms del scrcpy remoto, y
+liberación local en STOP/EOF. La **captura automatizada verificable** sigue
+pendiente de E05–E08; la captura observada en E03 se conserva como evidencia
+manual para E07. El detalle está en `AUDIT.md`, `docs/04-resultados.md`,
+`docs/e03-estados-observables.md` y `docs/e04-actuador-recobrado.md`.
 
 ## Estructura
 
@@ -117,6 +121,42 @@ PYTHONPATH=src .venv/bin/python scripts/e03_replay.py \
 `live_auto_03` cierra como `indeterminate`, con un terminal, cero capturas
 confirmadas y cero acciones sobre estados opacos. Diseño y límites en
 [`docs/e03-estados-observables.md`](docs/e03-estados-observables.md).
+
+## E04 — recobrado único y actuador medible
+
+`SemiAutoFisher` es la única política ejecutable. Separa enganche, recobrado,
+descarga de tensión, contacto liberado y pausa segura con deadlines monotónicos
+absolutos. El `ReelController` antiguo ya no ejecuta: lanza
+`ParallelRecoveryRemoved`; los prototipos de apuntado se detienen antes del
+recobrado.
+
+V03 comparó dos backends sobre una app Android neutra instrumentada:
+
+- **A, scrcpy remoto saneado:** error absoluto p95 98 ms, máximo 123 ms; no
+  libera si se pierde el socket de control.
+- **B, temporización local Android (`app_process` + helper propio):** error
+  absoluto p95 1 ms, máximo 1 ms; libera en STOP/CANCEL y EOF.
+
+**Backend seleccionado: B.** A queda deshabilitado para autonomía. Ver
+[`docs/e04-actuador-recobrado.md`](docs/e04-actuador-recobrado.md) y
+[`artifacts/e04/validation_report.md`](artifacts/e04/validation_report.md).
+
+```bash
+# Verificador E04 (offline)
+PYTHONPATH=src .venv/bin/python scripts/e04_verify.py
+
+# Regresiones E01–E03
+PYTHONPATH=src .venv/bin/python scripts/e01_verify.py
+PYTHONPATH=src .venv/bin/python scripts/e02_verify.py
+PYTHONPATH=src .venv/bin/python scripts/e03_verify.py
+
+# Construir APK neutro y helper (requiere JDK 17 + Android SDK en userspace)
+ANDROID_HOME=$HOME/tools/e04-sdk JAVA_HOME=$HOME/tools/e04-sdk/jdk \
+  ./scripts/e04_build_android.sh
+
+# Pesca semiautomática con el backend seleccionado
+PYTHONPATH=src .venv/bin/python scripts/fish_semiauto.py --mode manual
+```
 
 ## Ejecución (requiere tablet, ADB y modelos)
 

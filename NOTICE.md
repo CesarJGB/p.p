@@ -11,8 +11,9 @@ redistribuirlo o aceptar contribuciones, el titular debería elegir una licencia
 | [MaaPetit](https://github.com/architect9331/MaaPetit) | Referencia de algoritmos, modelos y plantillas | **AGPL-3.0-only** | No (clon excluido) |
 | [MaaFramework](https://github.com/MaaXYZ/MaaFramework) | Investigación / posible integración | **LGPL-3.0** | No |
 | [AzurLaneAutoScript](https://github.com/LmeSzinc/AzurLaneAutoScript) | Investigación comparativa | **GPL-3.0** | No |
-| [MaaTouch](https://github.com/MaaAssistantArknights/MaaTouch) | Referencia para timing device-side | **Apache-2.0** | No |
+| [MaaTouch](https://github.com/MaaAssistantArknights/MaaTouch) | Referencia para timing device-side; **evaluado, no incorporado** en E04 | **Apache-2.0** | No |
 | [scrcpy](https://github.com/Genymobile/scrcpy) | Servidor de captura/control | **Apache-2.0** | No (se instala aparte) |
+| E04 Android (`android/e04_*`) | App neutra y helper local, código original | Propio (sin LICENSE de proyecto) | Sí (APK/jar en `artifacts/e04/build/`) |
 | OpenCV | Visión | Apache-2.0 | vía pip |
 | ONNX Runtime | Inferencia | MIT | vía pip |
 | NumPy / SciPy | Cálculo | BSD-3-Clause | vía pip |
@@ -26,4 +27,5 @@ plantillas de MaaPetit **no se redistribuyen** en este repositorio. Consulte
 ## Privacidad
 
 Las capturas de `artifacts/` tienen el UID del juego enmascarado. No se incluyen
-credenciales, direcciones Tailscale, seriales ADB ni logs de sesión.
+credenciales, direcciones Tailscale, seriales ADB ni logs de sesión. En la
+evidencia E04 el campo `serial` se sustituyó por `masked`.

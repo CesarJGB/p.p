@@ -1,0 +1,242 @@
+{
+  "started_at": "2026-12-08T18:22:49",
+  "mode": "manual",
+  "capture": {
+    "width": 1024,
+    "height": 640,
+    "video": "VideoInfo(codec_id=1748121140, width=1024, height=640)",
+    "max_fps": 12,
+    "bitrate": 900000,
+    "session_id": "s-283a7468cd4e",
+    "geometry_id": "s-283a7468cd4e:g0",
+    "pts_identity": "verified",
+    "pts_time_base": [
+      1,
+      1000000
+    ]
+  },
+  "attempts": [
+    {
+      "schema": "petit.e03.attempt.v1",
+      "attempt_id": "a0001",
+      "started_mono": 6411887.93544,
+      "terminal": "no_bite",
+      "reason": "no_bite_observed",
+      "evidence": {
+        "positive_catch": false,
+        "positive_accredited": false,
+        "positive_source": null,
+        "escape_signal": false,
+        "line_break_signal": false,
+        "no_bite": true,
+        "cancelled": false,
+        "stopped": false,
+        "error": false,
+        "disconnected": false,
+        "result_window_open": false,
+        "result_window_frames": 0,
+        "toast_candidate": null,
+        "notes": [
+          "bite_timeout"
+        ]
+      },
+      "finished_mono": 6411929.383757,
+      "ignored_terminals": 0,
+      "n": 1,
+      "cast": true,
+      "bite": false,
+      "classification": {
+        "outcome": "no_bite",
+        "reason": "no_bite_observed",
+        "evidence": {
+          "positive_catch": false,
+          "positive_accredited": false,
+          "positive_source": null,
+          "escape_signal": false,
+          "line_break_signal": false,
+          "no_bite": true,
+          "cancelled": false,
+          "stopped": false,
+          "error": false,
+          "disconnected": false,
+          "result_window_open": false,
+          "result_window_frames": 0,
+          "toast_candidate": null,
+          "notes": [
+            "bite_timeout"
+          ]
+        }
+      },
+      "result": "no_bite",
+      "ended_at": 1796775811.034,
+      "world": {
+        "schema": "petit.e03.world.v1",
+        "state": "line_cast",
+        "actionable": true,
+        "reason": "confirmed",
+        "evidence": [
+          "cast_sent",
+          "rod_hidden"
+        ],
+        "conflicts": [],
+        "frame_id": "s-283a7468cd4e:g0:491",
+        "seq": 491,
+        "session_id": "s-283a7468cd4e",
+        "geometry_id": "s-283a7468cd4e:g0",
+        "epoch_id": "s-283a7468cd4e:e1",
+        "confirmed_frames": 165,
+        "duplicate": false,
+        "age_s": 0.015704,
+        "stream_state": "live"
+      }
+    }
+  ],
+  "totals": {
+    "attempts": 1,
+    "casts": 1,
+    "bites": 0,
+    "catches": 0,
+    "idle_returns": 0,
+    "aborts": 0,
+    "terminals": 1,
+    "escapes": 0,
+    "line_breaks": 0,
+    "no_bite": 1,
+    "cancelled": 0,
+    "indeterminate": 0,
+    "duplicate_terminals": 0,
+    "one_terminal_per_attempt": true
+  },
+  "latency": {
+    "frames": 174,
+    "gap_ms_p50": 22.4,
+    "gap_ms_p90": 733.7,
+    "gap_ms_max": 2265.3,
+    "age_above_best_ms_p50": 2.7,
+    "age_above_best_ms_p90": 9.6,
+    "recv_gap_ms": {
+      "n": 173,
+      "p50": 0.6,
+      "p90": 745.9,
+      "max": 2320.8
+    },
+    "decode_gap_ms": {
+      "n": 173,
+      "p50": 21.0,
+      "p90": 739.2,
+      "max": 2275.6
+    },
+    "consume_gap_ms": {
+      "n": 173,
+      "p50": 22.4,
+      "p90": 733.7,
+      "max": 2265.3
+    },
+    "pts_gap_ms": {
+      "n": 173,
+      "p50": 184.3,
+      "p90": 417.1,
+      "max": 668.1
+    },
+    "recv_to_decode_ms": {
+      "n": 174,
+      "p50": 7.4,
+      "p90": 40.8,
+      "max": 67.2
+    },
+    "decode_to_consume_ms": {
+      "n": 174,
+      "p50": 2.7,
+      "p90": 9.6,
+      "max": 18.4
+    },
+    "stream_gap_count": 25,
+    "stream_gap_max_ms": 2320.8,
+    "pts_identity": {
+      "verified": 174,
+      "missing": 0,
+      "ambiguous": 0,
+      "unmapped": 0,
+      "total": 174,
+      "fraction_verified": 1.0
+    },
+    "pts_resolution_us": 1,
+    "temporal_uncertainty": "PTS identity verified per frame; monotonic VPS intervals; 1 us PTS quantization; absolute device age not measured",
+    "clock_domain": {
+      "intervals": "host CLOCK_MONOTONIC",
+      "pts": "Android MediaCodec microseconds (relative per epoch)",
+      "absolute_age": "not measured"
+    }
+  },
+  "ended_at": "2026-12-08T18:23:31",
+  "duration_s": 41.6,
+  "touch_events": 0,
+  "frames_saved": 8,
+  "frames_queued": 8,
+  "diagnostics": {
+    "schema": "petit.e02.recorder.v1",
+    "frames_enabled": true,
+    "writer_started": true,
+    "writer_alive": false,
+    "writer_error": null,
+    "event_queue": {
+      "capacity": 4096,
+      "peak": 2,
+      "pressure_events": 0,
+      "enqueued": 46,
+      "written": 46,
+      "dropped": 0,
+      "critical_evicted": 0,
+      "critical_dropped": 0
+    },
+    "image_queue": {
+      "capacity_items": 48,
+      "capacity_bytes": 100663296,
+      "peak_items": 1,
+      "peak_bytes": 1966080,
+      "pressure_events": 0,
+      "enqueued": 8,
+      "saved": 8,
+      "encoded": 8,
+      "dropped": 0,
+      "failed": 0,
+      "drops_by_priority": {},
+      "dropped_samples": []
+    },
+    "ring": {
+      "stored": 78,
+      "dropped": 78,
+      "peak_bytes": 31457280
+    },
+    "overlays_drawn": 0,
+    "enqueue_to_written_ms": {
+      "n": 8,
+      "min": 2.392,
+      "p50": 2.606,
+      "p90": 5.16,
+      "max": 10.241
+    },
+    "image_write_ms": {
+      "n": 8,
+      "min": 2.081,
+      "p50": 2.319,
+      "p90": 3.861,
+      "max": 7.148
+    },
+    "event_write_ms": {
+      "n": 36,
+      "min": 0.038,
+      "p50": 0.131,
+      "p90": 0.207,
+      "max": 1.404
+    },
+    "io_errors": 0,
+    "last_error": null,
+    "flush_timeout": false,
+    "terminal_events_cached": 1,
+    "terminal_events_recovered": 0,
+    "diagnostic_incomplete_reasons": [],
+    "diagnostic_complete": true
+  },
+  "diagnostic_complete": true
+}

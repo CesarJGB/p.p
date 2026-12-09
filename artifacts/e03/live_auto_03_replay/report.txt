@@ -1,0 +1,18 @@
+E03 replay · artifacts/fishing/live_auto_03
+events: 71  sha256: 81e0b5d0b715f5a545dc188e30a4e6b7d71c0f274b863d01d68d0116176b9efe
+historical label: caught (preserved)
+terminal: indeterminate (insufficient_evidence)
+terminals: 1  confirmed: 0
+opaque actions: 0  duplicate-frame actions: 16
+checks:
+  [ok] attempt_present
+  [ok] one_terminal_per_attempt
+  [ok] single_terminal
+  [ok] confirmed_catches_zero
+  [ok] indeterminate
+  [ok] legacy_caught_not_promoted
+  [ok] no_positive_evidence
+  [ok] no_opaque_autonomous_actions
+  [ok] duplicate_frame_actions_flagged
+  [ok] run_end_consistent
+PASSED: True

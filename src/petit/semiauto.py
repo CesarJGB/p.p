@@ -37,6 +37,7 @@ Safety
 from __future__ import annotations
 
 import collections
+import re
 import time
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -46,9 +47,14 @@ from typing import Callable
 import numpy as np
 
 from .android_vision import ACTION_BTN, AndroidFishingVision, BiteHit, TOOL_BTN
+from .observable import (ActionDeclaration, ActionGate, ActionKind,
+                        AttemptLedger, AttemptOutcome, FrameRef, Observation,
+                        ObservableWorld, ResultEvidence, WorldState,
+                        classify_result)
 from .recording import (PRIORITY_OPTIONAL, PRIORITY_RED, PRIORITY_TERMINAL,
                         AsyncConsole, RunRecorder)
 from .scrcpy import ScrcpyClient
+from .state_vision import StateVision
 from .video import CaptureUnavailable, FramePacket, PTS_VERIFIED
 
 REPO = Path(__file__).resolve().parents[2]
@@ -68,6 +74,20 @@ BITE_TIMEOUT_S = 30.0
 IDLE_CONFIRM_FRAMES = 2
 CAST_LANDING_TIMEOUT_S = 8.0
 STREAM_LOST_S = 3.0
+#: E03 result window: observations after the minigame disappears.  It never
+#: creates a catch; it only bounds how long the terminal may wait for evidence.
+RESULT_WINDOW_S = 6.0
+#: Hard cap on an action declaration.  The reel policy still owns its holds;
+#: this is only the authorization window between observation and injection.
+ACTION_DEADLINE_S = 0.60
+
+
+def snapshot_is_opaque(snapshot) -> bool:
+    """A snapshot is opaque when no autonomous action may be based on it."""
+    return (snapshot is None
+            or snapshot.state in (WorldState.UNKNOWN, WorldState.TRANSITION,
+                                  WorldState.BLOCKED)
+            or not snapshot.actionable)
 
 
 class Phase(StrEnum):
@@ -276,6 +296,22 @@ class SemiAutoFisher:
             clock=clock, perf_clock=time.monotonic))
         self.outdir = Path(run_dir)
         self.lat = LatencyTracker()
+        # E03: one observable world, one action gate, one attempt ledger.
+        self.world = ObservableWorld()
+        self.action_gate = ActionGate(self.world.config)
+        self.ledger = AttemptLedger()
+        self.state_vision = StateVision()
+        self._current_attempt = None
+        self._last_world = self.world.snapshot
+        self._last_world_state = self._last_world.state
+        self._last_signals = None
+        self._last_signal_metrics = None
+        self._last_action_decision = None
+        self._casts = 0
+        self._bites = 0
+        self._idle_returns = 0
+        self._aborts = 0
+        self._world_log_mono = 0.0
         self._owns_console = log is None
         self.log = log if log is not None else AsyncConsole()
 
@@ -295,7 +331,10 @@ class SemiAutoFisher:
             "capture": None,
             "attempts": [],
             "totals": {"attempts": 0, "casts": 0, "bites": 0,
-                       "catches": 0, "idle_returns": 0, "aborts": 0},
+                       "catches": 0, "idle_returns": 0, "aborts": 0,
+                       "terminals": 0, "escapes": 0, "line_breaks": 0,
+                       "no_bite": 0, "cancelled": 0, "indeterminate": 0,
+                       "duplicate_terminals": 0},
             "latency": {},
         }
 
@@ -317,6 +356,147 @@ class SemiAutoFisher:
 
     def _stop_requested(self) -> bool:
         return self._abort or self.stop_file.exists()
+
+    # --------------------------------------------------- E03 world/action
+    def _observe(self, pkt: FramePacket | None, *, note: str = "",
+                 include_bobber: bool | None = None,
+                 include_red: bool | None = None):
+        """Reduce one frame to the single observable world state."""
+        if pkt is None:
+            return self.world.snapshot
+        if include_bobber is None:
+            include_bobber = self._phase not in (Phase.REEL, Phase.RESULT)
+        if include_red is None:
+            include_red = self._phase == Phase.REEL
+        try:
+            signals, metrics = self.state_vision.signals(
+                pkt.img, include_bobber=include_bobber,
+                include_red=include_red)
+        except Exception as exc:  # a broken adapter must not grant a state
+            self.rec.log("error", data={"error": "state_vision", "detail": str(exc)},
+                         seq=getattr(pkt, "seq", None))
+            self._last_signals = None
+            self._last_signal_metrics = None
+            return self.world.mark_unknown("state_vision_error")
+        snap = self.world.observe(Observation(
+            frame=FrameRef.from_packet(pkt), signals=signals,
+            observed_mono=self._clock(),
+            stream_state=str(getattr(pkt, "stream_state", "live"))))
+        self._last_world = snap
+        self._last_signals = signals
+        self._last_signal_metrics = metrics
+        now = self._clock()
+        if (snap.state != self._last_world_state
+                or now - self._world_log_mono >= 2.0):
+            self._last_world_state = snap.state
+            self._world_log_mono = now
+            self.rec.log("world_state", state=snap.state.value,
+                         data={"world": snap.as_dict(),
+                               "signals": signals.as_dict(),
+                               "metrics": metrics.as_dict(),
+                               "note": note},
+                         seq=getattr(pkt, "seq", None))
+        return snap
+
+    def _authorize_action(self, action: ActionKind, snapshot, *,
+                          expected: WorldState | None,
+                          max_duration_s: float,
+                          deadline_s: float = ACTION_DEADLINE_S,
+                          reason: str = "") -> bool:
+        now = self._clock()
+        declaration = ActionDeclaration.create(
+            action=action, snapshot=snapshot, now=now,
+            max_duration_s=max_duration_s, deadline_s=deadline_s,
+            expected_state=expected, reason=reason)
+        session_id = getattr(self.client, "session_id", None)
+        grabber = getattr(self.client, "grabber", None)
+        geometry = getattr(grabber, "geometry", None)
+        geometry_id = getattr(geometry, "geometry_id", None)
+        decision = self.action_gate.evaluate(
+            declaration, snapshot, now=now,
+            session_id=session_id, geometry_id=geometry_id,
+            epoch_id=getattr(snapshot, "epoch_id", None))
+        self._last_action_decision = decision
+        self.rec.log("action_decision", state=snapshot.state.value,
+                     data={"decision": decision.as_dict(),
+                           "reason": reason,
+                           "session_id": session_id,
+                           "geometry_id": geometry_id},
+                     seq=snapshot.seq)
+        if not decision.allowed:
+            self.rec.log("action_denied", state=snapshot.state.value,
+                         data={"action": action.value,
+                               "status": decision.status.value,
+                               "reason": decision.reason,
+                               "opaque": snapshot.state.value in (
+                                   WorldState.UNKNOWN.value,
+                                   WorldState.TRANSITION.value,
+                                   WorldState.BLOCKED.value)},
+                         seq=snapshot.seq)
+            self.log(f"ACCIÓN BLOQUEADA ({action.value}: {decision.reason}).")
+        return decision.allowed
+
+    def _sync_totals(self) -> None:
+        counts = self.ledger.counts()
+        self.summary["totals"].update({
+            "attempts": counts["attempts"],
+            "casts": self._casts,
+            "bites": self._bites,
+            "catches": counts["confirmed_catches"],
+            "escapes": counts["escapes"],
+            "line_breaks": counts["line_breaks"],
+            "no_bite": counts["no_bite"],
+            "cancelled": counts["cancelled"],
+            "indeterminate": counts["indeterminate"],
+            "terminals": counts["terminals"],
+            "duplicate_terminals": counts["duplicate_terminals"],
+            "idle_returns": self._idle_returns,
+            "aborts": self._aborts,
+            "one_terminal_per_attempt": counts["one_terminal_per_attempt"],
+        })
+
+    def _finalize_attempt(self, evidence: ResultEvidence, *, reason: str,
+                          cast: bool = False, bite: bool = False,
+                          extra: dict | None = None) -> dict | None:
+        """Close the current attempt exactly once and derive the counters."""
+        attempt = self._current_attempt
+        if attempt is None:
+            return None
+        classification = self.ledger.close_with(attempt, evidence,
+                                                now=self._clock())
+        self._current_attempt = None
+        self._sync_totals()
+        record = attempt.as_dict()
+        match = re.search(r"(\d+)$", attempt.attempt_id)
+        record.update({
+            "n": (int(match.group(1)) if match
+                  else len(self.summary["attempts"]) + 1),
+            "cast": bool(cast),
+            "bite": bool(bite),
+            "classification": classification.as_dict(),
+            "result": classification.outcome.value,
+            "evidence": evidence.as_dict(),
+            "ended_at": round(time.time(), 3),
+            "world": self._last_world.as_dict(),
+        })
+        if extra:
+            record.update(extra)
+        self.summary["attempts"].append(record)
+        self.rec.log("attempt_terminal", state=classification.outcome.value,
+                     data={"attempt_id": attempt.attempt_id,
+                           "outcome": classification.outcome.value,
+                           "reason": classification.reason,
+                           "evidence": evidence.as_dict(),
+                           "reason_note": reason,
+                           "counts": self.ledger.counts()},
+                     seq=self._last_world.seq)
+        if classification.outcome == AttemptOutcome.CONFIRMED_CATCH:
+            self.log("CAPTURA CONFIRMADA (evidencia positiva acreditada).")
+        else:
+            self.log(f"Intento cerrado: {classification.outcome.value} "
+                     f"({classification.reason}).")
+        self.rec.write_summary(self.summary)
+        return record
 
     def _packet(self) -> FramePacket | None:
         # Rich E01 frame: PTS is only present when the decoder proved its
@@ -347,9 +527,21 @@ class SemiAutoFisher:
         h, w = (frame.shape[:2] if frame is not None else (640, 1024))
         return ACTION_BTN[0] * w, ACTION_BTN[1] * h
 
-    def _press(self, *, reason: str = "hold") -> None:
+    def _press(self, *, reason: str = "hold",
+               expected: WorldState | None = None) -> bool:
         if self._down:
-            return
+            return True
+        snapshot = self._last_world
+        if snapshot.frame_id is None or not snapshot.actionable:
+            snapshot = self._observe(self._last_pkt, note=f"pre_press:{reason}")
+        action = (ActionKind.HOOKSET if reason.startswith("bite_hookset")
+                  else ActionKind.HOLD)
+        if not self._authorize_action(
+                action, snapshot,
+                expected=expected or WorldState.REELING,
+                max_duration_s=HEARTBEAT_HOLD_S if action == ActionKind.HOLD else 1.2,
+                reason=reason):
+            return False
         x, y = self._btn_xy()
         try:
             self.client.hold_start(x, y)
@@ -358,19 +550,31 @@ class SemiAutoFisher:
             # session or geometry.  Stop this attempt instead of retrying.
             self.rec.log("capture_invalid", state=self._phase.value,
                          data={"action": "down", "reason": reason,
-                               "error": str(exc)})
+                               "error": str(exc),
+                               "declaration": (None if self._last_action_decision
+                                               is None else
+                                               self._last_action_decision.as_dict())})
             self.log(f"ERROR: captura no accionable ({exc.reason}); parando.")
             self._abort = True
-            return
+            self._aborts += 1
+            return False
         self._down = True
         self._down_at = self._clock()
         self._down_xy = (x, y)
         self._touch_events += 1
+        if action == ActionKind.HOOKSET:
+            self.world.note_hookset()
         self.rec.log("touch", state=self._phase.value,
                      data={"action": "down", "x": round(x, 1), "y": round(y, 1),
                            "reason": reason, "seq": self._last_seq,
                            "down_mono": round(self._down_at, 6),
-                           "frame_age_rel_ms": self._age_rel_ms()})
+                           "frame_age_rel_ms": self._age_rel_ms(),
+                           "declared_state": snapshot.state.value,
+                           "frame_id": snapshot.frame_id,
+                           "action_deadline_mono": (
+                               None if self._last_action_decision is None else
+                               self._last_action_decision.declaration.deadline_mono)})
+        return True
 
     def _release(self, *, reason: str = "release",
                  scheduled_up_mono: float | None = None) -> None:
@@ -406,6 +610,8 @@ class SemiAutoFisher:
                            "scheduled_to_sent_ms": round(
                                max(0.0, sent - scheduled) * 1000.0, 3),
                            "seq": self._last_seq,
+                           "release_confirmation": "sent",
+                           "release_confirmed": False,
                            "frame_age_rel_ms": self._age_rel_ms()})
 
     def _age_rel_ms(self) -> float | None:
@@ -462,97 +668,165 @@ class SemiAutoFisher:
             "pts_time_base": list(pkt.time_base),
         }
         deadline = time.monotonic() + wait_idle_s
-        score = self.vision.tool_panel_score(pkt.img)
-        while score < self.idle_threshold and time.monotonic() < deadline:
+        snap = self._observe(pkt, note="preflight")
+        while snap.state not in (WorldState.FREE_CONFIRMED,
+                                 WorldState.ROD_EQUIPPED,
+                                 WorldState.LINE_CAST, WorldState.BITE,
+                                 WorldState.REELING) and time.monotonic() < deadline:
             if self._stop_requested():
                 return False
-            pkt = self._fresh(timeout=0.5) or pkt
-            score = self.vision.tool_panel_score(pkt.img)
-            time.sleep(0.05)
-        self.rec.log("preflight", state=self._phase.value,
-                     data={"tool_panel_score": round(score, 3),
-                           "idle": score >= self.idle_threshold,
+            nxt = self._fresh(timeout=0.5)
+            if nxt is not None:
+                pkt = nxt
+                snap = self._observe(pkt, note="preflight")
+        self.rec.log("preflight", state=snap.state.value,
+                     data={"tool_panel_score": round(
+                               self._last_signals.hud_free or 0.0, 3),
+                           "world": snap.as_dict(),
                            "frames": self.lat.frames},
                      frame=pkt.img, save=True, tag="preflight")
-        if score < self.idle_threshold:
-            self.log("AVISO: el HUD no parece estar en reposo. No haré nada hasta que lo esté.")
-            self._set_phase(Phase.ABORT, note="hud_not_idle")
-            return False
-        self.log(f"HUD en reposo (panel herramienta {score:.2f}). "
-                 f"Captura {pkt.img.shape[1]}x{pkt.img.shape[0]}.")
-        self._set_phase(Phase.IDLE)
-        return True
+        if snap.state in (WorldState.LINE_CAST, WorldState.BITE,
+                          WorldState.REELING):
+            # The operator may have cast before the program attached.  Adopt
+            # the observed state instead of waiting for a transition that
+            # already happened.  No action is injected here.
+            self.log(f"Estado observado: {snap.state.value}. No toco nada; "
+                     f"espero la picada/recobrado.")
+            self._set_phase(Phase.WAIT_BITE, note="preflight_adopted")
+            return True
+        if snap.state in (WorldState.FREE_CONFIRMED, WorldState.ROD_EQUIPPED):
+            self.log(f"Mundo confirmado ({snap.state.value}, "
+                     f"{(self._last_signals.hud_free if self._last_signals else 0):.2f}). "
+                     f"Captura {pkt.img.shape[1]}x{pkt.img.shape[0]}.")
+            self._set_phase(Phase.IDLE)
+            return True
+        self.log("AVISO: el estado del mundo no es accionable. No haré nada.")
+        self.rec.log("abort", data={"reason": "preflight_not_actionable",
+                                    "world": snap.as_dict()})
+        self._set_phase(Phase.ABORT, note="preflight_not_actionable")
+        return False
 
     # ------------------------------------------------------------- cast wait
     def _wait_manual_cast(self) -> FramePacket | None:
-        """Block until the player's cast hides the tool badge."""
+        """Block until the observable world shows a cast line or a bite."""
         self.log("LISTO. En la tablet: posiciónate, apunta y lanza la caña.")
-        self.log("No toques la pantalla después de soltar: la picada y el recobrado son automáticos.")
-        last_note = time.monotonic()
-        idle_streak = 0
+        self.log("No toques la pantalla después de soltar.")
+        if self._last_world.state in (WorldState.LINE_CAST, WorldState.BITE,
+                                      WorldState.REELING):
+            self._set_phase(Phase.CASTING, note="adopted_cast")
+            self.rec.log("cast_detected", state=Phase.CASTING.value,
+                         data={"source": "adopted",
+                               "world": self._last_world.as_dict()},
+                         seq=self._last_world.seq)
+            self.log(f"Línea ya observada ({self._last_world.state.value}).")
+            return self._last_pkt
+        rod_since: float | None = None
         while not self._stop_requested():
             pkt = self._fresh(timeout=0.5)
             if pkt is None:
                 continue
-            idle = self._is_idle(pkt.img)
+            snap = self._observe(pkt, note="manual_wait")
             self.rec.push_ring(pkt.img, pkt.seq)
-            if idle:
-                idle_streak += 1
-                continue
-            idle_streak = 0
-            self._set_phase(Phase.CASTING, note="manual_cast")
-            self._save(pkt.img, "cast_manual")
-            self.rec.log("cast_detected", state=Phase.CASTING.value,
-                         data={"source": "manual", "tool_panel":
-                               round(self.vision.tool_panel_score(pkt.img), 3)},
-                         seq=pkt.seq)
-            self.log("Lanzamiento detectado (el panel de herramienta se ocultó).")
-            return pkt
+            if snap.state in (WorldState.LINE_CAST, WorldState.BITE,
+                              WorldState.REELING):
+                self._set_phase(Phase.CASTING, note="manual_cast")
+                self._save(pkt.img, "cast_manual")
+                self.rec.log("cast_detected", state=Phase.CASTING.value,
+                             data={"source": "manual",
+                                   "world": snap.as_dict()},
+                             seq=pkt.seq)
+                self.log(f"Lanzamiento observado ({snap.state.value}).")
+                return pkt
+            # Manual mode: the player may cast before this process attaches,
+            # or the small/white float may evade the detector.  A sustained
+            # rod-equipped state with the badge hidden is adopted as a
+            # *provisional* line, only to start watching for a bite.  It does
+            # not authorize cast/retract/recast; the hookset still requires a
+            # positive bite signal.
+            if snap.state == WorldState.ROD_EQUIPPED:
+                if rod_since is None:
+                    rod_since = time.monotonic()
+                elif time.monotonic() - rod_since >= 2.0:
+                    self.world.note_cast_sent()
+                    self._set_phase(Phase.CASTING, note="manual_adopt")
+                    self.rec.log("cast_detected", state=Phase.CASTING.value,
+                                 data={"source": "manual_adopt",
+                                       "reason": "sustained_rod_no_free",
+                                       "world": snap.as_dict()},
+                                 seq=pkt.seq)
+                    self.log("Línea adoptada en modo manual (sin señal de "
+                             "flotador); vigilo la picadura.")
+                    return pkt
+            else:
+                rod_since = None
         return None
 
     def _auto_cast(self) -> FramePacket | None:
         pkt = self._fresh(timeout=1.0) or self._last_pkt
         if pkt is None:
             return None
+        snap = self._observe(pkt, note="auto_cast_pre")
+        if snap.state not in (WorldState.FREE_CONFIRMED, WorldState.ROD_EQUIPPED):
+            self.rec.log("abort", data={"reason": "auto_cast_not_ready",
+                                        "world": snap.as_dict()})
+            self.log(f"No lanzo: estado {snap.state.value} no habilitado.")
+            return None
         self._set_phase(Phase.CASTING, note="auto_cast")
         x, y = self._btn_xy(pkt.img)
         self._save(pkt.img, "cast_before")
         self.rec.log("cast_start", state=Phase.CASTING.value,
-                     data={"source": "auto", "x": round(x, 1), "y": round(y, 1)})
-        self._press(reason="auto_cast")
+                     data={"source": "auto", "x": round(x, 1),
+                           "y": round(y, 1), "world": snap.as_dict()})
+        if not self._press(reason="auto_cast", expected=WorldState.LINE_CAST):
+            return None
         self._sleep_release(self.cast_hold_s)
         self._release(reason="auto_cast")
+        self.world.note_cast_sent()
         self.log(f"Lanzamiento automático (hold {self.cast_hold_s:.2f}s).")
         return self._fresh(timeout=0.6) or pkt
 
     def _wait_landing(self, cast_pkt: FramePacket) -> tuple[float, float, float] | None:
-        """Wait for the float; tolerate a miss but require the line to stay cast."""
+        """Wait for the line to settle; the world state decides, not a timer."""
         deadline = time.monotonic() + CAST_LANDING_TIMEOUT_S
         self._set_phase(Phase.CASTING, note="wait_landing")
         idle_streak = 0
+        bobber = None
         while time.monotonic() < deadline and not self._stop_requested():
             pkt = self._fresh(timeout=0.4)
             if pkt is None:
                 continue
-            bob = self.vision.detect_bobber(pkt.img)
-            if bob is not None:
+            snap = self._observe(pkt, note="wait_landing")
+            if snap.state in (WorldState.BITE, WorldState.REELING):
+                self._set_phase(Phase.WAIT_BITE, note="bite_before_landing")
+                self.rec.log("bobber", state=Phase.WAIT_BITE.value,
+                             data={"found": False, "bite_first": True,
+                                   "world": snap.as_dict()}, seq=pkt.seq)
+                return bobber
+            detected = self.vision.detect_bobber(pkt.img)
+            if detected is not None and detected[0] > 0.15 * pkt.img.shape[1]:
+                bobber = detected
                 self._set_phase(Phase.WAIT_BITE, note="bobber_found")
                 self.rec.log("bobber", state=Phase.WAIT_BITE.value,
-                             data={"x": round(bob[0], 1), "y": round(bob[1], 1),
-                                   "area": round(bob[2], 1)},
+                             data={"x": round(bobber[0], 1),
+                                   "y": round(bobber[1], 1),
+                                   "area": round(bobber[2], 1),
+                                   "world": snap.as_dict()},
                              seq=pkt.seq)
                 self._save(pkt.img, "cast_landed", priority=PRIORITY_OPTIONAL,
-                           overlay={"bobber": bob, "text": "cast landed"})
-                self.log(f"Flotador en ({bob[0]:.0f}, {bob[1]:.0f}). Esperando picada.")
-                return bob
-            if self._is_idle(pkt.img):
+                           overlay={"bobber": bobber, "text": "cast landed"})
+                self.log(f"Flotador en ({bobber[0]:.0f}, {bobber[1]:.0f}). "
+                         f"Esperando picada.")
+                return bobber
+            if snap.state == WorldState.FREE_CONFIRMED:
                 idle_streak += 1
                 if idle_streak >= IDLE_CONFIRM_FRAMES:
+                    self._idle_returns += 1
                     self._set_phase(Phase.IDLE, note="cast_cancelled")
                     self.rec.log("cast_cancelled", state=Phase.IDLE.value,
-                                 data={"reason": "idle_returned_before_bobber"},
+                                 data={"reason": "world_free_before_bobber",
+                                       "world": snap.as_dict()},
                                  seq=pkt.seq)
-                    self.log("El lanzamiento se canceló (volvió el HUD).")
+                    self.log("El lanzamiento se canceló (mundo libre confirmado).")
                     return None
             else:
                 idle_streak = 0
@@ -562,7 +836,7 @@ class SemiAutoFisher:
             self._save(last.img, "landing_miss")
         self.rec.log("warn", state=Phase.WAIT_BITE.value,
                      data={"warning": "bobber_not_found"})
-        self.log("No vi el flotador; sigo vigilando la picadura por si el color falló.")
+        self.log("No vi el flotador; sigo vigilando la picadura por la señal de estado.")
         return None
 
     # ------------------------------------------------------------- bite wait
@@ -579,13 +853,16 @@ class SemiAutoFisher:
                 continue
             frames += 1
             self.rec.push_ring(pkt.img, pkt.seq)
-            if self._is_idle(pkt.img):
+            snap = self._observe(pkt, note="wait_bite")
+            if snap.state == WorldState.FREE_CONFIRMED:
                 idle_streak += 1
                 if idle_streak >= IDLE_CONFIRM_FRAMES and time.monotonic() - started >= 1.0:
+                    self._idle_returns += 1
                     self.rec.log("cast_cancelled", state=Phase.IDLE.value,
-                                 data={"reason": "idle_returned_while_waiting"},
+                                 data={"reason": "world_free_while_waiting",
+                                       "world": snap.as_dict()},
                                  seq=pkt.seq)
-                    self.log("La línea volvió al estado de reposo antes de la picadura.")
+                    self.log("La línea volvió a mundo libre antes de la picadura.")
                     return None
             else:
                 idle_streak = 0
@@ -595,6 +872,17 @@ class SemiAutoFisher:
             detect_end = time.monotonic()
             detect_ms = (detect_end - t0) * 1000.0
             best_ms = max(best_ms, detect_ms)
+            source = "bite_icon"
+            if hit is None and snap.state in (WorldState.BITE, WorldState.REELING):
+                # E03 state cue: the action button turns gold / the reel icon
+                # changes.  This is not a new E05 threshold; it only lets the
+                # observable state drive the same hookset path when the
+                # golden-hook template is unavailable on this device.
+                hit = BiteHit(cx=0, cy=0, cc=1.0, sq=1.0, scale=0.0)
+                source = ("action_glow" if snap.state == WorldState.BITE
+                          else "reel_observed")
+                detect_end = time.monotonic()
+                detect_ms = 0.0
             if hit is not None:
                 # 1. The semantic intent is timestamped and queued *before*
                 #    any optional image work.  The writer cannot move this
@@ -602,6 +890,8 @@ class SemiAutoFisher:
                 self.rec.log("bite", state=Phase.REEL.value,
                              data={"cc": round(hit.cc, 3), "sq": round(hit.sq, 3),
                                    "scale": hit.scale, "x": hit.cx, "y": hit.cy,
+                                   "source": source,
+                                   "world": snap.as_dict(),
                                    "frames_waited": frames,
                                    "wait_s": round(time.monotonic() - started, 2),
                                    "detect_ms": round(detect_ms, 3),
@@ -639,7 +929,10 @@ class SemiAutoFisher:
         self._set_phase(Phase.REEL)
         t0 = time.monotonic()
         deadline = t0 + self.reel_timeout_s
-        self._press(reason="bite_hookset")
+        self.world.set_reel_context(True)
+        if not self._press(reason="bite_hookset", expected=WorldState.REELING):
+            self.world.set_reel_context(False)
+            return ReelResult(outcome="action_denied", notes=["hookset_denied"])
 
         last_seq = -1
         last_rx = t0
@@ -680,22 +973,45 @@ class SemiAutoFisher:
                                      data={"gap_s": round(gap_s, 2)},
                                      seq=pkt.seq)
 
-                    # -- end of reel: idle HUD back (MaaPetit priority 2)
+                    # -- end of minigame: the observable world returns to
+                    #    free.  This is NOT a catch: the result window and
+                    #    E07 evidence decide the terminal.
+                    snap = self._observe(pkt, note="reel")
+                    free_evidence = any(
+                        str(e).startswith("hud_free") for e in snap.evidence)
                     if elapsed >= 0.80:
-                        if self._is_idle(img):
+                        if snap.state == WorldState.FREE_CONFIRMED:
                             idle_streak += 1
                             if idle_streak >= IDLE_CONFIRM_FRAMES:
-                                outcome = "caught"
+                                self._idle_returns += 1
+                                outcome = "minigame_ended"
                                 break
+                        elif (snap.state == WorldState.TRANSITION
+                              and free_evidence):
+                            # The minigame disappeared and the free HUD is
+                            # already visible; the second unique frame only
+                            # confirms it.  Release now: this is a transition,
+                            # never a catch.
+                            self._idle_returns += 1
+                            outcome = "minigame_ended"
+                            break
                         else:
                             idle_streak = 0
+                    if snap.state in (WorldState.UNKNOWN, WorldState.BLOCKED):
+                        # Unknown/blocked: never rehold or retract blind.
+                        notes.append(f"world_opaque:{snap.reason}")
+                        outcome = "state_unknown"
+                        break
 
                     # -- hookset protection: ignore early red clutter
                     if elapsed >= INITIAL_LIFT_HOLD_S:
-                        t_red0 = time.monotonic()
-                        red = self.vision.detect_red_line(img)
+                        # The red segment was already computed by _observe for
+                        # this frame; do not run the same detector twice.
+                        metrics = self._last_signal_metrics
+                        red = (None if metrics is None
+                               else metrics.red_segment)
                         t_red_end = time.monotonic()
-                        red_detect_ms = (t_red_end - t_red0) * 1000.0
+                        red_detect_ms = 0.0
                         if red is not None:
                             red_clear = 0
                             if not red_active:
@@ -740,15 +1056,29 @@ class SemiAutoFisher:
                                   scheduled_up_mono=red_release_due)
                     releases += 1
                     self._sleep_release(RED_RELEASE_S)
-                    # Never re-press if the last known frame shows idle.
-                    probe = self._packet()
-                    if probe is not None and self._is_idle(probe.img):
-                        outcome = "caught"
-                        break
+                    # Never re-press based on the frame that triggered the
+                    # release: require a newer frame and a free world.
+                    probe = self._fresh(timeout=0.15)
+                    if probe is not None:
+                        psnap = self._observe(probe, note="red_release_probe")
+                        if psnap.state == WorldState.FREE_CONFIRMED or any(
+                                str(e).startswith("hud_free")
+                                for e in psnap.evidence):
+                            self._idle_returns += 1
+                            outcome = "minigame_ended"
+                            break
+                        if psnap.state in (WorldState.UNKNOWN,
+                                           WorldState.BLOCKED):
+                            notes.append(f"world_opaque_after_red:{psnap.reason}")
+                            outcome = "state_unknown"
+                            break
                     if self._stop_requested():
                         outcome = "stopped"
                         break
-                    self._press(reason="red_rehold")
+                    if not self._press(reason="red_rehold", expected=WorldState.REELING):
+                        outcome = "action_denied"
+                        notes.append("red_rehold_denied")
+                        break
                     holds += 1
                     red_release_due = None
                     continue
@@ -775,20 +1105,38 @@ class SemiAutoFisher:
                                       scheduled_up_mono=self._down_at + HEARTBEAT_HOLD_S)
                         releases += 1
                         self._sleep_release(HEARTBEAT_RELEASE_S)
-                        probe = self._packet()
-                        if probe is not None and self._is_idle(probe.img):
-                            outcome = "caught"
-                            break
+                        probe = self._fresh(timeout=0.15)
+                        if probe is not None:
+                            psnap = self._observe(probe, note="heartbeat_probe")
+                            if psnap.state == WorldState.FREE_CONFIRMED or any(
+                                    str(e).startswith("hud_free")
+                                    for e in psnap.evidence):
+                                self._idle_returns += 1
+                                outcome = "minigame_ended"
+                                break
+                            if psnap.state in (WorldState.UNKNOWN,
+                                               WorldState.BLOCKED):
+                                notes.append(f"world_opaque_after_hold:{psnap.reason}")
+                                outcome = "state_unknown"
+                                break
                         if self._stop_requested():
                             outcome = "stopped"
                             break
-                        self._press(reason="heartbeat_rehold")
+                        if not self._press(reason="heartbeat_rehold",
+                                           expected=WorldState.REELING):
+                            outcome = "action_denied"
+                            notes.append("heartbeat_rehold_denied")
+                            break
                         holds += 1
                         continue
                 elif not paused_no_frames:
                     # Should only happen transiently; re-arm the hold.
-                    self._press(reason="rehold")
-                    holds += 1
+                    if self._press(reason="rehold", expected=WorldState.REELING):
+                        holds += 1
+                    else:
+                        outcome = "action_denied"
+                        notes.append("rehold_denied")
+                        break
 
                 time.sleep(0.008)
 
@@ -804,36 +1152,76 @@ class SemiAutoFisher:
                               final_idle=final_idle, toast_score=toast, notes=notes)
         finally:
             self._release(reason="reel_end")
+            self.world.set_reel_context(False)
+            self.world.begin_transition("reel_end")
 
     # ------------------------------------------------------------- result
-    def _result(self, reel: ReelResult) -> dict:
+    def _result(self, reel: ReelResult) -> tuple[dict, ResultEvidence]:
+        """Open the result-observation window and classify conservatively.
+
+        The idle HUD, the disappearance of the minigame and a generic toast are
+        **not** capture evidence.  E03 records them as candidates; only E07 can
+        accredit the positive.  Therefore every normal return here closes as
+        ``indeterminate`` unless a class-specific signal exists.
+        """
         self._set_phase(Phase.RESULT, note=reel.outcome)
-        deadline = time.monotonic() + 10.0
+        deadline = time.monotonic() + RESULT_WINDOW_S
         idle_streak = 0
+        unique_frames = 0
+        last_seq = -1
         last_pkt = self._last_pkt
+        max_toast = 0.0
+        window_worlds: list[dict] = []
         while time.monotonic() < deadline and not self._stop_requested():
-            pkt = self._fresh(timeout=0.5)
+            pkt = self._fresh(timeout=0.4)
             if pkt is None:
                 continue
+            if pkt.seq != last_seq:
+                last_seq = pkt.seq
+                unique_frames += 1
             last_pkt = pkt
-            if self._is_idle(pkt.img):
+            snap = self._observe(pkt, note="result_window")
+            if len(window_worlds) < 16:
+                window_worlds.append(snap.as_dict())
+            score = float(self.vision.score_catch_toast(pkt.img))
+            max_toast = max(max_toast, score)
+            if snap.state == WorldState.FREE_CONFIRMED:
                 idle_streak += 1
                 if idle_streak >= IDLE_CONFIRM_FRAMES:
                     break
             else:
                 idle_streak = 0
+
         idle = last_pkt is not None and self._is_idle(last_pkt.img)
         toast = float(self.vision.score_catch_toast(last_pkt.img)) if last_pkt is not None else 0.0
-        evidence = "none"
-        if reel.outcome == "caught" and idle:
-            evidence = "idle_hud"
-        if toast >= 60.0:
-            evidence = "catch_toast" if evidence == "none" else evidence + "+catch_toast"
+        max_toast = max(max_toast, toast)
+
+        evidence = ResultEvidence(
+            positive_catch=False,          # E03 has no accredited positive
+            positive_accredited=False,     # E07 owns this switch
+            positive_source=None,
+            escape_signal=False,
+            line_break_signal=False,
+            no_bite=False,
+            cancelled=False,
+            stopped=(reel.outcome == "stopped"),
+            error=(reel.outcome in ("action_denied", "state_unknown")),
+            disconnected=(reel.outcome == "stream_lost"),
+            result_window_open=True,
+            result_window_frames=unique_frames,
+            toast_candidate=max_toast,
+            notes=tuple(reel.notes),
+        )
+        classification = classify_result(evidence)
         res = {
-            "outcome": reel.outcome,
+            "outcome": classification.outcome.value,
+            "legacy_outcome": reel.outcome,
+            "reason": classification.reason,
             "idle": idle,
             "toast_score": round(toast, 1),
-            "evidence": evidence,
+            "toast_candidate": round(max_toast, 1),
+            "evidence": ("none" if classification.outcome
+                         != AttemptOutcome.CONFIRMED_CATCH else "e07_positive"),
             "red_events": reel.red_events,
             "frames": reel.frames,
             "elapsed_s": round(reel.elapsed_s, 2),
@@ -841,76 +1229,126 @@ class SemiAutoFisher:
             "holds": reel.holds,
             "releases": reel.releases,
             "blind_releases": reel.blind_releases,
+            "result_window_frames": unique_frames,
+            "world_window": window_worlds,
+            "classification": classification.as_dict(),
         }
         self.rec.log("reel_result", state=Phase.RESULT.value, data=res,
                      seq=self._last_seq)
         if last_pkt is not None:
-            self._save(last_pkt.img, f"result_{reel.outcome}",
+            self._save(last_pkt.img, f"result_{classification.outcome.value}",
                        priority=PRIORITY_TERMINAL,
-                       overlay={"text": f"result {reel.outcome}"})
-        self.log(f"Resultado: {reel.outcome} (idle={idle}, toast={toast:.0f}, "
+                       overlay={"text": f"result {classification.outcome.value}"})
+        self.log(f"Resultado: {classification.outcome.value} "
+                 f"({classification.reason}; idle={idle}, toast={max_toast:.0f}, "
                  f"rojo={reel.red_events}, {reel.elapsed_s:.1f}s).")
-        return res
+        return res, evidence
 
     # ------------------------------------------------------------- attempt
     def attempt(self) -> dict:
-        self.summary["totals"]["attempts"] += 1
-        attempt: dict = {"n": self.summary["totals"]["attempts"],
-                         "started_at": round(time.time(), 3)}
+        """Run one attempt and close it with exactly one terminal result."""
         self._set_phase(Phase.IDLE)
-        cast_pkt = self._auto_cast() if self.mode == "auto" else self._wait_manual_cast()
-        if cast_pkt is None:
-            attempt.update({"result": "stopped_before_cast"})
-            return attempt
-        self.summary["totals"]["casts"] += 1
+        record = self.ledger.start()
+        self._current_attempt = record
+        self._sync_totals()
+        cast_done = False
+        bite_done = False
+        try:
+            cast_pkt = (self._auto_cast() if self.mode == "auto"
+                        else self._wait_manual_cast())
+            if cast_pkt is None:
+                stopped = self._stop_requested()
+                evidence = ResultEvidence(
+                    cancelled=not stopped, stopped=stopped,
+                    result_window_frames=0,
+                    notes=("no_cast",))
+                return self._finalize_attempt(
+                    evidence, reason="no_cast", cast=False, bite=False) or {}
+            cast_done = True
+            self._casts += 1
+            self._sync_totals()
 
-        bobber = self._wait_landing(cast_pkt)
-        if self._stop_requested():
-            attempt.update({"result": "stopped"})
-            return attempt
-        if bobber is None and self._phase == Phase.IDLE:
-            attempt.update({"result": "cast_cancelled"})
-            return attempt
+            bobber = self._wait_landing(cast_pkt)
+            if self._stop_requested():
+                return self._finalize_attempt(
+                    ResultEvidence(stopped=True, result_window_frames=0,
+                                   notes=("stop_after_cast",)),
+                    reason="stop_after_cast", cast=cast_done) or {}
+            if bobber is None and self._phase == Phase.IDLE:
+                return self._finalize_attempt(
+                    ResultEvidence(cancelled=True, result_window_frames=0,
+                                   notes=("cast_cancelled",)),
+                    reason="cast_cancelled", cast=cast_done) or {}
 
-        self._set_phase(Phase.WAIT_BITE)
-        bite = self._wait_bite(bobber)
-        if bite is None:
-            attempt.update({"result": "bite_timeout" if not self._stop_requested() else "stopped",
-                            "bobber": None if bobber is None else
-                            [round(bobber[0]), round(bobber[1])]})
-            return attempt
-        self.summary["totals"]["bites"] += 1
+            self._set_phase(Phase.WAIT_BITE)
+            bite = self._wait_bite(bobber)
+            if bite is None:
+                if self._stop_requested():
+                    return self._finalize_attempt(
+                        ResultEvidence(stopped=True, result_window_frames=0,
+                                       notes=("stop_waiting_bite",)),
+                        reason="stop_waiting_bite", cast=cast_done) or {}
+                return self._finalize_attempt(
+                    ResultEvidence(no_bite=True, result_window_frames=0,
+                                   notes=("bite_timeout",)),
+                    reason="bite_timeout", cast=cast_done) or {}
+            bite_done = True
+            self._bites += 1
+            self._sync_totals()
 
-        reel = self._reel()
-        attempt.update({"result": reel.outcome, "reel": {
-            "outcome": reel.outcome, "red_events": reel.red_events,
-            "frames": reel.frames, "elapsed_s": round(reel.elapsed_s, 2),
-            "max_hold_ms": round(reel.max_hold_s * 1000, 1),
-            "holds": reel.holds, "releases": reel.releases,
-            "blind_releases": reel.blind_releases}})
-        result = self._result(reel)
-        attempt["outcome"] = result
-        if result["evidence"] in ("idle_hud", "catch_toast", "idle_hud+catch_toast"):
-            self.summary["totals"]["catches"] += 1
-            self.log("CAPTURA CONFIRMADA (evidencia: HUD/tostada).")
-        else:
-            self.summary["totals"]["idle_returns"] += 1
-        attempt["ended_at"] = round(time.time(), 3)
-        self.summary["attempts"].append(attempt)
-        self.summary["latency"] = self.lat.stats()
-        self.rec.write_summary(self.summary)
-        return attempt
+            reel = self._reel()
+            reel_info = {
+                "outcome": reel.outcome,
+                "red_events": reel.red_events,
+                "frames": reel.frames,
+                "elapsed_s": round(reel.elapsed_s, 2),
+                "max_hold_ms": round(reel.max_hold_s * 1000, 1),
+                "holds": reel.holds,
+                "releases": reel.releases,
+                "blind_releases": reel.blind_releases,
+                "notes": list(reel.notes),
+            }
+            if reel.outcome in ("stopped", "stream_lost", "action_denied",
+                                "state_unknown"):
+                evidence = ResultEvidence(
+                    stopped=(reel.outcome == "stopped"),
+                    error=(reel.outcome in ("action_denied", "state_unknown")),
+                    disconnected=(reel.outcome == "stream_lost"),
+                    result_window_frames=0,
+                    notes=tuple(reel.notes + [f"reel:{reel.outcome}"]))
+                return self._finalize_attempt(
+                    evidence, reason=f"reel_{reel.outcome}", cast=cast_done,
+                    bite=bite_done, extra={"reel": reel_info}) or {}
+
+            result, evidence = self._result(reel)
+            return self._finalize_attempt(
+                evidence, reason=f"reel_{reel.outcome}", cast=cast_done,
+                bite=bite_done,
+                extra={"reel": reel_info, "outcome": result}) or {}
+        except Exception as exc:  # an exception is still one terminal
+            self._aborts += 1
+            self.rec.log("error", state=self._phase.value,
+                         data={"error": "attempt_exception",
+                               "detail": str(exc)})
+            attempt = self._finalize_attempt(
+                ResultEvidence(error=True, result_window_frames=0,
+                               notes=("attempt_exception",)),
+                reason="attempt_exception", cast=cast_done, bite=bite_done)
+            if attempt is None:
+                raise
+            return attempt
 
     # ------------------------------------------------------------- run
     def _wait_idle_state(self, *, timeout_s: float = 120.0) -> bool:
-        """Wait until the tool badge is back (line retracted / catch closed)."""
+        """Wait until the observable world is free (line retracted)."""
         deadline = time.monotonic() + timeout_s
         streak = 0
         while time.monotonic() < deadline and not self._stop_requested():
             pkt = self._fresh(timeout=0.5)
             if pkt is None:
                 continue
-            if self._is_idle(pkt.img):
+            snap = self._observe(pkt, note="wait_free")
+            if snap.state == WorldState.FREE_CONFIRMED:
                 streak += 1
                 if streak >= IDLE_CONFIRM_FRAMES:
                     return True
@@ -932,13 +1370,25 @@ class SemiAutoFisher:
         pkt = self._fresh(timeout=0.5) or self._last_pkt
         if pkt is None:
             return False
+        snap = self._observe(pkt, note="auto_retract")
+        if snapshot_is_opaque(snap):
+            self.rec.log("action_denied", state=snap.state.value,
+                         data={"action": "retract", "reason": snap.reason})
+            self.log("No retraigo sobre un estado opaco.")
+            return False
+        if not self._authorize_action(
+                ActionKind.RETRACT, snap, expected=WorldState.FREE_CONFIRMED,
+                max_duration_s=0.08, reason="auto_retract"):
+            return False
         x, y = self._btn_xy(pkt.img)
         self.rec.log("retract", state=self._phase.value,
-                     data={"x": round(x, 1), "y": round(y, 1)})
+                     data={"x": round(x, 1), "y": round(y, 1),
+                           "world": snap.as_dict()})
         self.client.tap(x, y, hold_s=0.08)
         self._touch_events += 1
         ok = self._wait_idle_state(timeout_s=4.0)
-        self.rec.log("retract_result", data={"idle": ok})
+        self.rec.log("retract_result", data={"idle": ok,
+                                             "confirmed_by": "release_sent"})
         return ok
 
     def run(self, *, max_attempts: int = 1, once: bool = True) -> dict:
@@ -977,6 +1427,12 @@ class SemiAutoFisher:
         finally:
             # Contract: the contact is released before any diagnostic flush.
             self._release(reason="shutdown")
+            if self._current_attempt is not None:
+                # STOP / Ctrl-C / an exception must not leave an open attempt.
+                self._finalize_attempt(
+                    ResultEvidence(stopped=True, result_window_frames=0,
+                                   notes=("run_shutdown",)),
+                    reason="run_shutdown")
             self.summary["ended_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
             self.summary["duration_s"] = round(time.time() - self._started_at, 1)
             self.summary["touch_events"] = self._touch_events

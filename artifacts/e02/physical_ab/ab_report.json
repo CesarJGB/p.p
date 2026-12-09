@@ -1,0 +1,487 @@
+{
+  "checks": {
+    "ab_diagnostics_complete": true,
+    "ab_enqueue_to_written_bounded": true,
+    "ab_no_record_keeps_events": true,
+    "ab_no_record_zero_image_work": true,
+    "ab_producer_not_blocked": true,
+    "ab_record_produced_frames": true,
+    "ab_release_before_flush": true,
+    "ba_diagnostics_complete": true,
+    "ba_enqueue_to_written_bounded": true,
+    "ba_no_record_keeps_events": true,
+    "ba_no_record_zero_image_work": true,
+    "ba_producer_not_blocked": true,
+    "ba_record_produced_frames": true,
+    "ba_release_before_flush": true,
+    "no_consistent_recording_penalty": true
+  },
+  "clock_domain": "host CLOCK_MONOTONIC; Android effective DOWN/UP not measured",
+  "combined_delta": {
+    "close_ms": [
+      13.627,
+      8.565
+    ],
+    "frame_gap_p90_ms": [
+      147.179,
+      3.085
+    ],
+    "producer_p90_ms": [
+      0.046,
+      0.052
+    ]
+  },
+  "note": "The transport call proves the UP was sent, not that Android delivered it. Receiver-side measurement belongs to E04/V03. The two orders separate diagnostic cost from link drift.",
+  "pairs": {
+    "AB": {
+      "A_recorded": {
+        "close_ms": 14.693,
+        "diagnostics": {},
+        "enqueue_to_written_ms": {
+          "max": 25.239,
+          "n": 107,
+          "p50": 2.3,
+          "p90": 4.61
+        },
+        "event_write_ms": {
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "events": 218,
+        "frame_gap_ms": {
+          "max": 433.68,
+          "n": 93,
+          "p50": 159.461,
+          "p90": 329.501
+        },
+        "frames_dir_exists": true,
+        "frames_enabled": true,
+        "frames_saved": 107,
+        "image_write_ms": {
+          "max": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "producer_call_ms": {
+          "max": 0.216,
+          "n": 200,
+          "p50": 0.036,
+          "p90": 0.102
+        },
+        "release_before_flush": true,
+        "release_confirmation": "sent",
+        "stats": {
+          "diagnostic_complete": true,
+          "diagnostic_incomplete_reasons": [],
+          "enqueue_to_written_ms": {
+            "max": 25.239,
+            "min": 1.669,
+            "n": 107,
+            "p50": 2.3,
+            "p90": 4.636
+          },
+          "event_queue": {
+            "capacity": 4096,
+            "critical_dropped": 0,
+            "critical_evicted": 0,
+            "dropped": 0,
+            "enqueued": 217,
+            "peak": 2,
+            "pressure_events": 0,
+            "written": 218
+          },
+          "event_write_ms": {
+            "max": 2.401,
+            "min": 0.022,
+            "n": 200,
+            "p50": 0.05,
+            "p90": 0.104
+          },
+          "flush_timeout": false,
+          "frames_enabled": true,
+          "image_queue": {
+            "capacity_bytes": 100663296,
+            "capacity_items": 48,
+            "dropped": 0,
+            "dropped_samples": [],
+            "drops_by_priority": {},
+            "encoded": 107,
+            "enqueued": 107,
+            "failed": 0,
+            "peak_bytes": 3932160,
+            "peak_items": 2,
+            "pressure_events": 0,
+            "saved": 107
+          },
+          "image_write_ms": {
+            "max": 23.268,
+            "min": 1.57,
+            "n": 107,
+            "p50": 2.062,
+            "p90": 2.523
+          },
+          "io_errors": 0,
+          "last_error": null,
+          "overlays_drawn": 0,
+          "ring": {
+            "dropped": 46,
+            "peak_bytes": 31457280,
+            "stored": 46
+          },
+          "schema": "petit.e02.recorder.v1",
+          "terminal_events_cached": 2,
+          "terminal_events_recovered": 0,
+          "writer_alive": false,
+          "writer_error": null,
+          "writer_started": true
+        },
+        "tap_call_ms": 80.708
+      },
+      "B_no_record": {
+        "close_ms": 1.066,
+        "diagnostics": {},
+        "enqueue_to_written_ms": {
+          "max": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_write_ms": {
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "events": 115,
+        "frame_gap_ms": {
+          "max": 265.656,
+          "n": 97,
+          "p50": 165.891,
+          "p90": 182.322
+        },
+        "frames_dir_exists": false,
+        "frames_enabled": false,
+        "frames_saved": 0,
+        "image_write_ms": {
+          "max": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "producer_call_ms": {
+          "max": 0.095,
+          "n": 208,
+          "p50": 0.009,
+          "p90": 0.056
+        },
+        "release_before_flush": true,
+        "release_confirmation": "sent",
+        "stats": {
+          "diagnostic_complete": true,
+          "diagnostic_incomplete_reasons": [],
+          "enqueue_to_written_ms": {
+            "max": null,
+            "min": null,
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "event_queue": {
+            "capacity": 4096,
+            "critical_dropped": 0,
+            "critical_evicted": 0,
+            "dropped": 0,
+            "enqueued": 114,
+            "peak": 2,
+            "pressure_events": 0,
+            "written": 115
+          },
+          "event_write_ms": {
+            "max": 0.207,
+            "min": 0.037,
+            "n": 100,
+            "p50": 0.076,
+            "p90": 0.113
+          },
+          "flush_timeout": false,
+          "frames_enabled": false,
+          "image_queue": {
+            "capacity_bytes": 100663296,
+            "capacity_items": 48,
+            "dropped": 0,
+            "dropped_samples": [],
+            "drops_by_priority": {},
+            "encoded": 0,
+            "enqueued": 0,
+            "failed": 0,
+            "peak_bytes": 0,
+            "peak_items": 0,
+            "pressure_events": 0,
+            "saved": 0
+          },
+          "image_write_ms": {
+            "max": null,
+            "min": null,
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "io_errors": 0,
+          "last_error": null,
+          "overlays_drawn": 0,
+          "ring": {
+            "dropped": 0,
+            "peak_bytes": 0,
+            "stored": 0
+          },
+          "schema": "petit.e02.recorder.v1",
+          "terminal_events_cached": 2,
+          "terminal_events_recovered": 0,
+          "writer_alive": false,
+          "writer_error": null,
+          "writer_started": true
+        },
+        "tap_call_ms": 80.539
+      },
+      "delta": {
+        "close_ms": 13.627,
+        "frame_gap_p90_ms": 147.179,
+        "producer_p90_ms": 0.046
+      },
+      "order": "AB"
+    },
+    "BA": {
+      "A_recorded": {
+        "close_ms": 9.757,
+        "diagnostics": {},
+        "enqueue_to_written_ms": {
+          "max": 6.109,
+          "n": 107,
+          "p50": 2.286,
+          "p90": 3.926
+        },
+        "event_write_ms": {
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "events": 220,
+        "frame_gap_ms": {
+          "max": 745.276,
+          "n": 95,
+          "p50": 165.181,
+          "p90": 176.092
+        },
+        "frames_dir_exists": true,
+        "frames_enabled": true,
+        "frames_saved": 107,
+        "image_write_ms": {
+          "max": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "producer_call_ms": {
+          "max": 0.67,
+          "n": 204,
+          "p50": 0.04,
+          "p90": 0.111
+        },
+        "release_before_flush": true,
+        "release_confirmation": "sent",
+        "stats": {
+          "diagnostic_complete": true,
+          "diagnostic_incomplete_reasons": [],
+          "enqueue_to_written_ms": {
+            "max": 6.109,
+            "min": 1.787,
+            "n": 107,
+            "p50": 2.286,
+            "p90": 3.964
+          },
+          "event_queue": {
+            "capacity": 4096,
+            "critical_dropped": 0,
+            "critical_evicted": 0,
+            "dropped": 0,
+            "enqueued": 219,
+            "peak": 2,
+            "pressure_events": 0,
+            "written": 220
+          },
+          "event_write_ms": {
+            "max": 0.243,
+            "min": 0.016,
+            "n": 205,
+            "p50": 0.052,
+            "p90": 0.097
+          },
+          "flush_timeout": false,
+          "frames_enabled": true,
+          "image_queue": {
+            "capacity_bytes": 100663296,
+            "capacity_items": 48,
+            "dropped": 0,
+            "dropped_samples": [],
+            "drops_by_priority": {},
+            "encoded": 107,
+            "enqueued": 107,
+            "failed": 0,
+            "peak_bytes": 3932160,
+            "peak_items": 2,
+            "pressure_events": 0,
+            "saved": 107
+          },
+          "image_write_ms": {
+            "max": 4.358,
+            "min": 1.656,
+            "n": 107,
+            "p50": 2.025,
+            "p90": 2.566
+          },
+          "io_errors": 0,
+          "last_error": null,
+          "overlays_drawn": 0,
+          "ring": {
+            "dropped": 53,
+            "peak_bytes": 31457280,
+            "stored": 53
+          },
+          "schema": "petit.e02.recorder.v1",
+          "terminal_events_cached": 2,
+          "terminal_events_recovered": 0,
+          "writer_alive": false,
+          "writer_error": null,
+          "writer_started": true
+        },
+        "tap_call_ms": 80.519
+      },
+      "B_no_record": {
+        "close_ms": 1.192,
+        "diagnostics": {},
+        "enqueue_to_written_ms": {
+          "max": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "event_write_ms": {
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "events": 116,
+        "frame_gap_ms": {
+          "max": 330.25,
+          "n": 98,
+          "p50": 165.417,
+          "p90": 173.007
+        },
+        "frames_dir_exists": false,
+        "frames_enabled": false,
+        "frames_saved": 0,
+        "image_write_ms": {
+          "max": null,
+          "n": 0,
+          "p50": null,
+          "p90": null
+        },
+        "producer_call_ms": {
+          "max": 0.15,
+          "n": 210,
+          "p50": 0.009,
+          "p90": 0.059
+        },
+        "release_before_flush": true,
+        "release_confirmation": "sent",
+        "stats": {
+          "diagnostic_complete": true,
+          "diagnostic_incomplete_reasons": [],
+          "enqueue_to_written_ms": {
+            "max": null,
+            "min": null,
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "event_queue": {
+            "capacity": 4096,
+            "critical_dropped": 0,
+            "critical_evicted": 0,
+            "dropped": 0,
+            "enqueued": 115,
+            "peak": 2,
+            "pressure_events": 0,
+            "written": 116
+          },
+          "event_write_ms": {
+            "max": 0.245,
+            "min": 0.045,
+            "n": 101,
+            "p50": 0.072,
+            "p90": 0.114
+          },
+          "flush_timeout": false,
+          "frames_enabled": false,
+          "image_queue": {
+            "capacity_bytes": 100663296,
+            "capacity_items": 48,
+            "dropped": 0,
+            "dropped_samples": [],
+            "drops_by_priority": {},
+            "encoded": 0,
+            "enqueued": 0,
+            "failed": 0,
+            "peak_bytes": 0,
+            "peak_items": 0,
+            "pressure_events": 0,
+            "saved": 0
+          },
+          "image_write_ms": {
+            "max": null,
+            "min": null,
+            "n": 0,
+            "p50": null,
+            "p90": null
+          },
+          "io_errors": 0,
+          "last_error": null,
+          "overlays_drawn": 0,
+          "ring": {
+            "dropped": 0,
+            "peak_bytes": 0,
+            "stored": 0
+          },
+          "schema": "petit.e02.recorder.v1",
+          "terminal_events_cached": 2,
+          "terminal_events_recovered": 0,
+          "writer_alive": false,
+          "writer_error": null,
+          "writer_started": true
+        },
+        "tap_call_ms": 80.537
+      },
+      "delta": {
+        "close_ms": 8.565,
+        "frame_gap_p90_ms": 3.085,
+        "producer_p90_ms": 0.052
+      },
+      "order": "BA"
+    }
+  },
+  "passed": true,
+  "profile": {
+    "bitrate": 900000,
+    "fps": 12,
+    "size": 1024
+  },
+  "schema": "petit.e02.physical_ab.v1",
+  "started_at": "2026-12-08T18:15:40-0600",
+  "tap": {
+    "hold_s": 0.08,
+    "note": "benign ground tap; no menu, purchase or destructive UI",
+    "x": 512,
+    "y": 600
+  }
+}

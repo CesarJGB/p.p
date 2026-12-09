@@ -1,0 +1,191 @@
+{
+  "authorized": true,
+  "checks": {
+    "capture_ready": true,
+    "config_packet_seen": true,
+    "frames_observed": true,
+    "geometry_matches_stream": true,
+    "keyframe_seen": true,
+    "pts_all_verified": true,
+    "stream_live_at_end": true
+  },
+  "config": {
+    "bitrate": 900000,
+    "fps": 12,
+    "seconds": 12.0,
+    "size": 1024
+  },
+  "first_frame": {
+    "actionable": true,
+    "consume_mono": 6409650.286086967,
+    "decode_index": 1,
+    "decode_mono": 6409650.271709788,
+    "decode_to_consume_ms": 14.377,
+    "decoder_pts_us": 121162541804,
+    "epoch_id": "s-9868dc05ae4a:e1",
+    "frame_id": "s-9868dc05ae4a:g0:2",
+    "geometry_generation": 0,
+    "geometry_id": "s-9868dc05ae4a:g0",
+    "geometry_valid": true,
+    "height": 640,
+    "invalid_reason": null,
+    "packet_seq": 3,
+    "pts_identity": "verified",
+    "pts_rel_us": 93850,
+    "pts_source": "scrcpy_mediacodec",
+    "pts_time_base": [
+      1,
+      1000000
+    ],
+    "pts_us": 121162541804,
+    "publish_mono": 6409650.272756576,
+    "recv_mono": 6409650.260551132,
+    "recv_to_decode_ms": 11.159,
+    "seq": 2,
+    "session_epoch": 1,
+    "session_id": "s-9868dc05ae4a",
+    "stream_state": "live",
+    "time_valid": true,
+    "width": 1024
+  },
+  "frames_seen": 93,
+  "kind": "physical-read-only",
+  "passed": true,
+  "schema": "petit.e01.smoke.v1",
+  "scid": "3415fd0f",
+  "session_id": "s-9868dc05ae4a",
+  "started_at": "2026-12-08T17:45:24-0600",
+  "stats": {
+    "bytes_rx": 1217925,
+    "capture_ready": true,
+    "clock_domain": {
+      "absolute": "not measured",
+      "intervals": "host CLOCK_MONOTONIC",
+      "pts": "Android MediaCodec microseconds (relative per epoch)"
+    },
+    "config_packets": 1,
+    "decode_fps": 8.7,
+    "decoded_frames": 113,
+    "e2e_latency_s": null,
+    "e2e_latency_status": "clock_domain_unverified",
+    "elapsed_s": 12.986,
+    "frames": {
+      "clock_domain": {
+        "absolute_age": "not measured: no cross-clock synchronization",
+        "pts": "Android MediaCodec microseconds (relative within epoch)",
+        "receive_decode_consume": "host CLOCK_MONOTONIC"
+      },
+      "consume_gaps_ms": {
+        "max": 5.4,
+        "n": 240,
+        "p50": 5.161,
+        "p90": 5.204
+      },
+      "consumed": 2457,
+      "decode_gaps_ms": {
+        "max": 2453.616,
+        "n": 112,
+        "p50": 2.573,
+        "p90": 4.229
+      },
+      "decode_to_consume_ms": {
+        "max": 1122.288,
+        "n": 240,
+        "p50": 511.314,
+        "p90": 998.588
+      },
+      "decoded": 113,
+      "packets": 134,
+      "pts_gaps_ms": {
+        "max": 116.685,
+        "n": 132,
+        "p50": 83.349,
+        "p90": 100.37
+      },
+      "pts_identity": {
+        "ambiguous": 0,
+        "fraction_verified": 1.0,
+        "missing": 0,
+        "total": 113,
+        "unmapped": 0,
+        "verified": 113
+      },
+      "pts_resolution_us": 1,
+      "published": 113,
+      "recv_gap_count": 133,
+      "recv_gaps_ms": {
+        "max": 2488.69,
+        "n": 133,
+        "p50": 0.023,
+        "p90": 0.13
+      },
+      "recv_to_decode_ms": {
+        "max": 62.865,
+        "n": 113,
+        "p50": 20.708,
+        "p90": 46.11
+      },
+      "stream_gap_count": 8,
+      "stream_gaps": [
+        {
+          "at_recv_mono": 6409650.921516,
+          "gap_ms": 660.965
+        },
+        {
+          "at_recv_mono": 6409652.343235,
+          "gap_ms": 1421.565
+        },
+        {
+          "at_recv_mono": 6409654.409089,
+          "gap_ms": 2065.605
+        },
+        {
+          "at_recv_mono": 6409656.898295,
+          "gap_ms": 2488.69
+        },
+        {
+          "at_recv_mono": 6409658.891332,
+          "gap_ms": 1992.419
+        },
+        {
+          "at_recv_mono": 6409660.553075,
+          "gap_ms": 1661.078
+        },
+        {
+          "at_recv_mono": 6409661.737834,
+          "gap_ms": 1184.162
+        },
+        {
+          "at_recv_mono": 6409662.741208,
+          "gap_ms": 1002.679
+        }
+      ],
+      "temporal_uncertainty": "PTS identity verified per frame; relative PTS arithmetic has 1 us quantization; absolute device age is not measured"
+    },
+    "geometry": {
+      "generation": 0,
+      "geometry_id": "s-9868dc05ae4a:g0",
+      "height": 640,
+      "reason": null,
+      "session_id": "s-9868dc05ae4a",
+      "valid": true,
+      "width": 1024
+    },
+    "kbps": 750.3,
+    "keyframes": 1,
+    "last_packet_mono": 6409662.741951792,
+    "packets": 134,
+    "resizes": 0,
+    "scid": "3415fd0f",
+    "session_id": "s-9868dc05ae4a",
+    "stream_invalid_reason": null,
+    "stream_state": "live",
+    "video": "1024x640 h264"
+  },
+  "video": {
+    "codec": "h264",
+    "codec_id": "0x68323634",
+    "height": 640,
+    "width": 1024
+  }
+}

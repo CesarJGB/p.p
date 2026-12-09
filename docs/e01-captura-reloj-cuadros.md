@@ -326,3 +326,21 @@ y cambio de reloj de pared. E00 sigue pasando 26/26.
 
 **No se acredita ninguna medición física.** El smoke test del apartado 9 es la
 compuerta pendiente; no se ejecutó.
+
+## 12. Addendum E03 — compuerta física ejecutada
+
+Durante E03 se ejecutó la compuerta física que este documento dejaba pendiente,
+con autorización del operador y la tablet SM-X810 por ADB/Tailscale:
+
+- `scripts/e01_smoke_capture.py --authorized`: perfil 1024×640/12/900k, 93
+  frames vistos, 113 decodificados, PTS verificado 113/113, keyframe y config
+  presentes.
+- `scripts/e01_physical_guard.py --authorized`: frame vencido bloqueado, EOF
+  invalida el último cuadro, recuperación con sesión nueva y limpieza acotada al
+  `scid` propio.
+
+Evidencia: [`artifacts/e01/smoke/`](../artifacts/e01/smoke/),
+[`artifacts/e01/physical_guard/`](../artifacts/e01/physical_guard/) e informe
+[`artifacts/e03/validation_report.md`](../artifacts/e03/validation_report.md).
+Las cifras son del reloj monotónico del host y de PTS relativos; no se presentan
+como latencia efectiva de Android. El veredicto offline V01 (54/54) no cambia.

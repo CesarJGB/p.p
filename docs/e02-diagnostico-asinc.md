@@ -295,3 +295,21 @@ elimina el trabajo de imagen. E00 sigue en 26/26 y E01 en 54/54.
 
 **La compuerta física de E01 sigue pendiente.** E02 no inventa mediciones
 físicas ni la cierra.
+## 9. Addendum E03 — validación física complementaria
+
+Durante E03 se ejecutó el A/B físico que este documento no cubría
+(`scripts/e02_physical_ab.py`), en dos órdenes para separar el coste del
+diagnóstico de la variabilidad del enlace:
+
+- A (grabación): 107 frames, productor p90 ~0.10 ms, `enqueue→written` p90
+  3.9–4.6 ms, cierre 9.8–14.7 ms.
+- B (`--no-record`): 0 frames, sin directorio `frames/`, productor p90
+  ~0.06 ms, cierre 1.1–1.2 ms.
+- En ambos: el UP se envía antes del vaciado, el diagnóstico termina completo y
+  no hay descartes ni errores de E/S.
+
+El delta de huecos de consumo p90 (+147 ms en AB, +3 ms en BA) no es una
+penalización consistente de la grabación: lo domina el enlace. Evidencia:
+[`artifacts/e02/physical_ab/ab_report.json`](../artifacts/e02/physical_ab/ab_report.json)
+e informe [`artifacts/e03/validation_report.md`](../artifacts/e03/validation_report.md).
+El envío del UP no acredita su recepción en Android; esa medición es E04/V03.

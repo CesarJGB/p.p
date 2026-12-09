@@ -1,0 +1,167 @@
+{
+  "checks": {
+    "action_blocked_after_loss": true,
+    "capture_ready_before_loss": true,
+    "cleanup_after_recovery": true,
+    "cleanup_scoped_to_own_scid": true,
+    "clocks_monotonic": true,
+    "geometry_mapping": true,
+    "own_server_stopped": true,
+    "profile_1024x640": true,
+    "pts_identity_verified": true,
+    "recovery_new_session": true,
+    "seq_monotonic": true,
+    "stale_frame_blocks_action": true,
+    "stream_loss_invalidates_frame": true
+  },
+  "frames_sampled": 12,
+  "killed_pids": [
+    18808,
+    18810
+  ],
+  "measurements": {
+    "decode_mono_monotonic": true,
+    "decode_to_consume_ms_first": [
+      3.16,
+      3.13,
+      2.35,
+      3.44,
+      5.87,
+      3.56,
+      5.83,
+      1.32
+    ],
+    "first_frame": {
+      "actionable": true,
+      "consume_mono": 6411181.781907676,
+      "decode_index": 0,
+      "decode_mono": 6411181.778747624,
+      "decode_to_consume_ms": 3.16,
+      "decoder_pts_us": 122694073256,
+      "epoch_id": "s-2dfa220f844d:e1",
+      "frame_id": "s-2dfa220f844d:g0:1",
+      "geometry_generation": 0,
+      "geometry_id": "s-2dfa220f844d:g0",
+      "geometry_valid": true,
+      "height": 640,
+      "invalid_reason": null,
+      "packet_seq": 2,
+      "pts_identity": "verified",
+      "pts_rel_us": 0,
+      "pts_source": "scrcpy_mediacodec",
+      "pts_time_base": [
+        1,
+        1000000
+      ],
+      "pts_us": 122694073256,
+      "publish_mono": 6411181.780731591,
+      "recv_mono": 6411181.772747518,
+      "recv_to_decode_ms": 6.0,
+      "seq": 1,
+      "session_epoch": 1,
+      "session_id": "s-2dfa220f844d",
+      "stream_state": "live",
+      "time_valid": true,
+      "width": 1024
+    },
+    "geometry": {
+      "action_btn_px": [
+        894,
+        490
+      ],
+      "height": 640,
+      "normalised_to_display_consistent": true,
+      "roi_inside_frame": true,
+      "water_roi_px": [
+        61,
+        64,
+        901,
+        352
+      ],
+      "width": 1024
+    },
+    "latest_after_loss": true,
+    "loss_detect_ms": 2521.4,
+    "pts_identity_verified": true,
+    "pts_monotonic_non_decreasing": true,
+    "recv_mono_monotonic": true,
+    "recv_to_decode_ms": [
+      6.0,
+      11.12,
+      1.13,
+      5.08,
+      7.8,
+      3.08,
+      5.97,
+      6.35
+    ],
+    "seq_monotonic": true,
+    "stale_rejection": "capture unavailable: frame older than 0.0s (session=s-2dfa220f844d, geometry=s-2dfa220f844d:g0, state=live)",
+    "state_after_loss": "eof"
+  },
+  "other_scrcpy_pids_after_loss": [
+    18870
+  ],
+  "other_scrcpy_pids_before": [
+    18798
+  ],
+  "own_server_pids": [
+    18808,
+    18810
+  ],
+  "passed": true,
+  "profile": {
+    "bitrate": 900000,
+    "fps": 12,
+    "size": 1024
+  },
+  "recovery": {
+    "frame": {
+      "actionable": true,
+      "consume_mono": 6411190.9445061,
+      "decode_index": 2,
+      "decode_mono": 6411190.930506356,
+      "decode_to_consume_ms": 14.0,
+      "decoder_pts_us": 122703387057,
+      "epoch_id": "s-614adc624e00:e2",
+      "frame_id": "s-614adc624e00:g0:3",
+      "geometry_generation": 0,
+      "geometry_id": "s-614adc624e00:g0",
+      "geometry_valid": true,
+      "height": 640,
+      "invalid_reason": null,
+      "packet_seq": 4,
+      "pts_identity": "verified",
+      "pts_rel_us": 174876,
+      "pts_source": "scrcpy_mediacodec",
+      "pts_time_base": [
+        1,
+        1000000
+      ],
+      "pts_us": 122703387057,
+      "publish_mono": 6411190.931417886,
+      "recv_mono": 6411190.920075718,
+      "recv_to_decode_ms": 10.431,
+      "seq": 3,
+      "session_epoch": 2,
+      "session_id": "s-614adc624e00",
+      "stream_state": "live",
+      "time_valid": true,
+      "width": 1024
+    },
+    "frame_actionable": true,
+    "new_session": true,
+    "session_id": "s-614adc624e00"
+  },
+  "schema": "petit.e01.physical_guard.v1",
+  "scid": "7a05f8c7",
+  "serial": "redacted",
+  "session_id": "s-2dfa220f844d",
+  "started_at": "2026-12-08T18:10:59-0600",
+  "video": {
+    "codec": "h264",
+    "codec_id": "0x68323634",
+    "height": 640,
+    "width": 1024
+  }
+}

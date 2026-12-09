@@ -1,0 +1,115 @@
+{"t": 1796775293.4989, "mono": 6411411.848926, "event": "run_start", "state": null, "data": {"mode": "e02-physical-ab", "frames": false, "profile": {"size": 1024, "fps": 12, "bitrate": 900000}}, "event_seq": 0}
+{"t": 1796775293.499, "mono": 6411411.849031, "event": "preflight", "state": null, "data": {"tool_panel_score": null, "size": [1024, 640]}, "event_seq": 1}
+{"t": 1796775293.4991, "mono": 6411411.849079, "event": "frame", "state": "observe", "data": {"tag": "sample_000"}, "seq": 1, "event_seq": 2}
+{"t": 1796775293.6485, "mono": 6411411.998486, "event": "frame", "state": "observe", "data": {"tag": "sample_001"}, "seq": 5, "event_seq": 3}
+{"t": 1796775293.808, "mono": 6411412.157953, "event": "frame", "state": "observe", "data": {"tag": "sample_002"}, "seq": 6, "event_seq": 4}
+{"t": 1796775293.8132, "mono": 6411412.163164, "event": "frame", "state": "observe", "data": {"tag": "sample_003"}, "seq": 7, "event_seq": 5}
+{"t": 1796775293.9723, "mono": 6411412.322263, "event": "frame", "state": "observe", "data": {"tag": "sample_004"}, "seq": 8, "event_seq": 6}
+{"t": 1796775293.9775, "mono": 6411412.327499, "event": "frame", "state": "observe", "data": {"tag": "sample_005"}, "seq": 9, "event_seq": 7}
+{"t": 1796775294.1474, "mono": 6411412.497375, "event": "frame", "state": "observe", "data": {"tag": "sample_006"}, "seq": 11, "event_seq": 8}
+{"t": 1796775294.3129, "mono": 6411412.662894, "event": "frame", "state": "observe", "data": {"tag": "sample_007"}, "seq": 13, "event_seq": 9}
+{"t": 1796775294.4892, "mono": 6411412.839181, "event": "frame", "state": "observe", "data": {"tag": "sample_008"}, "seq": 15, "event_seq": 10}
+{"t": 1796775294.6561, "mono": 6411413.006132, "event": "frame", "state": "observe", "data": {"tag": "sample_009"}, "seq": 17, "event_seq": 11}
+{"t": 1796775294.6562, "mono": 6411413.006173, "event": "waiting", "state": "observe", "data": {"elapsed_s": 1.2}, "event_seq": 12}
+{"t": 1796775294.8212, "mono": 6411413.171196, "event": "frame", "state": "observe", "data": {"tag": "sample_010"}, "seq": 18, "event_seq": 13}
+{"t": 1796775294.8264, "mono": 6411413.176431, "event": "frame", "state": "observe", "data": {"tag": "sample_011"}, "seq": 19, "event_seq": 14}
+{"t": 1796775294.9915, "mono": 6411413.341489, "event": "frame", "state": "observe", "data": {"tag": "sample_012"}, "seq": 21, "event_seq": 15}
+{"t": 1796775295.1572, "mono": 6411413.507142, "event": "frame", "state": "observe", "data": {"tag": "sample_013"}, "seq": 22, "event_seq": 16}
+{"t": 1796775295.1624, "mono": 6411413.512397, "event": "frame", "state": "observe", "data": {"tag": "sample_014"}, "seq": 23, "event_seq": 17}
+{"t": 1796775295.3226, "mono": 6411413.67263, "event": "frame", "state": "observe", "data": {"tag": "sample_015"}, "seq": 24, "event_seq": 18}
+{"t": 1796775295.3279, "mono": 6411413.677868, "event": "frame", "state": "observe", "data": {"tag": "sample_016"}, "seq": 25, "event_seq": 19}
+{"t": 1796775295.509, "mono": 6411413.859021, "event": "frame", "state": "observe", "data": {"tag": "sample_017"}, "seq": 26, "event_seq": 20}
+{"t": 1796775295.5091, "mono": 6411413.85907, "event": "waiting", "state": "observe", "data": {"elapsed_s": 2.0}, "event_seq": 21}
+{"t": 1796775295.5143, "mono": 6411413.864298, "event": "frame", "state": "observe", "data": {"tag": "sample_018"}, "seq": 27, "event_seq": 22}
+{"t": 1796775295.7468, "mono": 6411414.096808, "event": "frame", "state": "observe", "data": {"tag": "sample_019"}, "seq": 29, "event_seq": 23}
+{"t": 1796775295.7521, "mono": 6411414.102097, "event": "frame", "state": "observe", "data": {"tag": "sample_020"}, "seq": 30, "event_seq": 24}
+{"t": 1796775295.9485, "mono": 6411414.298434, "event": "frame", "state": "observe", "data": {"tag": "sample_021"}, "seq": 31, "event_seq": 25}
+{"t": 1796775295.9536, "mono": 6411414.303625, "event": "frame", "state": "observe", "data": {"tag": "sample_022"}, "seq": 32, "event_seq": 26}
+{"t": 1796775296.1599, "mono": 6411414.50991, "event": "frame", "state": "observe", "data": {"tag": "sample_023"}, "seq": 35, "event_seq": 27}
+{"t": 1796775296.3322, "mono": 6411414.682153, "event": "frame", "state": "observe", "data": {"tag": "sample_024"}, "seq": 37, "event_seq": 28}
+{"t": 1796775296.4981, "mono": 6411414.848063, "event": "frame", "state": "observe", "data": {"tag": "sample_025"}, "seq": 38, "event_seq": 29}
+{"t": 1796775296.5033, "mono": 6411414.853262, "event": "frame", "state": "observe", "data": {"tag": "sample_026"}, "seq": 39, "event_seq": 30}
+{"t": 1796775296.5033, "mono": 6411414.853302, "event": "waiting", "state": "observe", "data": {"elapsed_s": 3.0}, "event_seq": 31}
+{"t": 1796775296.6842, "mono": 6411415.034158, "event": "frame", "state": "observe", "data": {"tag": "sample_027"}, "seq": 41, "event_seq": 32}
+{"t": 1796775296.8548, "mono": 6411415.204771, "event": "frame", "state": "observe", "data": {"tag": "sample_028"}, "seq": 42, "event_seq": 33}
+{"t": 1796775296.86, "mono": 6411415.209973, "event": "frame", "state": "observe", "data": {"tag": "sample_029"}, "seq": 43, "event_seq": 34}
+{"t": 1796775297.0299, "mono": 6411415.379874, "event": "frame", "state": "observe", "data": {"tag": "sample_030"}, "seq": 45, "event_seq": 35}
+{"t": 1796775297.1955, "mono": 6411415.545533, "event": "frame", "state": "observe", "data": {"tag": "sample_031"}, "seq": 47, "event_seq": 36}
+{"t": 1796775297.3663, "mono": 6411415.716311, "event": "frame", "state": "observe", "data": {"tag": "sample_032"}, "seq": 49, "event_seq": 37}
+{"t": 1796775297.3715, "mono": 6411415.721525, "event": "frame", "state": "observe", "data": {"tag": "sample_033"}, "seq": 50, "event_seq": 38}
+{"t": 1796775297.5319, "mono": 6411415.881891, "event": "frame", "state": "observe", "data": {"tag": "sample_034"}, "seq": 51, "event_seq": 39}
+{"t": 1796775297.532, "mono": 6411415.881941, "event": "waiting", "state": "observe", "data": {"elapsed_s": 4.0}, "event_seq": 40}
+{"t": 1796775297.7025, "mono": 6411416.052524, "event": "frame", "state": "observe", "data": {"tag": "sample_035"}, "seq": 52, "event_seq": 41}
+{"t": 1796775297.7077, "mono": 6411416.057719, "event": "frame", "state": "observe", "data": {"tag": "sample_036"}, "seq": 54, "event_seq": 42}
+{"t": 1796775297.8729, "mono": 6411416.222925, "event": "frame", "state": "observe", "data": {"tag": "sample_037"}, "seq": 56, "event_seq": 43}
+{"t": 1796775298.0435, "mono": 6411416.393491, "event": "frame", "state": "observe", "data": {"tag": "sample_038"}, "seq": 58, "event_seq": 44}
+{"t": 1796775298.2132, "mono": 6411416.563216, "event": "frame", "state": "observe", "data": {"tag": "sample_039"}, "seq": 60, "event_seq": 45}
+{"t": 1796775298.3829, "mono": 6411416.732898, "event": "frame", "state": "observe", "data": {"tag": "sample_040"}, "seq": 62, "event_seq": 46}
+{"t": 1796775298.5529, "mono": 6411416.90287, "event": "frame", "state": "observe", "data": {"tag": "sample_041"}, "seq": 64, "event_seq": 47}
+{"t": 1796775298.6335, "mono": 6411416.983476, "event": "touch", "state": "observe", "data": {"action": "down", "reason": "e02_probe", "x": 512, "y": 600, "scheduled_up_mono": 6411416.902916, "sent_up_mono": 6411416.983454, "release_confirmation": "sent", "release_confirmed": false, "seq": 64}, "event_seq": 48}
+{"t": 1796775298.6335, "mono": 6411416.983514, "event": "waiting", "state": "observe", "data": {"elapsed_s": 5.1}, "event_seq": 49}
+{"t": 1796775298.7212, "mono": 6411417.071153, "event": "frame", "state": "observe", "data": {"tag": "sample_042"}, "seq": 66, "event_seq": 50}
+{"t": 1796775298.8868, "mono": 6411417.236741, "event": "frame", "state": "observe", "data": {"tag": "sample_043"}, "seq": 67, "event_seq": 51}
+{"t": 1796775298.892, "mono": 6411417.24197, "event": "frame", "state": "observe", "data": {"tag": "sample_044"}, "seq": 68, "event_seq": 52}
+{"t": 1796775299.0572, "mono": 6411417.407219, "event": "frame", "state": "observe", "data": {"tag": "sample_045"}, "seq": 69, "event_seq": 53}
+{"t": 1796775299.0625, "mono": 6411417.412524, "event": "frame", "state": "observe", "data": {"tag": "sample_046"}, "seq": 70, "event_seq": 54}
+{"t": 1796775299.2686, "mono": 6411417.618613, "event": "frame", "state": "observe", "data": {"tag": "sample_047"}, "seq": 72, "event_seq": 55}
+{"t": 1796775299.4493, "mono": 6411417.799244, "event": "frame", "state": "observe", "data": {"tag": "sample_048"}, "seq": 74, "event_seq": 56}
+{"t": 1796775299.6205, "mono": 6411417.970452, "event": "frame", "state": "observe", "data": {"tag": "sample_049"}, "seq": 76, "event_seq": 57}
+{"t": 1796775299.6205, "mono": 6411417.970491, "event": "waiting", "state": "observe", "data": {"elapsed_s": 6.1}, "event_seq": 58}
+{"t": 1796775299.7893, "mono": 6411418.139302, "event": "frame", "state": "observe", "data": {"tag": "sample_050"}, "seq": 78, "event_seq": 59}
+{"t": 1796775300.055, "mono": 6411418.404958, "event": "frame", "state": "observe", "data": {"tag": "sample_051"}, "seq": 80, "event_seq": 60}
+{"t": 1796775300.0602, "mono": 6411418.410202, "event": "frame", "state": "observe", "data": {"tag": "sample_052"}, "seq": 82, "event_seq": 61}
+{"t": 1796775300.2224, "mono": 6411418.572422, "event": "frame", "state": "observe", "data": {"tag": "sample_053"}, "seq": 84, "event_seq": 62}
+{"t": 1796775300.3932, "mono": 6411418.743203, "event": "frame", "state": "observe", "data": {"tag": "sample_054"}, "seq": 85, "event_seq": 63}
+{"t": 1796775300.3984, "mono": 6411418.748432, "event": "frame", "state": "observe", "data": {"tag": "sample_055"}, "seq": 86, "event_seq": 64}
+{"t": 1796775300.5808, "mono": 6411418.930755, "event": "frame", "state": "observe", "data": {"tag": "sample_056"}, "seq": 88, "event_seq": 65}
+{"t": 1796775300.5808, "mono": 6411418.930793, "event": "waiting", "state": "observe", "data": {"elapsed_s": 7.1}, "event_seq": 66}
+{"t": 1796775300.7634, "mono": 6411419.113374, "event": "frame", "state": "observe", "data": {"tag": "sample_057"}, "seq": 89, "event_seq": 67}
+{"t": 1796775300.7686, "mono": 6411419.118609, "event": "frame", "state": "observe", "data": {"tag": "sample_058"}, "seq": 90, "event_seq": 68}
+{"t": 1796775300.9359, "mono": 6411419.285881, "event": "frame", "state": "observe", "data": {"tag": "sample_059"}, "seq": 91, "event_seq": 69}
+{"t": 1796775300.9411, "mono": 6411419.291088, "event": "frame", "state": "observe", "data": {"tag": "sample_060"}, "seq": 92, "event_seq": 70}
+{"t": 1796775301.1062, "mono": 6411419.456154, "event": "frame", "state": "observe", "data": {"tag": "sample_061"}, "seq": 93, "event_seq": 71}
+{"t": 1796775301.1114, "mono": 6411419.461384, "event": "frame", "state": "observe", "data": {"tag": "sample_062"}, "seq": 94, "event_seq": 72}
+{"t": 1796775301.2826, "mono": 6411419.632598, "event": "frame", "state": "observe", "data": {"tag": "sample_063"}, "seq": 96, "event_seq": 73}
+{"t": 1796775301.4485, "mono": 6411419.798498, "event": "frame", "state": "observe", "data": {"tag": "sample_064"}, "seq": 98, "event_seq": 74}
+{"t": 1796775301.6147, "mono": 6411419.964683, "event": "frame", "state": "observe", "data": {"tag": "sample_065"}, "seq": 99, "event_seq": 75}
+{"t": 1796775301.6148, "mono": 6411419.964771, "event": "waiting", "state": "observe", "data": {"elapsed_s": 8.1}, "event_seq": 76}
+{"t": 1796775301.62, "mono": 6411419.970025, "event": "frame", "state": "observe", "data": {"tag": "sample_066"}, "seq": 100, "event_seq": 77}
+{"t": 1796775301.7872, "mono": 6411420.137149, "event": "frame", "state": "observe", "data": {"tag": "sample_067"}, "seq": 102, "event_seq": 78}
+{"t": 1796775301.7925, "mono": 6411420.142436, "event": "frame", "state": "observe", "data": {"tag": "sample_068"}, "seq": 103, "event_seq": 79}
+{"t": 1796775301.9537, "mono": 6411420.303651, "event": "frame", "state": "observe", "data": {"tag": "sample_069"}, "seq": 104, "event_seq": 80}
+{"t": 1796775302.1246, "mono": 6411420.474588, "event": "frame", "state": "observe", "data": {"tag": "sample_070"}, "seq": 106, "event_seq": 81}
+{"t": 1796775302.2916, "mono": 6411420.641592, "event": "frame", "state": "observe", "data": {"tag": "sample_071"}, "seq": 107, "event_seq": 82}
+{"t": 1796775302.2968, "mono": 6411420.646781, "event": "frame", "state": "observe", "data": {"tag": "sample_072"}, "seq": 108, "event_seq": 83}
+{"t": 1796775302.4666, "mono": 6411420.816604, "event": "frame", "state": "observe", "data": {"tag": "sample_073"}, "seq": 109, "event_seq": 84}
+{"t": 1796775302.4718, "mono": 6411420.82181, "event": "frame", "state": "observe", "data": {"tag": "sample_074"}, "seq": 111, "event_seq": 85}
+{"t": 1796775302.6314, "mono": 6411420.981338, "event": "frame", "state": "observe", "data": {"tag": "sample_075"}, "seq": 112, "event_seq": 86}
+{"t": 1796775302.6314, "mono": 6411420.981372, "event": "waiting", "state": "observe", "data": {"elapsed_s": 9.1}, "event_seq": 87}
+{"t": 1796775302.8016, "mono": 6411421.151583, "event": "frame", "state": "observe", "data": {"tag": "sample_076"}, "seq": 113, "event_seq": 88}
+{"t": 1796775302.8069, "mono": 6411421.156841, "event": "frame", "state": "observe", "data": {"tag": "sample_077"}, "seq": 115, "event_seq": 89}
+{"t": 1796775302.9726, "mono": 6411421.322536, "event": "frame", "state": "observe", "data": {"tag": "sample_078"}, "seq": 117, "event_seq": 90}
+{"t": 1796775303.1432, "mono": 6411421.493187, "event": "frame", "state": "observe", "data": {"tag": "sample_079"}, "seq": 119, "event_seq": 91}
+{"t": 1796775303.3135, "mono": 6411421.663454, "event": "frame", "state": "observe", "data": {"tag": "sample_080"}, "seq": 120, "event_seq": 92}
+{"t": 1796775303.4984, "mono": 6411421.848368, "event": "frame", "state": "observe", "data": {"tag": "sample_081"}, "seq": 123, "event_seq": 93}
+{"t": 1796775303.7352, "mono": 6411422.085196, "event": "frame", "state": "observe", "data": {"tag": "sample_082"}, "seq": 126, "event_seq": 94}
+{"t": 1796775303.7352, "mono": 6411422.085231, "event": "waiting", "state": "observe", "data": {"elapsed_s": 10.2}, "event_seq": 95}
+{"t": 1796775303.9414, "mono": 6411422.291429, "event": "frame", "state": "observe", "data": {"tag": "sample_083"}, "seq": 128, "event_seq": 96}
+{"t": 1796775304.1498, "mono": 6411422.499819, "event": "frame", "state": "observe", "data": {"tag": "sample_084"}, "seq": 129, "event_seq": 97}
+{"t": 1796775304.1551, "mono": 6411422.505117, "event": "frame", "state": "observe", "data": {"tag": "sample_085"}, "seq": 131, "event_seq": 98}
+{"t": 1796775304.3261, "mono": 6411422.676098, "event": "frame", "state": "observe", "data": {"tag": "sample_086"}, "seq": 132, "event_seq": 99}
+{"t": 1796775304.3314, "mono": 6411422.681344, "event": "frame", "state": "observe", "data": {"tag": "sample_087"}, "seq": 133, "event_seq": 100}
+{"t": 1796775304.507, "mono": 6411422.856986, "event": "frame", "state": "observe", "data": {"tag": "sample_088"}, "seq": 135, "event_seq": 101}
+{"t": 1796775304.5071, "mono": 6411422.857046, "event": "waiting", "state": "observe", "data": {"elapsed_s": 11.0}, "event_seq": 102}
+{"t": 1796775304.6831, "mono": 6411423.03307, "event": "frame", "state": "observe", "data": {"tag": "sample_089"}, "seq": 137, "event_seq": 103}
+{"t": 1796775304.8548, "mono": 6411423.204738, "event": "frame", "state": "observe", "data": {"tag": "sample_090"}, "seq": 138, "event_seq": 104}
+{"t": 1796775304.8601, "mono": 6411423.210048, "event": "frame", "state": "observe", "data": {"tag": "sample_091"}, "seq": 139, "event_seq": 105}
+{"t": 1796775305.026, "mono": 6411423.375988, "event": "frame", "state": "observe", "data": {"tag": "sample_092"}, "seq": 140, "event_seq": 106}
+{"t": 1796775305.0313, "mono": 6411423.381289, "event": "frame", "state": "observe", "data": {"tag": "sample_093"}, "seq": 141, "event_seq": 107}
+{"t": 1796775305.2018, "mono": 6411423.551741, "event": "frame", "state": "observe", "data": {"tag": "sample_094"}, "seq": 143, "event_seq": 108}
+{"t": 1796775305.377, "mono": 6411423.726961, "event": "frame", "state": "observe", "data": {"tag": "sample_095"}, "seq": 144, "event_seq": 109}
+{"t": 1796775305.3823, "mono": 6411423.732246, "event": "frame", "state": "observe", "data": {"tag": "sample_096"}, "seq": 145, "event_seq": 110}
+{"t": 1796775305.5478, "mono": 6411423.897768, "event": "frame", "state": "observe", "data": {"tag": "sample_097"}, "seq": 147, "event_seq": 111}
+{"t": 1796775305.5478, "mono": 6411423.897803, "event": "waiting", "state": "observe", "data": {"elapsed_s": 12.0}, "event_seq": 112}
+{"t": 1796775305.5478, "mono": 6411423.897809, "event": "run_end", "state": null, "data": {"frames": 98}, "event_seq": 113}
+{"t": 1796775305.5484, "mono": 6411423.898413, "event": "recording_summary", "state": null, "data": {"frames_enabled": false, "diagnostic_complete": true, "diagnostic_incomplete_reasons": [], "io_errors": 0}}

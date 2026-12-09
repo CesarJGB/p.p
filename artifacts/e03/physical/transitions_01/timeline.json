@@ -1,0 +1,434 @@
+{
+  "checks": {
+    "manual_positive_not_promoted": true,
+    "one_terminal": true,
+    "real_transitions_match": true,
+    "zero_confirmed_in_e03": true
+  },
+  "contact_sheet": "/home/cesar/p.p-upload/artifacts/e03/physical/transitions_01/contact_sheet.png",
+  "operator_note": "The operator observed a fish caught during this physical attempt. E03 preserves that as a manual observation for E07; the engine terminal remains indeterminate because no positive signal is accredited in E03.",
+  "passed": true,
+  "schema": "petit.e03.physical_timeline.v1",
+  "source": "tablet SM-X810, capture 1024x640 @12/900k",
+  "states_match": true,
+  "steps": [
+    {
+      "actionable": true,
+      "conflicts": [],
+      "evidence": [
+        "hud_free:0.459"
+      ],
+      "expected": "free_confirmed",
+      "frame": "001_free_idle.png",
+      "match": true,
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.9337,
+        "action_white": 0.0565,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.6,
+          181.2,
+          136.0
+        ],
+        "hud_free": 0.4591,
+        "mean_v": 115.9,
+        "red_segment": null,
+        "top_mean_v": 160.2,
+        "top_sky_fraction": 0.0521
+      },
+      "signals": {
+        "action_similarity": 0.9337,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.4591,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": false
+      },
+      "state": "free_confirmed"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "evidence": [
+        "rod_equipped"
+      ],
+      "expected": "rod_equipped",
+      "frame": "002_rod_equipped.png",
+      "match": true,
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.9292,
+        "action_white": 0.0567,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.4,
+          180.7,
+          148.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 97.4,
+        "red_segment": null,
+        "top_mean_v": 136.7,
+        "top_sky_fraction": 0.0161
+      },
+      "signals": {
+        "action_similarity": 0.9292,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": true
+      },
+      "state": "rod_equipped"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "evidence": [
+        "rod_equipped"
+      ],
+      "expected": "rod_equipped",
+      "frame": "003_aim.png",
+      "match": true,
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.9238,
+        "action_white": 0.057,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.4,
+          180.7,
+          148.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 96.8,
+        "red_segment": null,
+        "top_mean_v": 136.7,
+        "top_sky_fraction": 0.0174
+      },
+      "signals": {
+        "action_similarity": 0.9238,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": true
+      },
+      "state": "rod_equipped"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "evidence": [
+        "cast_sent",
+        "rod_hidden"
+      ],
+      "expected": "line_cast",
+      "frame": "004_line_cast.png",
+      "match": true,
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.8902,
+        "action_white": 0.0581,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.4,
+          180.7,
+          148.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 97.0,
+        "red_segment": null,
+        "top_mean_v": 135.8,
+        "top_sky_fraction": 0.015
+      },
+      "signals": {
+        "action_similarity": 0.8902,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": true
+      },
+      "state": "line_cast"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "evidence": [
+        "bite_glow"
+      ],
+      "expected": "bite",
+      "frame": "005_bite_gold.png",
+      "match": true,
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.4334,
+        "action_white": 0.061,
+        "bite_glow": 0.2132,
+        "bobber": [
+          34.4,
+          180.8,
+          135.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 102.2,
+        "red_segment": null,
+        "top_mean_v": 133.4,
+        "top_sky_fraction": 0.0137
+      },
+      "signals": {
+        "action_similarity": 0.4334,
+        "bite": true,
+        "bite_glow": 0.2132,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": false
+      },
+      "state": "bite"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "evidence": [
+        "reel_context",
+        "bite_glow",
+        "changed_action_icon"
+      ],
+      "expected": "reeling",
+      "frame": "006_tension_icon.png",
+      "match": true,
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.6321,
+        "action_white": 0.0584,
+        "bite_glow": 0.2416,
+        "bobber": [
+          34.4,
+          180.8,
+          135.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 101.5,
+        "red_segment": null,
+        "top_mean_v": 133.0,
+        "top_sky_fraction": 0.0137
+      },
+      "signals": {
+        "action_similarity": 0.6321,
+        "bite": true,
+        "bite_glow": 0.2416,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": false
+      },
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "evidence": [
+        "reel_context",
+        "changed_action_icon",
+        "reel_side_view",
+        "reel_button"
+      ],
+      "expected": "reeling",
+      "frame": "007_reeling_red.png",
+      "match": true,
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.1973,
+        "action_white": 0.2081,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.6,
+          180.8,
+          130.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 168.8,
+        "red_segment": null,
+        "top_mean_v": 214.5,
+        "top_sky_fraction": 0.0471
+      },
+      "signals": {
+        "action_similarity": 0.1973,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": true,
+        "reel_line": false,
+        "reel_side_view": true,
+        "rod_equipped": false
+      },
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "evidence": [
+        "hud_free:0.460"
+      ],
+      "expected": "free_confirmed",
+      "frame": "008_result_free.png",
+      "match": true,
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.9226,
+        "action_white": 0.058,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.6,
+          180.8,
+          131.0
+        ],
+        "hud_free": 0.4597,
+        "mean_v": 100.1,
+        "red_segment": null,
+        "top_mean_v": 135.3,
+        "top_sky_fraction": 0.0152
+      },
+      "signals": {
+        "action_similarity": 0.9226,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.4597,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": false
+      },
+      "state": "free_confirmed"
+    }
+  ],
+  "terminal": {
+    "counts": {
+      "attempts": 1,
+      "by_outcome": {
+        "cancelled": 0,
+        "confirmed_catch": 0,
+        "escaped": 0,
+        "indeterminate": 1,
+        "line_broke": 0,
+        "no_bite": 0
+      },
+      "cancelled": 0,
+      "confirmed_catches": 0,
+      "duplicate_terminals": 0,
+      "escapes": 0,
+      "indeterminate": 1,
+      "line_breaks": 0,
+      "no_bite": 0,
+      "one_terminal_per_attempt": true,
+      "open": 0,
+      "terminals": 1
+    },
+    "evidence": {
+      "cancelled": false,
+      "disconnected": false,
+      "error": false,
+      "escape_signal": false,
+      "line_break_signal": false,
+      "no_bite": false,
+      "notes": [
+        "operator_reported_catch",
+        "e07_pending"
+      ],
+      "positive_accredited": false,
+      "positive_catch": true,
+      "positive_source": "operator_observation",
+      "result_window_frames": 1,
+      "result_window_open": true,
+      "stopped": false,
+      "toast_candidate": 0.0
+    },
+    "outcome": "indeterminate",
+    "reason": "positive_not_accredited_by_e07"
+  }
+}

@@ -1,0 +1,1323 @@
+{
+  "branch": "e03/estados-observables",
+  "checks": [
+    {
+      "detail": null,
+      "id": "free_needs_confirmation",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "duplicate_does_not_advance_streak",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "free_confirms_on_unique_frames",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "duplicate_cannot_enable_transition",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "duplicate_frame_action_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "hud_false_free_with_line_not_free",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "reel_dominates_generic_hud",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "hud_false_free_with_bite_not_free",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "overlay_blocks",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "weak_reel_signal_is_unknown",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "no_signal_is_unknown",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stale_frame_invalidates",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stream_loss_invalidates",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "unverified_time_invalidates",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "expired_geometry_invalidates",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "action_declaration_complete",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "action_allowed_when_everything_matches",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "expired_action_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "session_change_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "geometry_change_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "epoch_change_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "old_frame_cannot_authorize_new_action",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_unknown_hold_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_unknown_retract_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_unknown_recast_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_unknown_release_allowed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_unknown_stop_allowed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_transition_hold_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_transition_retract_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_transition_recast_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_transition_release_allowed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_transition_stop_allowed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_blocked_hold_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_blocked_retract_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_blocked_recast_denied",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_blocked_release_allowed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "opaque_blocked_stop_allowed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "release_is_sent_not_confirmed",
+      "pass": true
+    },
+    {
+      "detail": "escaped",
+      "id": "classify_escape",
+      "pass": true
+    },
+    {
+      "detail": "line_broke",
+      "id": "classify_line_break",
+      "pass": true
+    },
+    {
+      "detail": "no_bite",
+      "id": "classify_no_bite",
+      "pass": true
+    },
+    {
+      "detail": "cancelled",
+      "id": "classify_cancelled",
+      "pass": true
+    },
+    {
+      "detail": "indeterminate",
+      "id": "classify_stopped",
+      "pass": true
+    },
+    {
+      "detail": "indeterminate",
+      "id": "classify_error",
+      "pass": true
+    },
+    {
+      "detail": "indeterminate",
+      "id": "classify_disconnected",
+      "pass": true
+    },
+    {
+      "detail": "indeterminate",
+      "id": "classify_no_evidence",
+      "pass": true
+    },
+    {
+      "detail": "indeterminate",
+      "id": "classify_toast_only",
+      "pass": true
+    },
+    {
+      "detail": "indeterminate",
+      "id": "classify_ambiguous_strong",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "positive_not_accredited_in_e03",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "e07_switch_is_off",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "single_terminal_per_attempt",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "duplicate_terminal_counted",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "counters_derive_from_terminals",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "open_attempt_detected",
+      "pass": true
+    },
+    {
+      "detail": {
+        "evidence": [
+          "hud_free:0.459"
+        ],
+        "expected": "free_confirmed",
+        "got": "free_confirmed",
+        "metrics": {
+          "action_crop": [
+            844,
+            440,
+            100,
+            100
+          ],
+          "action_similarity": 0.9337,
+          "action_white": 0.0565,
+          "bite_glow": 0.0,
+          "bobber": [
+            34.6,
+            181.2,
+            136.0
+          ],
+          "hud_free": 0.4591,
+          "mean_v": 115.9,
+          "red_segment": null,
+          "top_mean_v": 160.2,
+          "top_sky_fraction": 0.0521
+        }
+      },
+      "id": "physical_001_free_idle.png_state",
+      "pass": true
+    },
+    {
+      "detail": {
+        "evidence": [
+          "rod_equipped"
+        ],
+        "expected": "rod_equipped",
+        "got": "rod_equipped",
+        "metrics": {
+          "action_crop": [
+            844,
+            440,
+            100,
+            100
+          ],
+          "action_similarity": 0.9292,
+          "action_white": 0.0567,
+          "bite_glow": 0.0,
+          "bobber": [
+            34.4,
+            180.7,
+            148.0
+          ],
+          "hud_free": 0.0,
+          "mean_v": 97.4,
+          "red_segment": null,
+          "top_mean_v": 136.7,
+          "top_sky_fraction": 0.0161
+        }
+      },
+      "id": "physical_002_rod_equipped.png_state",
+      "pass": true
+    },
+    {
+      "detail": {
+        "evidence": [
+          "rod_equipped"
+        ],
+        "expected": "rod_equipped",
+        "got": "rod_equipped",
+        "metrics": {
+          "action_crop": [
+            844,
+            440,
+            100,
+            100
+          ],
+          "action_similarity": 0.9238,
+          "action_white": 0.057,
+          "bite_glow": 0.0,
+          "bobber": [
+            34.4,
+            180.7,
+            148.0
+          ],
+          "hud_free": 0.0,
+          "mean_v": 96.8,
+          "red_segment": null,
+          "top_mean_v": 136.7,
+          "top_sky_fraction": 0.0174
+        }
+      },
+      "id": "physical_003_aim.png_state",
+      "pass": true
+    },
+    {
+      "detail": {
+        "evidence": [
+          "cast_sent",
+          "rod_hidden"
+        ],
+        "expected": "line_cast",
+        "got": "line_cast",
+        "metrics": {
+          "action_crop": [
+            844,
+            440,
+            100,
+            100
+          ],
+          "action_similarity": 0.8902,
+          "action_white": 0.0581,
+          "bite_glow": 0.0,
+          "bobber": [
+            34.4,
+            180.7,
+            148.0
+          ],
+          "hud_free": 0.0,
+          "mean_v": 97.0,
+          "red_segment": null,
+          "top_mean_v": 135.8,
+          "top_sky_fraction": 0.015
+        }
+      },
+      "id": "physical_004_line_cast.png_state",
+      "pass": true
+    },
+    {
+      "detail": {
+        "evidence": [
+          "bite_glow"
+        ],
+        "expected": "bite",
+        "got": "bite",
+        "metrics": {
+          "action_crop": [
+            844,
+            440,
+            100,
+            100
+          ],
+          "action_similarity": 0.4334,
+          "action_white": 0.061,
+          "bite_glow": 0.2132,
+          "bobber": [
+            34.4,
+            180.8,
+            135.0
+          ],
+          "hud_free": 0.0,
+          "mean_v": 102.2,
+          "red_segment": null,
+          "top_mean_v": 133.4,
+          "top_sky_fraction": 0.0137
+        }
+      },
+      "id": "physical_005_bite_gold.png_state",
+      "pass": true
+    },
+    {
+      "detail": {
+        "evidence": [
+          "bite_glow"
+        ],
+        "expected": "bite",
+        "got": "bite",
+        "metrics": {
+          "action_crop": [
+            844,
+            440,
+            100,
+            100
+          ],
+          "action_similarity": 0.6321,
+          "action_white": 0.0584,
+          "bite_glow": 0.2416,
+          "bobber": [
+            34.4,
+            180.8,
+            135.0
+          ],
+          "hud_free": 0.0,
+          "mean_v": 101.5,
+          "red_segment": null,
+          "top_mean_v": 133.0,
+          "top_sky_fraction": 0.0137
+        }
+      },
+      "id": "physical_006_tension_icon.png_state",
+      "pass": true
+    },
+    {
+      "detail": {
+        "evidence": [
+          "reel_side_view",
+          "reel_button"
+        ],
+        "expected": "reeling",
+        "got": "reeling",
+        "metrics": {
+          "action_crop": [
+            844,
+            440,
+            100,
+            100
+          ],
+          "action_similarity": 0.1973,
+          "action_white": 0.2081,
+          "bite_glow": 0.0,
+          "bobber": [
+            34.6,
+            180.8,
+            130.0
+          ],
+          "hud_free": 0.0,
+          "mean_v": 168.8,
+          "red_segment": null,
+          "top_mean_v": 214.5,
+          "top_sky_fraction": 0.0471
+        }
+      },
+      "id": "physical_007_reeling_red.png_state",
+      "pass": true
+    },
+    {
+      "detail": {
+        "evidence": [
+          "hud_free:0.460"
+        ],
+        "expected": "free_confirmed",
+        "got": "free_confirmed",
+        "metrics": {
+          "action_crop": [
+            844,
+            440,
+            100,
+            100
+          ],
+          "action_similarity": 0.9226,
+          "action_white": 0.058,
+          "bite_glow": 0.0,
+          "bobber": [
+            34.6,
+            180.8,
+            131.0
+          ],
+          "hud_free": 0.4597,
+          "mean_v": 100.1,
+          "red_segment": null,
+          "top_mean_v": 135.3,
+          "top_sky_fraction": 0.0152
+        }
+      },
+      "id": "physical_008_result_free.png_state",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "physical_tension_icon_differs",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "physical_bite_glow",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stop_releases_active_contact",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stop_release_marks_sent_not_confirmed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "stop_attempt_has_one_terminal",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "no_catch_from_idle_hud",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "minigame_end_uses_transition",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "release_before_recorder_close",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "unknown_states_block_live_actions",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "result_uses_shared_classifier",
+      "pass": true
+    },
+    {
+      "detail": {
+        "attempt_present": true,
+        "confirmed_catches_zero": true,
+        "duplicate_frame_actions_flagged": true,
+        "indeterminate": true,
+        "legacy_caught_not_promoted": true,
+        "no_opaque_autonomous_actions": true,
+        "no_positive_evidence": true,
+        "one_terminal_per_attempt": true,
+        "run_end_consistent": true,
+        "single_terminal": true
+      },
+      "id": "live_auto_03_passed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "live_auto_03_single_terminal",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "live_auto_03_indeterminate",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "live_auto_03_zero_confirmed",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "live_auto_03_legacy_label_preserved",
+      "pass": true
+    },
+    {
+      "detail": null,
+      "id": "live_auto_03_no_recast_retract_on_opaque",
+      "pass": true
+    },
+    {
+      "detail": 16,
+      "id": "live_auto_03_duplicate_reholds_flagged",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected": "no_bite",
+        "got": "no_bite"
+      },
+      "id": "replay_no_bite",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected": "cancelled",
+        "got": "cancelled"
+      },
+      "id": "replay_cancelled",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected": "indeterminate",
+        "got": "indeterminate"
+      },
+      "id": "replay_stopped",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected": "indeterminate",
+        "got": "indeterminate"
+      },
+      "id": "replay_error",
+      "pass": true
+    },
+    {
+      "detail": {
+        "expected": "indeterminate",
+        "got": "indeterminate"
+      },
+      "id": "replay_positive_not_accredited",
+      "pass": true
+    }
+  ],
+  "e07_positive_accredited": false,
+  "generated_at": "2026-12-08T18:30:01-0600",
+  "initial_sha": "f26ea480305f45e566251536bee36ce2a190269b",
+  "physical_frames": {
+    "001_free_idle.png": {
+      "actionable": true,
+      "expected": "free_confirmed",
+      "got": "free_confirmed",
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.9337,
+        "action_white": 0.0565,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.6,
+          181.2,
+          136.0
+        ],
+        "hud_free": 0.4591,
+        "mean_v": 115.9,
+        "red_segment": null,
+        "top_mean_v": 160.2,
+        "top_sky_fraction": 0.0521
+      },
+      "signals": {
+        "action_similarity": 0.9337,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.4591,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": false
+      }
+    },
+    "002_rod_equipped.png": {
+      "actionable": true,
+      "expected": "rod_equipped",
+      "got": "rod_equipped",
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.9292,
+        "action_white": 0.0567,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.4,
+          180.7,
+          148.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 97.4,
+        "red_segment": null,
+        "top_mean_v": 136.7,
+        "top_sky_fraction": 0.0161
+      },
+      "signals": {
+        "action_similarity": 0.9292,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": true
+      }
+    },
+    "003_aim.png": {
+      "actionable": true,
+      "expected": "rod_equipped",
+      "got": "rod_equipped",
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.9238,
+        "action_white": 0.057,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.4,
+          180.7,
+          148.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 96.8,
+        "red_segment": null,
+        "top_mean_v": 136.7,
+        "top_sky_fraction": 0.0174
+      },
+      "signals": {
+        "action_similarity": 0.9238,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": true
+      }
+    },
+    "004_line_cast.png": {
+      "actionable": true,
+      "expected": "line_cast",
+      "got": "line_cast",
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.8902,
+        "action_white": 0.0581,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.4,
+          180.7,
+          148.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 97.0,
+        "red_segment": null,
+        "top_mean_v": 135.8,
+        "top_sky_fraction": 0.015
+      },
+      "signals": {
+        "action_similarity": 0.8902,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": true
+      }
+    },
+    "005_bite_gold.png": {
+      "actionable": true,
+      "expected": "bite",
+      "got": "bite",
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.4334,
+        "action_white": 0.061,
+        "bite_glow": 0.2132,
+        "bobber": [
+          34.4,
+          180.8,
+          135.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 102.2,
+        "red_segment": null,
+        "top_mean_v": 133.4,
+        "top_sky_fraction": 0.0137
+      },
+      "signals": {
+        "action_similarity": 0.4334,
+        "bite": true,
+        "bite_glow": 0.2132,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": false
+      }
+    },
+    "006_tension_icon.png": {
+      "actionable": true,
+      "expected": "bite",
+      "got": "bite",
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.6321,
+        "action_white": 0.0584,
+        "bite_glow": 0.2416,
+        "bobber": [
+          34.4,
+          180.8,
+          135.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 101.5,
+        "red_segment": null,
+        "top_mean_v": 133.0,
+        "top_sky_fraction": 0.0137
+      },
+      "signals": {
+        "action_similarity": 0.6321,
+        "bite": true,
+        "bite_glow": 0.2416,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": false
+      }
+    },
+    "007_reeling_red.png": {
+      "actionable": true,
+      "expected": "reeling",
+      "got": "reeling",
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.1973,
+        "action_white": 0.2081,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.6,
+          180.8,
+          130.0
+        ],
+        "hud_free": 0.0,
+        "mean_v": 168.8,
+        "red_segment": null,
+        "top_mean_v": 214.5,
+        "top_sky_fraction": 0.0471
+      },
+      "signals": {
+        "action_similarity": 0.1973,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.0,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": true,
+        "reel_line": false,
+        "reel_side_view": true,
+        "rod_equipped": false
+      }
+    },
+    "008_result_free.png": {
+      "actionable": true,
+      "expected": "free_confirmed",
+      "got": "free_confirmed",
+      "metrics": {
+        "action_crop": [
+          844,
+          440,
+          100,
+          100
+        ],
+        "action_similarity": 0.9226,
+        "action_white": 0.058,
+        "bite_glow": 0.0,
+        "bobber": [
+          34.6,
+          180.8,
+          131.0
+        ],
+        "hud_free": 0.4597,
+        "mean_v": 100.1,
+        "red_segment": null,
+        "top_mean_v": 135.3,
+        "top_sky_fraction": 0.0152
+      },
+      "signals": {
+        "action_similarity": 0.9226,
+        "bite": false,
+        "bite_glow": 0.0,
+        "blocking_overlay": false,
+        "hud_free": 0.4597,
+        "line_cast": false,
+        "positive_catch": false,
+        "red_tension": false,
+        "reel_button": false,
+        "reel_line": false,
+        "reel_side_view": false,
+        "rod_equipped": false
+      }
+    }
+  },
+  "replays": {
+    "cancelled": {
+      "checks": {
+        "attempt_present": true,
+        "confirmed_catches_zero": true,
+        "duplicate_frame_actions_flagged": true,
+        "indeterminate": false,
+        "legacy_caught_not_promoted": true,
+        "no_opaque_autonomous_actions": true,
+        "no_positive_evidence": true,
+        "one_terminal_per_attempt": true,
+        "run_end_consistent": false,
+        "single_terminal": true
+      },
+      "counts": {
+        "attempts": 1,
+        "by_outcome": {
+          "cancelled": 1,
+          "confirmed_catch": 0,
+          "escaped": 0,
+          "indeterminate": 0,
+          "line_broke": 0,
+          "no_bite": 0
+        },
+        "cancelled": 1,
+        "confirmed_catches": 0,
+        "duplicate_terminals": 0,
+        "escapes": 0,
+        "indeterminate": 0,
+        "line_breaks": 0,
+        "no_bite": 0,
+        "one_terminal_per_attempt": true,
+        "open": 0,
+        "terminals": 1
+      },
+      "duplicates": {
+        "duplicate_frame_actions": 0,
+        "opaque_autonomous_actions": 0
+      },
+      "terminal": {
+        "attempt_id": "a0001",
+        "confirmed_catches": 0,
+        "evidence": {
+          "cancelled": true,
+          "disconnected": false,
+          "error": false,
+          "escape_signal": false,
+          "line_break_signal": false,
+          "no_bite": false,
+          "notes": [
+            "historical_replay"
+          ],
+          "positive_accredited": false,
+          "positive_catch": false,
+          "positive_source": null,
+          "result_window_frames": 0,
+          "result_window_open": false,
+          "stopped": false,
+          "toast_candidate": null
+        },
+        "outcome": "cancelled",
+        "reason": "cancelled",
+        "terminals": 1
+      }
+    },
+    "error": {
+      "checks": {
+        "attempt_present": true,
+        "confirmed_catches_zero": true,
+        "duplicate_frame_actions_flagged": true,
+        "indeterminate": true,
+        "legacy_caught_not_promoted": true,
+        "no_opaque_autonomous_actions": true,
+        "no_positive_evidence": true,
+        "one_terminal_per_attempt": true,
+        "run_end_consistent": false,
+        "single_terminal": true
+      },
+      "counts": {
+        "attempts": 1,
+        "by_outcome": {
+          "cancelled": 0,
+          "confirmed_catch": 0,
+          "escaped": 0,
+          "indeterminate": 1,
+          "line_broke": 0,
+          "no_bite": 0
+        },
+        "cancelled": 0,
+        "confirmed_catches": 0,
+        "duplicate_terminals": 0,
+        "escapes": 0,
+        "indeterminate": 1,
+        "line_breaks": 0,
+        "no_bite": 0,
+        "one_terminal_per_attempt": true,
+        "open": 0,
+        "terminals": 1
+      },
+      "duplicates": {
+        "duplicate_frame_actions": 0,
+        "opaque_autonomous_actions": 0
+      },
+      "terminal": {
+        "attempt_id": "a0001",
+        "confirmed_catches": 0,
+        "evidence": {
+          "cancelled": false,
+          "disconnected": false,
+          "error": true,
+          "escape_signal": false,
+          "line_break_signal": false,
+          "no_bite": false,
+          "notes": [
+            "historical_replay"
+          ],
+          "positive_accredited": false,
+          "positive_catch": false,
+          "positive_source": null,
+          "result_window_frames": 0,
+          "result_window_open": false,
+          "stopped": false,
+          "toast_candidate": null
+        },
+        "outcome": "indeterminate",
+        "reason": "error+no_result_window",
+        "terminals": 1
+      }
+    },
+    "no_bite": {
+      "checks": {
+        "attempt_present": true,
+        "confirmed_catches_zero": true,
+        "duplicate_frame_actions_flagged": true,
+        "indeterminate": false,
+        "legacy_caught_not_promoted": true,
+        "no_opaque_autonomous_actions": true,
+        "no_positive_evidence": true,
+        "one_terminal_per_attempt": true,
+        "run_end_consistent": true,
+        "single_terminal": true
+      },
+      "counts": {
+        "attempts": 1,
+        "by_outcome": {
+          "cancelled": 0,
+          "confirmed_catch": 0,
+          "escaped": 0,
+          "indeterminate": 0,
+          "line_broke": 0,
+          "no_bite": 1
+        },
+        "cancelled": 0,
+        "confirmed_catches": 0,
+        "duplicate_terminals": 0,
+        "escapes": 0,
+        "indeterminate": 0,
+        "line_breaks": 0,
+        "no_bite": 1,
+        "one_terminal_per_attempt": true,
+        "open": 0,
+        "terminals": 1
+      },
+      "duplicates": {
+        "duplicate_frame_actions": 0,
+        "opaque_autonomous_actions": 0
+      },
+      "terminal": {
+        "attempt_id": "a0001",
+        "confirmed_catches": 0,
+        "evidence": {
+          "cancelled": false,
+          "disconnected": false,
+          "error": false,
+          "escape_signal": false,
+          "line_break_signal": false,
+          "no_bite": true,
+          "notes": [
+            "historical_replay"
+          ],
+          "positive_accredited": false,
+          "positive_catch": false,
+          "positive_source": null,
+          "result_window_frames": 0,
+          "result_window_open": false,
+          "stopped": false,
+          "toast_candidate": null
+        },
+        "outcome": "no_bite",
+        "reason": "no_bite_observed",
+        "terminals": 1
+      }
+    },
+    "positive_not_accredited": {
+      "checks": {
+        "attempt_present": true,
+        "confirmed_catches_zero": true,
+        "duplicate_frame_actions_flagged": true,
+        "indeterminate": true,
+        "legacy_caught_not_promoted": true,
+        "no_opaque_autonomous_actions": true,
+        "no_positive_evidence": false,
+        "one_terminal_per_attempt": true,
+        "run_end_consistent": false,
+        "single_terminal": true
+      },
+      "counts": {
+        "attempts": 1,
+        "by_outcome": {
+          "cancelled": 0,
+          "confirmed_catch": 0,
+          "escaped": 0,
+          "indeterminate": 1,
+          "line_broke": 0,
+          "no_bite": 0
+        },
+        "cancelled": 0,
+        "confirmed_catches": 0,
+        "duplicate_terminals": 0,
+        "escapes": 0,
+        "indeterminate": 1,
+        "line_breaks": 0,
+        "no_bite": 0,
+        "one_terminal_per_attempt": true,
+        "open": 0,
+        "terminals": 1
+      },
+      "duplicates": {
+        "duplicate_frame_actions": 0,
+        "opaque_autonomous_actions": 0
+      },
+      "terminal": {
+        "attempt_id": "a0001",
+        "confirmed_catches": 0,
+        "evidence": {
+          "cancelled": false,
+          "disconnected": false,
+          "error": false,
+          "escape_signal": false,
+          "line_break_signal": false,
+          "no_bite": false,
+          "notes": [
+            "historical_replay"
+          ],
+          "positive_accredited": false,
+          "positive_catch": true,
+          "positive_source": "events",
+          "result_window_frames": 0,
+          "result_window_open": false,
+          "stopped": false,
+          "toast_candidate": 88.0
+        },
+        "outcome": "indeterminate",
+        "reason": "positive_not_accredited_by_e07+toast_is_not_confirmation+no_result_window",
+        "terminals": 1
+      }
+    },
+    "stopped": {
+      "checks": {
+        "attempt_present": true,
+        "confirmed_catches_zero": true,
+        "duplicate_frame_actions_flagged": true,
+        "indeterminate": true,
+        "legacy_caught_not_promoted": true,
+        "no_opaque_autonomous_actions": true,
+        "no_positive_evidence": true,
+        "one_terminal_per_attempt": true,
+        "run_end_consistent": false,
+        "single_terminal": true
+      },
+      "counts": {
+        "attempts": 1,
+        "by_outcome": {
+          "cancelled": 0,
+          "confirmed_catch": 0,
+          "escaped": 0,
+          "indeterminate": 1,
+          "line_broke": 0,
+          "no_bite": 0
+        },
+        "cancelled": 0,
+        "confirmed_catches": 0,
+        "duplicate_terminals": 0,
+        "escapes": 0,
+        "indeterminate": 1,
+        "line_breaks": 0,
+        "no_bite": 0,
+        "one_terminal_per_attempt": true,
+        "open": 0,
+        "terminals": 1
+      },
+      "duplicates": {
+        "duplicate_frame_actions": 0,
+        "opaque_autonomous_actions": 0
+      },
+      "terminal": {
+        "attempt_id": "a0001",
+        "confirmed_catches": 0,
+        "evidence": {
+          "cancelled": false,
+          "disconnected": false,
+          "error": false,
+          "escape_signal": false,
+          "line_break_signal": false,
+          "no_bite": false,
+          "notes": [
+            "historical_replay"
+          ],
+          "positive_accredited": false,
+          "positive_catch": false,
+          "positive_source": null,
+          "result_window_frames": 0,
+          "result_window_open": false,
+          "stopped": true,
+          "toast_candidate": null
+        },
+        "outcome": "indeterminate",
+        "reason": "stopped+no_result_window",
+        "terminals": 1
+      }
+    }
+  },
+  "schema": "petit.e03.verification.v1",
+  "summary": {
+    "checks": 84,
+    "failed": 0,
+    "ok": true,
+    "passed": 84
+  }
+}

@@ -1,0 +1,1337 @@
+{
+  "actions": [
+    {
+      "allowed": false,
+      "detail": "seq_mismatch",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 7,
+      "previous_state": "line_cast",
+      "reason": "auto_cast",
+      "release_confirmation": "not_applicable",
+      "seq": 5,
+      "status": "denied_stale_frame"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 8,
+      "previous_state": "line_cast",
+      "reason": "auto_cast",
+      "release_confirmation": "sent",
+      "seq": 5,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": true,
+      "detail": "allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 16,
+      "previous_state": "reeling",
+      "reason": "bite_hookset",
+      "release_confirmation": "not_applicable",
+      "seq": 81,
+      "status": "allowed"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 17,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 87,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 18,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 87,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 19,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 88,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": true,
+      "detail": "allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 20,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 92,
+      "status": "allowed"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 21,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 99,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 22,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 99,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 23,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 105,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 24,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 105,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 25,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 109,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 26,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 109,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 27,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 113,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 28,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 113,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 31,
+      "previous_state": "reeling",
+      "reason": "red_flush",
+      "release_confirmation": "sent",
+      "seq": 126,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 32,
+      "previous_state": "reeling",
+      "reason": "red_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 126,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 33,
+      "previous_state": "reeling",
+      "reason": "red_flush",
+      "release_confirmation": "sent",
+      "seq": 130,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 34,
+      "previous_state": "reeling",
+      "reason": "red_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 130,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 35,
+      "previous_state": "reeling",
+      "reason": "red_flush",
+      "release_confirmation": "sent",
+      "seq": 134,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 36,
+      "previous_state": "reeling",
+      "reason": "red_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 134,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 37,
+      "previous_state": "reeling",
+      "reason": "red_flush",
+      "release_confirmation": "sent",
+      "seq": 138,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 38,
+      "previous_state": "reeling",
+      "reason": "red_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 138,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 39,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 143,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": true,
+      "detail": "allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 40,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 147,
+      "status": "allowed"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 41,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 155,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 42,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 155,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 43,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 161,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 44,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 161,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 45,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 166,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 46,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 166,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 49,
+      "previous_state": "reeling",
+      "reason": "red_flush",
+      "release_confirmation": "sent",
+      "seq": 168,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": true,
+      "detail": "allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 50,
+      "previous_state": "reeling",
+      "reason": "red_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 170,
+      "status": "allowed"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 51,
+      "previous_state": "reeling",
+      "reason": "red_flush",
+      "release_confirmation": "sent",
+      "seq": 170,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 52,
+      "previous_state": "reeling",
+      "reason": "red_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 170,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 53,
+      "previous_state": "reeling",
+      "reason": "red_flush",
+      "release_confirmation": "sent",
+      "seq": 174,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 54,
+      "previous_state": "reeling",
+      "reason": "red_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 174,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 55,
+      "previous_state": "reeling",
+      "reason": "red_flush",
+      "release_confirmation": "sent",
+      "seq": 178,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 56,
+      "previous_state": "reeling",
+      "reason": "red_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 178,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 57,
+      "previous_state": "reeling",
+      "reason": "stale_probe",
+      "release_confirmation": "sent",
+      "seq": 178,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 59,
+      "previous_state": "reeling",
+      "reason": "rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 183,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 60,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 183,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": true,
+      "detail": "allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 61,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 190,
+      "status": "allowed"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 62,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 196,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": false,
+      "detail": "not_actionable:duplicate_frame",
+      "duplicate_frame": true,
+      "event": "touch",
+      "line": 63,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 196,
+      "status": "denied_state"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 64,
+      "previous_state": "reeling",
+      "reason": "heartbeat",
+      "release_confirmation": "sent",
+      "seq": 200,
+      "status": "allowed_safety"
+    },
+    {
+      "allowed": true,
+      "detail": "allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 65,
+      "previous_state": "reeling",
+      "reason": "heartbeat_rehold",
+      "release_confirmation": "not_applicable",
+      "seq": 205,
+      "status": "allowed"
+    },
+    {
+      "allowed": true,
+      "detail": "safety_action_always_allowed",
+      "duplicate_frame": false,
+      "event": "touch",
+      "line": 66,
+      "previous_state": "reeling",
+      "reason": "reel_end",
+      "release_confirmation": "sent",
+      "seq": 209,
+      "status": "allowed_safety"
+    }
+  ],
+  "checks": {
+    "attempt_present": true,
+    "confirmed_catches_zero": true,
+    "duplicate_frame_actions_flagged": true,
+    "indeterminate": true,
+    "legacy_caught_not_promoted": true,
+    "no_opaque_autonomous_actions": true,
+    "no_positive_evidence": true,
+    "one_terminal_per_attempt": true,
+    "run_end_consistent": true,
+    "single_terminal": true
+  },
+  "counts": {
+    "attempts": 1,
+    "by_outcome": {
+      "cancelled": 0,
+      "confirmed_catch": 0,
+      "escaped": 0,
+      "indeterminate": 1,
+      "line_broke": 0,
+      "no_bite": 0
+    },
+    "cancelled": 0,
+    "confirmed_catches": 0,
+    "duplicate_terminals": 0,
+    "escapes": 0,
+    "indeterminate": 1,
+    "line_breaks": 0,
+    "no_bite": 0,
+    "one_terminal_per_attempt": true,
+    "open": 0,
+    "terminals": 1
+  },
+  "duplicates": {
+    "duplicate_frame_actions": 16,
+    "opaque_autonomous_actions": 0
+  },
+  "events_count": 71,
+  "events_sha256": "81e0b5d0b715f5a545dc188e30a4e6b7d71c0f274b863d01d68d0116176b9efe",
+  "historical_label": "caught",
+  "historical_label_preserved": true,
+  "passed": true,
+  "rules": {
+    "confirm_frames": 1,
+    "e07_positive_accredited": false,
+    "note": "Event-level replay: one event is one observation. Multi-frame persistence is tested with directed frames."
+  },
+  "run_dir": "artifacts/fishing/live_auto_03",
+  "schema": "petit.e03.report.v1",
+  "terminal": {
+    "attempt_id": "a0001",
+    "confirmed_catches": 0,
+    "evidence": {
+      "cancelled": false,
+      "disconnected": false,
+      "error": false,
+      "escape_signal": false,
+      "line_break_signal": false,
+      "no_bite": false,
+      "notes": [
+        "historical_replay"
+      ],
+      "positive_accredited": false,
+      "positive_catch": false,
+      "positive_source": null,
+      "result_window_frames": 1,
+      "result_window_open": true,
+      "stopped": false,
+      "toast_candidate": 0.0
+    },
+    "outcome": "indeterminate",
+    "reason": "insufficient_evidence",
+    "terminals": 1
+  },
+  "world_history": [
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "preflight",
+      "evidence": [
+        "hud_free:0.450"
+      ],
+      "line": 2,
+      "state": "free_confirmed"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "cast_start",
+      "evidence": [
+        "cast_sent",
+        "rod_hidden"
+      ],
+      "line": 6,
+      "state": "line_cast"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "bobber",
+      "evidence": [
+        "line_cast"
+      ],
+      "line": 11,
+      "state": "line_cast"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "bite",
+      "evidence": [
+        "reel_context",
+        "bite_glow"
+      ],
+      "line": 14,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "phase",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 15,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 16,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 17,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 18,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 19,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 20,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 21,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 22,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 23,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 24,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 25,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 26,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 27,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 28,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "frame",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 29,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "red",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 30,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 31,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 32,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 33,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 34,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 35,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 36,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 37,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 38,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 39,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 40,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 41,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 42,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 43,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 44,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 45,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 46,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "frame",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 47,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "red",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 48,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 49,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 50,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 51,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 52,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 53,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 54,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 55,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 56,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 57,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "stream_resumed",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 58,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 59,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 60,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 61,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 62,
+      "state": "reeling"
+    },
+    {
+      "actionable": false,
+      "conflicts": [],
+      "duplicate": true,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 63,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 64,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 65,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "touch",
+      "evidence": [
+        "reel_context",
+        "reel_button"
+      ],
+      "line": 66,
+      "state": "reeling"
+    },
+    {
+      "actionable": true,
+      "conflicts": [],
+      "duplicate": false,
+      "event": "reel_result",
+      "evidence": [
+        "hud_free:0.450"
+      ],
+      "line": 69,
+      "state": "free_confirmed"
+    }
+  ]
+}

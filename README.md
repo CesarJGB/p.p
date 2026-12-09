@@ -26,13 +26,18 @@ de referencia de MaaPetit, los modelos ONNX ni las grabaciones masivas.
    E01: PTS H.264 con PyAV, contrato de cuadro, geometría/sesión y V01.
 8. [`docs/e02-diagnostico-asinc.md`](docs/e02-diagnostico-asinc.md) —
    E02: grabador asíncrono, colas acotadas, presupuesto de UP y V02.
+9. [`docs/e03-estados-observables.md`](docs/e03-estados-observables.md) —
+   E03: estado observable único, autorización de acciones y cierre conservador.
 
 ## Estado en una frase
 
 La captura y el control funcionan; la detección de peces, la picadura y el
-lanzamiento están portados; **la captura real de un pez sigue sin completarse**
-por fallos durante el minijuego de tensión (rotura de línea y falso fin de
-recobrado). El detalle está en `AUDIT.md` y `docs/04-resultados.md`.
+lanzamiento están portados. E03 fija un estado observable único y un cierre
+conservador: un regreso al HUD libre ya **no** cuenta como captura. La
+**captura automatizada verificable** sigue pendiente de E05–E08; en la fase E03
+el operador observó una captura real, conservada como evidencia manual para E07.
+El detalle está en `AUDIT.md`, `docs/04-resultados.md` y
+`docs/e03-estados-observables.md`.
 
 ## Estructura
 
@@ -88,7 +93,30 @@ PYTHONPATH=src .venv/bin/python scripts/e02_verify.py --keep-trace
 
 Evidencia en `artifacts/e02/`; diseño, métricas y límites en
 [`docs/e02-diagnostico-asinc.md`](docs/e02-diagnostico-asinc.md). La compuerta
-física de E01 sigue pendiente y E02 no la cierra.
+física de E01 se ejecutó en E03 y está documentada en
+[`artifacts/e01/physical_guard/`](artifacts/e01/physical_guard/) y en el
+[informe de validación E03](artifacts/e03/validation_report.md).
+
+## E03 — estados observables y cierre conservador
+
+Una única representación del mundo (`free_confirmed`, `rod_equipped`,
+`line_cast`, `bite`, `reeling`, `transition`, `blocked`, `unknown`) autoriza o
+deniega cada gesto. Toda acción declara estado previo, `frame_id`, `seq`,
+sesión, geometría, época, estado esperado y plazo. Un cuadro repetido no avanza
+la persistencia; un estado opaco no permite acciones. El resultado del intento
+se separa del estado del mundo y solo una evidencia positiva acreditada por E07
+podría producir `confirmed_catch`; E03 devuelve `indeterminate` cuando falta
+evidencia.
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/e03_verify.py
+PYTHONPATH=src .venv/bin/python scripts/e03_replay.py \
+    artifacts/fishing/live_auto_03 --out artifacts/e03/live_auto_03_replay
+```
+
+`live_auto_03` cierra como `indeterminate`, con un terminal, cero capturas
+confirmadas y cero acciones sobre estados opacos. Diseño y límites en
+[`docs/e03-estados-observables.md`](docs/e03-estados-observables.md).
 
 ## Ejecución (requiere tablet, ADB y modelos)
 

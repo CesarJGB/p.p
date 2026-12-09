@@ -1,0 +1,40 @@
+# Patrulla costera
+
+## Inicialización
+[agent/action/coastal_fishing.py:3195-3460](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L3195-L3460): modo por defecto contour_2d; opciones contour_2d_walk, current, no_sprint, v0118, v0117. Equipa caña y lleva cámara al máximo cenital (12 pasos de dy=240). Si no ve mar, escaneo 360 cenital y luego horizonte elevado. Mapa al inicio solo si allow_start_map_return (por defecto false, no en perfiles legacy). Requiere costa visible o recuperable; no promete arrancar en cualquier sitio. El [manual](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/docs/en-us/manual/features/fishing.md) recomienda playa/agua somera y cámara alejada. Mantiene pitch cada 6 s ([agent/action/coastal_fishing.py:3638-3644](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L3638-L3644)).
+
+## Algoritmo preferido: isolínea de distancia
+[agent/coastal_vision.py:1478-1677](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/coastal_vision.py#L1478-L1677). Coordenadas de imagen, no metros. Sea s=0.25. Downsample nearest. Conservar componentes de mar >=max(20,4000*s²), preferir las que tocan borde, usar resto como fallback. Limpiar muelles >=max(12,1200*s²), dilatar elipse 5×5, unir a obstáculos B. Distancia D(x)=min_{b∈B}||x-b||₂ (OpenCV DIST_L2, máscara 5). Carril C=contornos de D>=max(6,s*d_obj). Descartar artefactos de borde (margen 3), cadenas cortas; si no hay cadena probar max(4,0.55*d_obj*s).
+
+Orientación: tangente t=(tx,ty) de muestras vecinas, normal derecha n=(-ty,tx). Voto = D(p-3n)-D(p+3n); sumar para agua derecha o negar para izquierda. Invertir cadena si suma negativa. Proyectar avatar sobre cadena más próxima por distancia euclídea, recorrerla hacia adelante una longitud L=max(95,165-0.35*max(0,d_carril-100)) px. Punto de vista largo 280 px. En extremo abierto con arco <7.5 en rejilla, extrapolar tangente local. Rumbo θ=atan2(target_x-player_x,player_y-target_y) en grados. Distancia real al agua es D(p)/s, solo proxy visual. El loop fuerza offset >=55 (parámetro base 45) y añade 65 durante boost de choque. [agent/action/coastal_fishing.py:4278-4289](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L4278-L4289)
+
+Ley de giro [agent/action/coastal_fishing.py:306-343](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L306-L343):
+- |θ|>55°: frenar y pivotar; clip(round(4.5θ),±260).
+- |θ|<=5.5°: sin corrección.
+- cambio de signo con |prev|<35°: ganancia 2, cap 155; mismo signo y |θ|>=16°: ganancia 3.6, cap 195; otro 2.6, cap155. Omitir |dx|<12. Son cuentas de ratón, no grados ni píxeles de dedo.
+- avanzar con tecla forward mantenida; perfiles actuales pueden activar sprint; controlar curvas y frenar antes de pesca/obstáculos ([agent/action/coastal_fishing.py:4406-4605](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L4406-L4605)).
+
+## Perfil anterior (comparación)
+[agent/coastal_vision.py:1352-1477](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/coastal_vision.py#L1352-L1477): unir tramos de agua separados <48 px, descartar <25; elegir frontera en lado activo sin confundir otra costa de península. Componentes >=8000. Filas y=140..490 cada 10; medianas delante y<=330 y lateral y>=360; mínimo 3 observaciones. Error = 0.72*x_delante+0.28*x_lateral - (640 ± offset); un solo valor si falta otro. Ley de giro [agent/action/coastal_fishing.py:274-305](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L274-L305): banda muerta38, pivot si hacia mar >165 o |e|>215, ganancia adaptativa .20/.28/.42. No trasladar ambas variantes inicialmente; mantener 1D como referencia diagnóstica.
+
+## Obstáculos y pérdida
+Muelle proactivo [agent/action/coastal_fishing.py:4193-4277](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L4193-L4277); rutas [agent/action/coastal_fishing.py:1917-2605](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L1917-L2605). Atlas local NPZ, SIFT/BEV, pose 3-DOF y anclas VO ([agent/coastal_pier_pose.py:186-458](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/coastal_pier_pose.py#L186-L458)). Waypoints de marco local del muelle: derecha (-32,-90),(-32,105),(185,210); izquierda (-32,115),(-32,-95),(210,-280); salida cubierta (-50,10). Se omiten puntos según pose ([agent/coastal_pier_pose.py:151-185](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/coastal_pier_pose.py#L151-L185)). Es específico de geometría/atlas, no ruta universal. Fallback por máscara, desvío tierra adentro y retorno hacia mar. No confundir el atlas de muelle con un mapa de toda la isla.
+
+Costa perdida: ratio<.03 o plan inválido; detener; si horizonte>=.08 en primer tick probar avance guardado 2.2s; girar hacia mar ±165, en tick5 probar 2.0s; desde tick7 ejecutar reacquire_lost_coast (permite mapa si ya vio costa y no legacy). Reinicia historial/contadores si recupera; si no, termina. [agent/action/coastal_fishing.py:4291-4405](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L4291-L4405). El mapa del juego, no mapa propio, usa flecha del jugador y OCR de nombre, búsqueda 4 direcciones/espiral, segmenta mar exterior conectado a borde, calcula dirección de punto de costa más próximo, gira y camina con guardas; fallback señal temporal si habilitado y limpieza en finally. [agent/navigation/map_return.py:222-375](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/navigation/map_return.py#L222-L375), [agent/navigation/map_return.py:522-648](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/navigation/map_return.py#L522-L648), [agent/navigation/map_return.py:741-924](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/navigation/map_return.py#L741-L924).
+
+Atasco: historial ORB por tiempo efectivo caminando cada .65s; comparar desde 1.8s, sospechar progreso <=20 px/s. Fallback diferencia de tierra seca cada .40s; motion<1.8 o sin costa delante <2.8, cinco ticks. Ventana de repetición 9s, escalón max3. Desvíos, retroceso/giro suave, nueva búsqueda, o fin. [agent/action/coastal_fishing.py:4606-4783](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L4606-L4783); [agent/action/coastal_fishing.py:139-149](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/action/coastal_fishing.py#L139-L149). Funciones de análisis de movimiento [agent/coastal_vision.py:2585-2753](https://github.com/architect9331/MaaPetit/blob/46f9914938693a2c1cf837feaf9c1f2c43732d08/agent/coastal_vision.py#L2585-L2753). No se prueba fin físico de costa; se infiere bloqueo o pérdida de referencia.
+
+```text
+while no_stop:
+  frame = captura_valida()
+  mar, muelle = segmentar(frame)
+  if pez_confirmado: parar; pescar; restaurar; continue
+  B = extender_espuma(mar, muelle)
+  if muelle_bloquea: desviar_o_invertir(); continue
+  plan = isolinea(B, muelle, lado, avatar)
+  if plan_invalido: parar; recuperar_o_finalizar(); continue
+  if giro_grande: parar; girar()
+  else: avanzar_y_corregir()
+  if sin_progreso: desvio_o_giro_o_fin()
+```
+Recomendación: port offline de plan puro primero, después locomoción cerrada caminando, sin sprint, luego recuperación. La navegación no necesita el minijuego activo para validarse.

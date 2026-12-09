@@ -6,7 +6,7 @@ scrcpy ni Petit Planet.** No se declara ningún comportamiento físico del juego
 | Dato | Valor |
 | --- | --- |
 | SHA inicial obligatorio | `7bc8364164ef6b2ec4f7525cbfb9887b8cbdfb00` |
-| SHA de implementación y evidencia | `ac0ef760cb7e4b98dc80b05503672268e30c5fde` |
+| SHA de implementación y evidencia | `a19b91277576a6beb7202d9846044f6c106292cb` |
 | Rama | `p12/orientacion-autonoma-camara` |
 | SHA final de la rama | el commit que contiene este informe; se verifica con `git rev-parse p12/orientacion-autonoma-camara` y contra el remoto |
 | P11.1 | 12/12 comprobaciones |

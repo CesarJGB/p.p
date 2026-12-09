@@ -1,0 +1,250 @@
+{
+ "detector": {
+  "detector_id": "fish_det.onnx",
+  "model_path": "/home/cesar/petit-automation/research/MaaPetit/resource/model/fish/fish_det.onnx",
+  "model_sha256": "26b8ccf7e129aa44732e392ccc0022da7f71abd86f7b6d8e07a54cbd19fb628c",
+  "model_bytes": 12706973,
+  "input_shape": [
+   1,
+   3,
+   384,
+   640
+  ],
+  "output_shape": [
+   1,
+   6,
+   5040
+  ],
+  "classes": [
+   "fish",
+   "gold_fish"
+  ],
+  "thresholds": {
+   "fish": 0.28,
+   "gold_fish": 0.35
+  },
+  "nms_iou": 0.45,
+  "preprocessing": "roi-letterbox-114-rgb-nchw-1/255",
+  "postprocessing_version": "p11-postprocess-v1",
+  "model_metadata": {
+   "end2end": "False",
+   "description": "Ultralytics last model trained on F:\\MaaPetit\\.local\\fish_det_v1\\dataset_p7\\dataset.yaml",
+   "channels": "3",
+   "author": "Ultralytics",
+   "docs": "https://docs.ultralytics.com",
+   "head": "Detect",
+   "version": "8.4.228",
+   "batch": "1",
+   "license": "AGPL-3.0 License (https://ultralytics.com/license)",
+   "stride": "32",
+   "task": "detect",
+   "date": "2026-12-07T18:23:42.319393+08:00",
+   "imgsz": "[384, 640]",
+   "names": "{0: 'fish', 1: 'gold_fish'}",
+   "args": "{'data': None, 'batch': 1, 'fraction': 1.0, 'quantize': None, 'nms': None, 'dynamic': False, 'simplify': True, 'opset': 12}"
+  },
+  "source": "onnxruntime-cpu"
+ },
+ "frames": {
+  "live_auto_03:0:001_preflight": [
+   {
+    "bbox_norm": [
+     0.55224,
+     0.245447,
+     0.600444,
+     0.337164
+    ],
+    "confidence": 0.833147,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:1:002_cast_before": [
+   {
+    "bbox_norm": [
+     0.553242,
+     0.245024,
+     0.601122,
+     0.335362
+    ],
+    "confidence": 0.837183,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:2:003_cast_landed": [
+   {
+    "bbox_norm": [
+     0.526549,
+     0.302462,
+     0.581933,
+     0.412811
+    ],
+    "confidence": 0.817831,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:3:004_waiting": [
+   {
+    "bbox_norm": [
+     0.508776,
+     0.329641,
+     0.557481,
+     0.434675
+    ],
+    "confidence": 0.656393,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:4:005_pre_bite_pre00_s27": [
+   {
+    "bbox_norm": [
+     0.519149,
+     0.336341,
+     0.571726,
+     0.441361
+    ],
+    "confidence": 0.655616,
+    "class": "gold_fish"
+   }
+  ],
+  "live_auto_03:5:006_pre_bite_pre01_s29": [],
+  "live_auto_03:6:007_pre_bite_pre02_s31": [],
+  "live_auto_03:7:008_pre_bite_pre03_s32": [],
+  "live_auto_03:8:009_pre_bite_pre04_s35": [
+   {
+    "bbox_norm": [
+     0.512115,
+     0.318727,
+     0.558997,
+     0.4335
+    ],
+    "confidence": 0.520304,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:9:010_pre_bite_pre05_s38": [
+   {
+    "bbox_norm": [
+     0.507554,
+     0.327851,
+     0.558996,
+     0.434208
+    ],
+    "confidence": 0.698537,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:10:011_pre_bite_pre06_s40": [
+   {
+    "bbox_norm": [
+     0.507798,
+     0.33159,
+     0.558616,
+     0.433736
+    ],
+    "confidence": 0.755689,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:11:012_pre_bite_pre07_s44": [],
+  "live_auto_03:12:013_pre_bite_pre08_s46": [
+   {
+    "bbox_norm": [
+     0.513031,
+     0.347899,
+     0.555811,
+     0.445514
+    ],
+    "confidence": 0.644845,
+    "class": "gold_fish"
+   }
+  ],
+  "live_auto_03:13:014_pre_bite_pre09_s54": [
+   {
+    "bbox_norm": [
+     0.506059,
+     0.315873,
+     0.558122,
+     0.423348
+    ],
+    "confidence": 0.716441,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:14:015_pre_bite_pre10_s63": [
+   {
+    "bbox_norm": [
+     0.513991,
+     0.337523,
+     0.554768,
+     0.432333
+    ],
+    "confidence": 0.383594,
+    "class": "gold_fish"
+   }
+  ],
+  "live_auto_03:15:016_pre_bite_pre11_s67": [
+   {
+    "bbox_norm": [
+     0.506802,
+     0.317253,
+     0.558349,
+     0.431893
+    ],
+    "confidence": 0.718833,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:16:017_pre_bite_pre12_s70": [
+   {
+    "bbox_norm": [
+     0.506166,
+     0.313397,
+     0.558898,
+     0.427309
+    ],
+    "confidence": 0.745476,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:17:018_pre_bite_pre13_s75": [
+   {
+    "bbox_norm": [
+     0.50614,
+     0.313223,
+     0.559476,
+     0.427525
+    ],
+    "confidence": 0.738839,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:18:019_pre_bite_pre14_s77": [
+   {
+    "bbox_norm": [
+     0.508205,
+     0.328633,
+     0.557132,
+     0.436372
+    ],
+    "confidence": 0.639361,
+    "class": "fish"
+   }
+  ],
+  "live_auto_03:19:020_pre_bite_pre15_s81": [],
+  "live_auto_03:20:021_bite": [],
+  "live_auto_03:21:022_red_1": [],
+  "live_auto_03:22:023_red_2": [],
+  "live_auto_03:23:024_result_caught": [
+   {
+    "bbox_norm": [
+     0.570013,
+     0.058512,
+     0.610468,
+     0.139324
+    ],
+    "confidence": 0.764687,
+    "class": "gold_fish"
+   }
+  ]
+ }
+}

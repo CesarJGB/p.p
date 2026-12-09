@@ -57,68 +57,47 @@ class Detection:
 
 
 class FishDetector:
-    """YOLOv8n (640x384, classes: 0=fish shadow, 1=gold fish) on ORT CPU."""
+    """Compatibility wrapper over the canonical P11 detector.
+
+    The ONNX letterbox, class thresholds, inverse geometry and NMS live in
+    :mod:`petit.perception.detector`; this class only adapts the result to the
+    legacy pixel-space ``Detection`` used by the old diagnostic scripts.  It
+    keeps the historical per-call ``conf``/``iou`` overrides.
+    """
 
     def __init__(self, model_path: Path | None = None, *, threads: int = 4,
                  input_size: tuple[int, int] = (640, 384)) -> None:
+        from .perception.detector import (DetectionConfig, OnnxFishDetector)
         self.model_path = Path(model_path or MODEL_DIR / "fish" / "fish_det.onnx")
         self.input_w, self.input_h = input_size
-        opts = ort.SessionOptions()
-        opts.intra_op_num_threads = threads
-        opts.inter_op_num_threads = 1
-        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-        self.session = ort.InferenceSession(str(self.model_path), opts,
-                                           providers=["CPUExecutionProvider"])
-        self.input_name = self.session.get_inputs()[0].name
+        self._backend = OnnxFishDetector(
+            self.model_path,
+            DetectionConfig(input_size=input_size, threads=threads,
+                            fish_conf=0.25, gold_conf=0.25),
+            class_names=("fish", "gold_fish"))
         self._load_ms = 0.0
-
-    def _letterbox(self, bgr: np.ndarray) -> tuple[np.ndarray, float, int, int]:
-        h, w = bgr.shape[:2]
-        scale = min(self.input_w / w, self.input_h / h)
-        nw, nh = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
-        resized = cv2.resize(bgr, (nw, nh), interpolation=cv2.INTER_LINEAR)
-        pad_x, pad_y = (self.input_w - nw) // 2, (self.input_h - nh) // 2
-        canvas = np.full((self.input_h, self.input_w, 3), 114, np.uint8)
-        canvas[pad_y:pad_y + nh, pad_x:pad_x + nw] = resized
-        return canvas, scale, pad_x, pad_y
 
     def detect(self, bgr: np.ndarray, *, conf: float = 0.25,
                iou: float = 0.45) -> list[Detection]:
-        if bgr is None or bgr.size == 0:
+        if bgr is None or getattr(bgr, "size", 0) == 0:
             return []
+        from .perception.types import DetectionContext, FrameIdentity
         h, w = bgr.shape[:2]
-        canvas, scale, pad_x, pad_y = self._letterbox(bgr)
-        blob = cv2.dnn.blobFromImage(canvas, 1.0 / 255.0, (self.input_w, self.input_h),
-                                     swapRB=True, crop=False)
-        out = self.session.run(None, {self.input_name: blob})[0]
-        if out.ndim == 3:
-            out = out[0]
-        if out.shape[0] < out.shape[1]:
-            out = out.T                      # (5040, 4+classes)
-        boxes, scores = out[:, :4], out[:, 4:]
-        cls_ids = np.argmax(scores, axis=1)
-        confs = scores[np.arange(scores.shape[0]), cls_ids]
-        keep = confs >= conf
-        if not np.any(keep):
-            return []
-        boxes, cls_ids, confs = boxes[keep], cls_ids[keep], confs[keep]
-
-        cx = (boxes[:, 0] - pad_x) / scale
-        cy = (boxes[:, 1] - pad_y) / scale
-        bw = boxes[:, 2] / scale
-        bh = boxes[:, 3] / scale
-        x1 = np.clip(cx - bw / 2, 0, w - 1)
-        y1 = np.clip(cy - bh / 2, 0, h - 1)
-        x2 = np.clip(cx + bw / 2, 1, w)
-        y2 = np.clip(cy + bh / 2, 1, h)
-
-        rects = np.stack([x1, y1, x2 - x1, y2 - y1], axis=1).tolist()
-        idxs = cv2.dnn.NMSBoxes(rects, confs.tolist(), conf, iou)
+        identity = FrameIdentity(
+            frame_id=f"legacy:{w}x{h}", seq=0, session_id="legacy",
+            geometry_id=f"{w}x{h}", epoch_id="legacy", decode_mono=1.0,
+            width=w, height=h, time_valid=True, geometry_valid=True,
+            stream_state="live", temporal_provenance="pts_verified")
+        run = self._backend.infer(
+            bgr, identity, DetectionContext(source="legacy-wrapper"),
+            conf_override=conf, iou_override=iou)
         dets: list[Detection] = []
-        for i in np.asarray(idxs).reshape(-1):
-            dets.append(Detection(int(round(x1[i])), int(round(y1[i])),
-                                  int(round(x2[i])), int(round(y2[i])),
-                                  float(confs[i]), int(cls_ids[i])))
+        for raw in run.raw:
+            x1, y1, x2, y2 = raw.bbox_px
+            dets.append(Detection(int(round(x1)), int(round(y1)),
+                                  int(round(x2)), int(round(y2)),
+                                  float(raw.confidence),
+                                  1 if raw.class_id == 1 else 0))
         dets.sort(key=lambda d: d.conf, reverse=True)
         return dets
 

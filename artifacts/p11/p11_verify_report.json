@@ -1,0 +1,215 @@
+{
+  "schema": "petit.p11.verify.v1",
+  "offline_only": true,
+  "tablet_used": false,
+  "model_used": false,
+  "fixtures_are_semantic_only": true,
+  "checks": [
+    {
+      "check": "p11_initial_tentative_abstains",
+      "ok": true,
+      "detail": "no_valid_candidate"
+    },
+    {
+      "check": "p11_second_hit_confirms_and_selects",
+      "ok": true,
+      "detail": "trk-0001"
+    },
+    {
+      "check": "p11_duplicate_frame_is_not_new_evidence",
+      "ok": true,
+      "detail": "frame_duplicate"
+    },
+    {
+      "check": "p11_held_duplicate_has_no_new_actionable_frame",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "p11_out_of_order_does_not_advance_tracker",
+      "ok": true,
+      "detail": {
+        "status": "out_of_order",
+        "hits": 2
+      }
+    },
+    {
+      "check": "p11_brief_loss_is_held",
+      "ok": true,
+      "detail": "target_temporarily_lost"
+    },
+    {
+      "check": "p11_loss_within_grace_still_held",
+      "ok": true,
+      "detail": "target_temporarily_lost"
+    },
+    {
+      "check": "p11_reacquires_same_identity",
+      "ok": true,
+      "detail": {
+        "target": "trk-0001",
+        "tracks": [
+          [
+            "trk-0001",
+            true,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "check": "p11_definitive_loss_abandons_target",
+      "ok": true,
+      "detail": {
+        "status": "abstained",
+        "reason": "no_valid_candidate",
+        "tracks": []
+      }
+    },
+    {
+      "check": "p11_stale_frame_is_not_actionable",
+      "ok": true,
+      "detail": {
+        "status": "stale",
+        "selection": "held",
+        "age": 2.8999999999999773
+      }
+    },
+    {
+      "check": "p11_two_fish_do_not_flap",
+      "ok": true,
+      "detail": {
+        "ids": [
+          "trk-0001",
+          "trk-0001",
+          "trk-0001"
+        ],
+        "switches": 0
+      }
+    },
+    {
+      "check": "p11_switch_respects_persistence_and_cooldown",
+      "ok": true,
+      "detail": {
+        "first": "trk-0001",
+        "at_1s": "trk-0001",
+        "final": "trk-0002",
+        "switches": 1
+      }
+    },
+    {
+      "check": "p11_identity_change_resets_tracks",
+      "ok": true,
+      "detail": {
+        "old": "trk-0001",
+        "new": "trk-0002"
+      }
+    },
+    {
+      "check": "p11_geometry_epoch_change_resets_tracks",
+      "ok": true,
+      "detail": {
+        "new": "trk-0003",
+        "geometry": "800x600"
+      }
+    },
+    {
+      "check": "p11_contract_has_required_fields",
+      "ok": true,
+      "detail": [
+        "abandon_reason",
+        "abstain_reason",
+        "bbox_norm",
+        "class",
+        "confidence",
+        "evidence",
+        "extra",
+        "frame",
+        "observation_age_s",
+        "position_norm",
+        "prediction",
+        "reason",
+        "schema",
+        "selected",
+        "selection_reason",
+        "status",
+        "target_id",
+        "track_age_s",
+        "track_confidence",
+        "track_state",
+        "uncertainty_norm",
+        "valid_until_mono",
+        "velocity_norm_s"
+      ]
+    },
+    {
+      "check": "p11_contract_separates_observed_and_estimated",
+      "ok": true,
+      "detail": {
+        "target": "observed",
+        "prediction": "estimated"
+      }
+    },
+    {
+      "check": "p11_contract_does_not_invent_range",
+      "ok": true,
+      "detail": {
+        "speed_norm_s": 0.055,
+        "track_quality": 0.9325,
+        "range_model": "unavailable",
+        "throwable": "unknown"
+      }
+    },
+    {
+      "check": "p11_contract_preserves_frame_identity",
+      "ok": true,
+      "detail": {
+        "frame_id": "c1",
+        "seq": 1,
+        "session_id": "s",
+        "geometry_id": "1024x640",
+        "epoch_id": "e",
+        "decode_mono": 1000.1,
+        "width": 1024,
+        "height": 640,
+        "time_valid": false,
+        "geometry_valid": true,
+        "stream_state": "live",
+        "temporal_provenance": "replay_clock",
+        "replay": true,
+        "tracking_time_allowed": true
+      }
+    },
+    {
+      "check": "p11_contract_bbox_is_normalised",
+      "ok": true,
+      "detail": [
+        0.48,
+        0.46499999999999997,
+        0.54,
+        0.535
+      ]
+    },
+    {
+      "check": "p11_live_pts_frame_is_actionable",
+      "ok": true,
+      "detail": {
+        "actionable": true,
+        "status": "selected",
+        "provenance": "pts_verified"
+      }
+    },
+    {
+      "check": "p11_live_missing_pts_is_not_actionable",
+      "ok": true,
+      "detail": {
+        "status": "invalid_time",
+        "actionable": false
+      }
+    }
+  ],
+  "passed": 21,
+  "failed": 0,
+  "verdict": "PASS",
+  "timestamp": "2026-12-09T13:02:08-0600"
+}

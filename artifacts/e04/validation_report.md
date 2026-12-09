@@ -4,7 +4,11 @@
 Backend B (local Android) seleccionado y habilitado; backend A (scrcpy remoto)
 **no habilitado para autonomía** por no liberar ante pérdida de enlace y por su
 error de duración en pulsos cortos. No se acredita captura de juego: eso
-pertenece a E05–E08.
+pertenece a E05–E08. La corrección posterior de caducidad del protocolo PULSE
+(E04.1) se valida por separado en
+[`../../docs/e04-1-caducidad-actuador.md`](../../docs/e04-1-caducidad-actuador.md)
+y [`e04_1_report.json`](e04_1_report.json); no modifica las mediciones físicas de
+este informe.
 
 | Campo | Valor |
 | --- | --- |

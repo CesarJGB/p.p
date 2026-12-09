@@ -1,0 +1,1010 @@
+{
+ "detector": {
+  "detector_id": "fish_det.onnx",
+  "model_path": "/home/cesar/petit-automation/research/MaaPetit/resource/model/fish/fish_det.onnx",
+  "model_sha256": "26b8ccf7e129aa44732e392ccc0022da7f71abd86f7b6d8e07a54cbd19fb628c",
+  "model_bytes": 12706973,
+  "input_shape": [
+   1,
+   3,
+   384,
+   640
+  ],
+  "output_shape": [
+   1,
+   6,
+   5040
+  ],
+  "classes": [
+   "fish",
+   "gold_fish"
+  ],
+  "thresholds": {
+   "fish": 0.28,
+   "gold_fish": 0.35
+  },
+  "nms_iou": 0.45,
+  "preprocessing": "roi-letterbox-114-rgb-nchw-1/255",
+  "postprocessing_version": "p11-postprocess-v1",
+  "model_metadata": {
+   "end2end": "False",
+   "description": "Ultralytics last model trained on F:\\MaaPetit\\.local\\fish_det_v1\\dataset_p7\\dataset.yaml",
+   "channels": "3",
+   "author": "Ultralytics",
+   "docs": "https://docs.ultralytics.com",
+   "head": "Detect",
+   "version": "8.4.228",
+   "batch": "1",
+   "license": "AGPL-3.0 License (https://ultralytics.com/license)",
+   "stride": "32",
+   "task": "detect",
+   "date": "2026-12-07T18:23:42.319393+08:00",
+   "imgsz": "[384, 640]",
+   "names": "{0: 'fish', 1: 'gold_fish'}",
+   "args": "{'data': None, 'batch': 1, 'fraction': 1.0, 'quantize': None, 'nms': None, 'dynamic': False, 'simplify': True, 'opset': 12}"
+  },
+  "source": "onnxruntime-cpu"
+ },
+ "frames": {
+  "manual2:0:m_000": [
+   {
+    "bbox_norm": [
+     0.744226,
+     0.322323,
+     0.795269,
+     0.419507
+    ],
+    "confidence": 0.819513,
+    "class": "fish"
+   }
+  ],
+  "manual2:1:m_001": [
+   {
+    "bbox_norm": [
+     0.744634,
+     0.321947,
+     0.796557,
+     0.420863
+    ],
+    "confidence": 0.814511,
+    "class": "fish"
+   }
+  ],
+  "manual2:2:m_002": [
+   {
+    "bbox_norm": [
+     0.746015,
+     0.318397,
+     0.798274,
+     0.420641
+    ],
+    "confidence": 0.836137,
+    "class": "fish"
+   }
+  ],
+  "manual2:3:m_003": [
+   {
+    "bbox_norm": [
+     0.747078,
+     0.317851,
+     0.799531,
+     0.419474
+    ],
+    "confidence": 0.836196,
+    "class": "fish"
+   }
+  ],
+  "manual2:4:m_004": [
+   {
+    "bbox_norm": [
+     0.748262,
+     0.318274,
+     0.800647,
+     0.416921
+    ],
+    "confidence": 0.832274,
+    "class": "fish"
+   }
+  ],
+  "manual2:5:m_005": [
+   {
+    "bbox_norm": [
+     0.748082,
+     0.317872,
+     0.800921,
+     0.415785
+    ],
+    "confidence": 0.831483,
+    "class": "fish"
+   }
+  ],
+  "manual2:6:m_006": [
+   {
+    "bbox_norm": [
+     0.746739,
+     0.313037,
+     0.800083,
+     0.414736
+    ],
+    "confidence": 0.829994,
+    "class": "fish"
+   }
+  ],
+  "manual2:7:m_007": [
+   {
+    "bbox_norm": [
+     0.746398,
+     0.30995,
+     0.799108,
+     0.412036
+    ],
+    "confidence": 0.823345,
+    "class": "fish"
+   }
+  ],
+  "manual2:8:m_008": [
+   {
+    "bbox_norm": [
+     0.750461,
+     0.306928,
+     0.800565,
+     0.409607
+    ],
+    "confidence": 0.842183,
+    "class": "fish"
+   }
+  ],
+  "manual2:9:m_009": [
+   {
+    "bbox_norm": [
+     0.750497,
+     0.307018,
+     0.803468,
+     0.406894
+    ],
+    "confidence": 0.836457,
+    "class": "fish"
+   }
+  ],
+  "manual2:10:m_010": [
+   {
+    "bbox_norm": [
+     0.750004,
+     0.305054,
+     0.804068,
+     0.406464
+    ],
+    "confidence": 0.836573,
+    "class": "fish"
+   }
+  ],
+  "manual2:11:m_011": [
+   {
+    "bbox_norm": [
+     0.750556,
+     0.301855,
+     0.802488,
+     0.400312
+    ],
+    "confidence": 0.814742,
+    "class": "fish"
+   }
+  ],
+  "manual2:12:m_012": [
+   {
+    "bbox_norm": [
+     0.749406,
+     0.299218,
+     0.801327,
+     0.399217
+    ],
+    "confidence": 0.814459,
+    "class": "fish"
+   }
+  ],
+  "manual2:13:m_013": [
+   {
+    "bbox_norm": [
+     0.750506,
+     0.299048,
+     0.801985,
+     0.398706
+    ],
+    "confidence": 0.792822,
+    "class": "fish"
+   }
+  ],
+  "manual2:14:m_014": [
+   {
+    "bbox_norm": [
+     0.751644,
+     0.298014,
+     0.803086,
+     0.398673
+    ],
+    "confidence": 0.789529,
+    "class": "fish"
+   }
+  ],
+  "manual2:15:m_015": [
+   {
+    "bbox_norm": [
+     0.754321,
+     0.296247,
+     0.806244,
+     0.396649
+    ],
+    "confidence": 0.765856,
+    "class": "fish"
+   }
+  ],
+  "manual2:16:m_016": [
+   {
+    "bbox_norm": [
+     0.752935,
+     0.291105,
+     0.80572,
+     0.391745
+    ],
+    "confidence": 0.832901,
+    "class": "fish"
+   }
+  ],
+  "manual2:17:m_017": [
+   {
+    "bbox_norm": [
+     0.752714,
+     0.288154,
+     0.805409,
+     0.390442
+    ],
+    "confidence": 0.838166,
+    "class": "fish"
+   }
+  ],
+  "manual2:18:m_018": [
+   {
+    "bbox_norm": [
+     0.753252,
+     0.287906,
+     0.804998,
+     0.389234
+    ],
+    "confidence": 0.835574,
+    "class": "fish"
+   }
+  ],
+  "manual2:19:m_019": [
+   {
+    "bbox_norm": [
+     0.754587,
+     0.288777,
+     0.80656,
+     0.387996
+    ],
+    "confidence": 0.834206,
+    "class": "fish"
+   }
+  ],
+  "manual2:20:m_020": [
+   {
+    "bbox_norm": [
+     0.755544,
+     0.290118,
+     0.807641,
+     0.388968
+    ],
+    "confidence": 0.825893,
+    "class": "fish"
+   }
+  ],
+  "manual2:21:m_021": [
+   {
+    "bbox_norm": [
+     0.755484,
+     0.293141,
+     0.806916,
+     0.389872
+    ],
+    "confidence": 0.822897,
+    "class": "fish"
+   }
+  ],
+  "manual2:22:m_022": [
+   {
+    "bbox_norm": [
+     0.755201,
+     0.298031,
+     0.806266,
+     0.394912
+    ],
+    "confidence": 0.840737,
+    "class": "fish"
+   }
+  ],
+  "manual2:23:m_023": [
+   {
+    "bbox_norm": [
+     0.75453,
+     0.299765,
+     0.805709,
+     0.398092
+    ],
+    "confidence": 0.849793,
+    "class": "fish"
+   }
+  ],
+  "manual2:24:m_024": [
+   {
+    "bbox_norm": [
+     0.753247,
+     0.300461,
+     0.805523,
+     0.399168
+    ],
+    "confidence": 0.83672,
+    "class": "fish"
+   }
+  ],
+  "manual2:25:m_025": [
+   {
+    "bbox_norm": [
+     0.75178,
+     0.306786,
+     0.804983,
+     0.403683
+    ],
+    "confidence": 0.822152,
+    "class": "fish"
+   }
+  ],
+  "manual2:26:m_026": [
+   {
+    "bbox_norm": [
+     0.748034,
+     0.311586,
+     0.802548,
+     0.408274
+    ],
+    "confidence": 0.833162,
+    "class": "fish"
+   }
+  ],
+  "manual2:27:m_027": [
+   {
+    "bbox_norm": [
+     0.746951,
+     0.314438,
+     0.800694,
+     0.411446
+    ],
+    "confidence": 0.831878,
+    "class": "fish"
+   }
+  ],
+  "manual2:28:m_028": [
+   {
+    "bbox_norm": [
+     0.745587,
+     0.318335,
+     0.79882,
+     0.415337
+    ],
+    "confidence": 0.829771,
+    "class": "fish"
+   }
+  ],
+  "manual2:29:m_029": [
+   {
+    "bbox_norm": [
+     0.74389,
+     0.323423,
+     0.796015,
+     0.422665
+    ],
+    "confidence": 0.837851,
+    "class": "fish"
+   }
+  ],
+  "manual2:30:m_030": [
+   {
+    "bbox_norm": [
+     0.740948,
+     0.335157,
+     0.796247,
+     0.434775
+    ],
+    "confidence": 0.823991,
+    "class": "fish"
+   }
+  ],
+  "manual2:31:m_031": [
+   {
+    "bbox_norm": [
+     0.74092,
+     0.336753,
+     0.796347,
+     0.435543
+    ],
+    "confidence": 0.840709,
+    "class": "fish"
+   }
+  ],
+  "manual2:32:m_032": [
+   {
+    "bbox_norm": [
+     0.735438,
+     0.340264,
+     0.790743,
+     0.444052
+    ],
+    "confidence": 0.833685,
+    "class": "fish"
+   }
+  ],
+  "manual2:33:m_033": [
+   {
+    "bbox_norm": [
+     0.735593,
+     0.342547,
+     0.789774,
+     0.448894
+    ],
+    "confidence": 0.826656,
+    "class": "fish"
+   }
+  ],
+  "manual2:34:m_034": [
+   {
+    "bbox_norm": [
+     0.735747,
+     0.344919,
+     0.78992,
+     0.45439
+    ],
+    "confidence": 0.828535,
+    "class": "fish"
+   }
+  ],
+  "manual2:35:m_035": [
+   {
+    "bbox_norm": [
+     0.73506,
+     0.354228,
+     0.789403,
+     0.457007
+    ],
+    "confidence": 0.853511,
+    "class": "fish"
+   }
+  ],
+  "manual2:36:m_036": [
+   {
+    "bbox_norm": [
+     0.734773,
+     0.358883,
+     0.788799,
+     0.458897
+    ],
+    "confidence": 0.847908,
+    "class": "fish"
+   }
+  ],
+  "manual2:37:m_037": [
+   {
+    "bbox_norm": [
+     0.729939,
+     0.367778,
+     0.78496,
+     0.467667
+    ],
+    "confidence": 0.797413,
+    "class": "fish"
+   }
+  ],
+  "manual2:38:m_038": [
+   {
+    "bbox_norm": [
+     0.727972,
+     0.369175,
+     0.780933,
+     0.469219
+    ],
+    "confidence": 0.807868,
+    "class": "fish"
+   }
+  ],
+  "manual2:39:m_039": [
+   {
+    "bbox_norm": [
+     0.726888,
+     0.371383,
+     0.779889,
+     0.471712
+    ],
+    "confidence": 0.833504,
+    "class": "fish"
+   }
+  ],
+  "manual2:40:m_040": [
+   {
+    "bbox_norm": [
+     0.727698,
+     0.3772,
+     0.778793,
+     0.474912
+    ],
+    "confidence": 0.837544,
+    "class": "fish"
+   }
+  ],
+  "manual2:41:m_041": [
+   {
+    "bbox_norm": [
+     0.726953,
+     0.37744,
+     0.779047,
+     0.478241
+    ],
+    "confidence": 0.869359,
+    "class": "fish"
+   }
+  ],
+  "manual2:42:m_042": [
+   {
+    "bbox_norm": [
+     0.727082,
+     0.378287,
+     0.779743,
+     0.482401
+    ],
+    "confidence": 0.850726,
+    "class": "fish"
+   }
+  ],
+  "manual2:43:m_043": [
+   {
+    "bbox_norm": [
+     0.727006,
+     0.384165,
+     0.780091,
+     0.486256
+    ],
+    "confidence": 0.823973,
+    "class": "fish"
+   }
+  ],
+  "manual2:44:m_044": [
+   {
+    "bbox_norm": [
+     0.725248,
+     0.385428,
+     0.780269,
+     0.489624
+    ],
+    "confidence": 0.817762,
+    "class": "fish"
+   }
+  ],
+  "manual2:45:m_045": [
+   {
+    "bbox_norm": [
+     0.72378,
+     0.390415,
+     0.778966,
+     0.494489
+    ],
+    "confidence": 0.818858,
+    "class": "fish"
+   }
+  ],
+  "manual2:46:m_046": [
+   {
+    "bbox_norm": [
+     0.722333,
+     0.390878,
+     0.778906,
+     0.496054
+    ],
+    "confidence": 0.813253,
+    "class": "fish"
+   }
+  ],
+  "manual2:47:m_047": [
+   {
+    "bbox_norm": [
+     0.721335,
+     0.388217,
+     0.776855,
+     0.495149
+    ],
+    "confidence": 0.839944,
+    "class": "fish"
+   }
+  ],
+  "manual2:48:m_048": [
+   {
+    "bbox_norm": [
+     0.724154,
+     0.388035,
+     0.779349,
+     0.491797
+    ],
+    "confidence": 0.830509,
+    "class": "fish"
+   }
+  ],
+  "manual2:49:m_049": [
+   {
+    "bbox_norm": [
+     0.725076,
+     0.387899,
+     0.778881,
+     0.489946
+    ],
+    "confidence": 0.822089,
+    "class": "fish"
+   }
+  ],
+  "manual2:50:m_050": [
+   {
+    "bbox_norm": [
+     0.724802,
+     0.385428,
+     0.779508,
+     0.489154
+    ],
+    "confidence": 0.818602,
+    "class": "fish"
+   }
+  ],
+  "manual2:51:m_051": [
+   {
+    "bbox_norm": [
+     0.723453,
+     0.38445,
+     0.779848,
+     0.48763
+    ],
+    "confidence": 0.813064,
+    "class": "fish"
+   }
+  ],
+  "manual2:52:m_052": [
+   {
+    "bbox_norm": [
+     0.721888,
+     0.379344,
+     0.779015,
+     0.485043
+    ],
+    "confidence": 0.824663,
+    "class": "fish"
+   }
+  ],
+  "manual2:53:m_053": [
+   {
+    "bbox_norm": [
+     0.721458,
+     0.377765,
+     0.777742,
+     0.483428
+    ],
+    "confidence": 0.841421,
+    "class": "fish"
+   }
+  ],
+  "manual2:54:m_054": [
+   {
+    "bbox_norm": [
+     0.726299,
+     0.378915,
+     0.778314,
+     0.480756
+    ],
+    "confidence": 0.842771,
+    "class": "fish"
+   }
+  ],
+  "manual2:55:m_055": [
+   {
+    "bbox_norm": [
+     0.728032,
+     0.378072,
+     0.780935,
+     0.47997
+    ],
+    "confidence": 0.859933,
+    "class": "fish"
+   }
+  ],
+  "manual2:56:m_056": [
+   {
+    "bbox_norm": [
+     0.730271,
+     0.379681,
+     0.783166,
+     0.476176
+    ],
+    "confidence": 0.865372,
+    "class": "fish"
+   }
+  ],
+  "manual2:57:m_057": [
+   {
+    "bbox_norm": [
+     0.729857,
+     0.375219,
+     0.78439,
+     0.474517
+    ],
+    "confidence": 0.846171,
+    "class": "fish"
+   }
+  ],
+  "manual2:58:m_058": [
+   {
+    "bbox_norm": [
+     0.728371,
+     0.371582,
+     0.784259,
+     0.474397
+    ],
+    "confidence": 0.848973,
+    "class": "fish"
+   }
+  ],
+  "manual2:59:m_059": [
+   {
+    "bbox_norm": [
+     0.727124,
+     0.370091,
+     0.78295,
+     0.474521
+    ],
+    "confidence": 0.847654,
+    "class": "fish"
+   }
+  ],
+  "manual2:60:m_060": [
+   {
+    "bbox_norm": [
+     0.725319,
+     0.368869,
+     0.779743,
+     0.473476
+    ],
+    "confidence": 0.833124,
+    "class": "fish"
+   }
+  ],
+  "manual2:61:m_061": [
+   {
+    "bbox_norm": [
+     0.726851,
+     0.368784,
+     0.780596,
+     0.472511
+    ],
+    "confidence": 0.835433,
+    "class": "fish"
+   }
+  ],
+  "manual2:62:m_062": [
+   {
+    "bbox_norm": [
+     0.728089,
+     0.367422,
+     0.781938,
+     0.471496
+    ],
+    "confidence": 0.834031,
+    "class": "fish"
+   }
+  ],
+  "manual2:63:m_063": [
+   {
+    "bbox_norm": [
+     0.729547,
+     0.367371,
+     0.783859,
+     0.471931
+    ],
+    "confidence": 0.833588,
+    "class": "fish"
+   }
+  ],
+  "manual2:64:m_064": [
+   {
+    "bbox_norm": [
+     0.731549,
+     0.367893,
+     0.786157,
+     0.470143
+    ],
+    "confidence": 0.826106,
+    "class": "fish"
+   }
+  ],
+  "manual2:65:m_065": [
+   {
+    "bbox_norm": [
+     0.731731,
+     0.367336,
+     0.786387,
+     0.466584
+    ],
+    "confidence": 0.802965,
+    "class": "fish"
+   }
+  ],
+  "manual2:66:m_066": [
+   {
+    "bbox_norm": [
+     0.731385,
+     0.366689,
+     0.786627,
+     0.465855
+    ],
+    "confidence": 0.797147,
+    "class": "fish"
+   }
+  ],
+  "manual2:67:m_067": [
+   {
+    "bbox_norm": [
+     0.72934,
+     0.363358,
+     0.783912,
+     0.464264
+    ],
+    "confidence": 0.801284,
+    "class": "fish"
+   }
+  ],
+  "manual2:68:m_068": [
+   {
+    "bbox_norm": [
+     0.72902,
+     0.357933,
+     0.784051,
+     0.46399
+    ],
+    "confidence": 0.825708,
+    "class": "fish"
+   }
+  ],
+  "manual2:69:m_069": [
+   {
+    "bbox_norm": [
+     0.730979,
+     0.358947,
+     0.786075,
+     0.464006
+    ],
+    "confidence": 0.836289,
+    "class": "fish"
+   }
+  ],
+  "manual2:70:m_070": [
+   {
+    "bbox_norm": [
+     0.732004,
+     0.359699,
+     0.786914,
+     0.463397
+    ],
+    "confidence": 0.836896,
+    "class": "fish"
+   }
+  ],
+  "manual2:71:m_071": [
+   {
+    "bbox_norm": [
+     0.734136,
+     0.361174,
+     0.787989,
+     0.4603
+    ],
+    "confidence": 0.820188,
+    "class": "fish"
+   }
+  ],
+  "manual2:72:m_072": [
+   {
+    "bbox_norm": [
+     0.734489,
+     0.357036,
+     0.789222,
+     0.458413
+    ],
+    "confidence": 0.818573,
+    "class": "fish"
+   }
+  ],
+  "manual2:73:m_073": [
+   {
+    "bbox_norm": [
+     0.734354,
+     0.355989,
+     0.789202,
+     0.457777
+    ],
+    "confidence": 0.820145,
+    "class": "fish"
+   }
+  ],
+  "manual2:74:m_074": [
+   {
+    "bbox_norm": [
+     0.733963,
+     0.35073,
+     0.787061,
+     0.456235
+    ],
+    "confidence": 0.825733,
+    "class": "fish"
+   }
+  ],
+  "manual2:75:m_075": [
+   {
+    "bbox_norm": [
+     0.733721,
+     0.348166,
+     0.786968,
+     0.455136
+    ],
+    "confidence": 0.828411,
+    "class": "fish"
+   }
+  ],
+  "manual2:76:m_076": [
+   {
+    "bbox_norm": [
+     0.733764,
+     0.347041,
+     0.787498,
+     0.454647
+    ],
+    "confidence": 0.834116,
+    "class": "fish"
+   }
+  ],
+  "manual2:77:m_077": [
+   {
+    "bbox_norm": [
+     0.734694,
+     0.347549,
+     0.78814,
+     0.452773
+    ],
+    "confidence": 0.84388,
+    "class": "fish"
+   }
+  ],
+  "manual2:78:m_078": [
+   {
+    "bbox_norm": [
+     0.734882,
+     0.347494,
+     0.789276,
+     0.454044
+    ],
+    "confidence": 0.846141,
+    "class": "fish"
+   }
+  ],
+  "manual2:79:m_079": [
+   {
+    "bbox_norm": [
+     0.735569,
+     0.34577,
+     0.790787,
+     0.452369
+    ],
+    "confidence": 0.830635,
+    "class": "fish"
+   }
+  ]
+ }
+}

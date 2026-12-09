@@ -1,6 +1,8 @@
 # E04 — Política única de recobrado y actuador medible
 
-**Estado:** PASS de E04 en mecanismo, actuador y V03 física. El backend A
+**Estado:** PASS de E04 en mecanismo, actuador y V03 física. La corrección de
+caducidad del protocolo PULSE se documenta en
+[`e04-1-caducidad-actuador.md`](e04-1-caducidad-actuador.md). El backend A
 (scrcpy remoto) **no** queda habilitado para uso autónomo; el backend B
 (temporización local Android) es el seleccionado. No se implementó E05 ni
 posteriores. No se modificó `main`.

@@ -11,7 +11,12 @@ redistribuirlo o aceptar contribuciones, el titular debería elegir una licencia
 | [MaaPetit](https://github.com/architect9331/MaaPetit) | Referencia de algoritmos, modelos y plantillas | **AGPL-3.0-only** | No (clon excluido) |
 | [MaaFramework](https://github.com/MaaXYZ/MaaFramework) | Investigación / posible integración | **LGPL-3.0** | No |
 | [AzurLaneAutoScript](https://github.com/LmeSzinc/AzurLaneAutoScript) | Investigación comparativa | **GPL-3.0** | No |
-| [MaaTouch](https://github.com/MaaAssistantArknights/MaaTouch) | Referencia para timing device-side; **evaluado, no incorporado** en E04 | **Apache-2.0** | No |
+| [MaaTouch](https://github.com/MaaAssistantArknights/MaaTouch) | Referencia para timing device-side; **evaluado, no incorporado** en E04/P11 | **Apache-2.0** | No |
+| [ByteTrack](https://github.com/FoundationVision/ByteTrack) | Referencia de tracking; **evaluado, no incorporado** en P11 | **MIT** | No |
+| [OC-SORT](https://github.com/noahcao/OC_SORT) | Referencia de tracking; **evaluado, no incorporado** en P11 | **MIT** | No |
+| [SORT](https://github.com/abewley/sort) | Referencia de tracking; **evaluado, no incorporado** en P11 | **GPL-3.0** | No |
+| [ncnn](https://github.com/Tencent/ncnn) | Alternativa de inferencia móvil; no incorporada | BSD-3 (revisar componentes) | No |
+| [LiteRT](https://github.com/google-ai-edge/LiteRT) | Alternativa de inferencia móvil; no incorporada | **Apache-2.0** | No |
 | [scrcpy](https://github.com/Genymobile/scrcpy) | Servidor de captura/control | **Apache-2.0** | No (se instala aparte) |
 | E04 Android (`android/e04_*`) | App neutra y helper local, código original | Propio (sin LICENSE de proyecto) | Sí (APK/jar en `artifacts/e04/build/`) |
 | OpenCV | Visión | Apache-2.0 | vía pip |
@@ -22,7 +27,11 @@ redistribuirlo o aceptar contribuciones, el titular debería elegir una licencia
 
 Los modelos ONNX (`fish_det.onnx`, `coastal_seg.onnx`, `reticle_cls.onnx`) y las
 plantillas de MaaPetit **no se redistribuyen** en este repositorio. Consulte
-`research/README.md` y los avisos de MaaPetit para las condiciones de cada arte.
+`research/README.md`, los avisos de MaaPetit y
+[`docs/p11-investigacion-externa.md`](docs/p11-investigacion-externa.md) para las
+condiciones de cada arte. El código de `src/petit/perception/`,
+`src/petit/clock_sync.py`, los helpers de verificación y la documentación P11 son
+originales de este proyecto; no se copió código de los proyectos evaluados.
 
 ## Privacidad
 

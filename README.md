@@ -30,6 +30,13 @@ de referencia de MaaPetit, los modelos ONNX ni las grabaciones masivas.
    E03: estado observable único, autorización de acciones y cierre conservador.
 10. [`docs/e04-actuador-recobrado.md`](docs/e04-actuador-recobrado.md) —
    E04: política única de recobrado, actuador medible A/B y V03 física.
+11. [`docs/e04-1-caducidad-actuador.md`](docs/e04-1-caducidad-actuador.md) —
+   E04.1: deadline Android, relojes acotados, cancelación de pendientes.
+12. [`docs/p11-percepcion-peces.md`](docs/p11-percepcion-peces.md) —
+   P11: detector canónico, tracker, selector y contrato para P12/P14.
+13. [`docs/p11-investigacion-externa.md`](docs/p11-investigacion-externa.md) y
+   [`docs/p11-portabilidad-android.md`](docs/p11-portabilidad-android.md) —
+   procedencia, licencias y decisión abierta de runtime móvil.
 
 ## Estado en una frase
 
@@ -40,8 +47,12 @@ conservador: un regreso al HUD libre ya **no** cuenta como captura. E04 fija una
 A/B: error de duración p95 de 1 ms frente a 98 ms del scrcpy remoto, y
 liberación local en STOP/EOF. La **captura automatizada verificable** sigue
 pendiente de E05–E08; la captura observada en E03 se conserva como evidencia
-manual para E07. El detalle está en `AUDIT.md`, `docs/04-resultados.md`,
-`docs/e03-estados-observables.md` y `docs/e04-actuador-recobrado.md`.
+manual para E07. E04.1 añade un deadline Android acotado y cancelación de
+comandos pendientes. P11 implementa percepción, seguimiento y selección
+**offline**; la efectividad dentro del juego y el apuntado (P12/P14) siguen
+pendientes. El detalle está en `AUDIT.md`, `docs/04-resultados.md`,
+`docs/e03-estados-observables.md`, `docs/e04-actuador-recobrado.md` y
+`docs/p11-percepcion-peces.md`.
 
 ## Estructura
 
@@ -157,6 +168,49 @@ ANDROID_HOME=$HOME/tools/e04-sdk JAVA_HOME=$HOME/tools/e04-sdk/jdk \
 # Pesca semiautomática con el backend seleccionado
 PYTHONPATH=src .venv/bin/python scripts/fish_semiauto.py --mode manual
 ```
+
+## E04.1 — caducidad del actuador (offline)
+
+`PULSE` v2 lleva un deadline absoluto de `SystemClock.uptimeMillis` y la
+incertidumbre del reloj; el helper rechaza comandos vencidos, no acreditados o
+fuera del sobre, y `CANCEL` retira también un pulso pendiente. No requiere
+tablet:
+
+```bash
+JAVA_HOME=$HOME/tools/e04-sdk/jdk \
+PYTHONPATH=src .venv/bin/python scripts/e04_1_verify.py
+```
+
+Evidencia: [`artifacts/e04/e04_1_report.json`](artifacts/e04/e04_1_report.json).
+
+## P11 — percepción de peces (offline)
+
+`src/petit/perception/` contiene el detector canónico (ONNX), el tracker y el
+selector, con un contrato JSON para P12/P14. El replay usa frames existentes y
+no necesita tablet:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/p11_verify.py
+
+PYTHONPATH=src .venv/bin/python scripts/p11_replay.py \
+  --frames /ruta/a/manual2 --source-name manual2 \
+  --out artifacts/p11/replay_manual2 \
+  --model /ruta/a/fish_det.onnx --timestamps mtime \
+  --bobber-occluder --annotate-every 50 --export-frames 8
+```
+
+Sin pesos, el replay puede usar la caché publicada:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/p11_replay.py \
+  --frames /ruta/a/manual2 --source-name manual2 \
+  --out /tmp/p11_cache \
+  --detections artifacts/p11/replay_manual2/detections_cache.json
+```
+
+Evidencia y límites: [`artifacts/p11/validation_report.md`](artifacts/p11/validation_report.md)
+y [`docs/p11-percepcion-peces.md`](docs/p11-percepcion-peces.md). No se declara
+precisión ni efectividad in-game: no hay anotaciones de referencia.
 
 ## Ejecución (requiere tablet, ADB y modelos)
 

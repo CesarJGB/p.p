@@ -1,0 +1,184 @@
+{
+  "schema": "petit.p11.replay.v1",
+  "source": {
+    "kind": "frames",
+    "name": "manual2",
+    "path": "/home/cesar/petit-automation/artifacts/burst/manual2",
+    "width": 1024,
+    "height": 640,
+    "frames_loaded": 80,
+    "frames_processed": 84,
+    "timestamp_mode": "mtime",
+    "time_sources": {
+      "mtime": 80
+    },
+    "source_name_override": "manual2",
+    "simulated_latency_ms": 0.0,
+    "duplicate_every": 20
+  },
+  "detector": {
+    "detector_id": "fish_det.onnx",
+    "model_path": "/home/cesar/petit-automation/research/MaaPetit/resource/model/fish/fish_det.onnx",
+    "model_sha256": "26b8ccf7e129aa44732e392ccc0022da7f71abd86f7b6d8e07a54cbd19fb628c",
+    "model_bytes": 12706973,
+    "input_shape": [
+      1,
+      3,
+      384,
+      640
+    ],
+    "output_shape": [
+      1,
+      6,
+      5040
+    ],
+    "classes": [
+      "fish",
+      "gold_fish"
+    ],
+    "thresholds": {
+      "fish": 0.28,
+      "gold_fish": 0.35
+    },
+    "nms_iou": 0.45,
+    "preprocessing": "roi-letterbox-114-rgb-nchw-1/255",
+    "postprocessing_version": "p11-postprocess-v1",
+    "model_metadata": {
+      "end2end": "False",
+      "description": "Ultralytics last model trained on F:\\MaaPetit\\.local\\fish_det_v1\\dataset_p7\\dataset.yaml",
+      "channels": "3",
+      "author": "Ultralytics",
+      "docs": "https://docs.ultralytics.com",
+      "head": "Detect",
+      "version": "8.4.228",
+      "batch": "1",
+      "license": "AGPL-3.0 License (https://ultralytics.com/license)",
+      "stride": "32",
+      "task": "detect",
+      "date": "2026-12-07T18:23:42.319393+08:00",
+      "imgsz": "[384, 640]",
+      "names": "{0: 'fish', 1: 'gold_fish'}",
+      "args": "{'data': None, 'batch': 1, 'fraction': 1.0, 'quantize': None, 'nms': None, 'dynamic': False, 'simplify': True, 'opset': 12}"
+    },
+    "source": "onnxruntime-cpu"
+  },
+  "detection": {
+    "status_counts": {
+      "ok": 80,
+      "duplicate": 4
+    },
+    "rejected_reasons": {},
+    "timings_ms": {
+      "detector_total": {
+        "n": 80,
+        "p50": 38.653,
+        "p95": 47.819,
+        "max": 51.038,
+        "mean": 39.666
+      },
+      "tracker": {
+        "n": 80,
+        "p50": 0.09,
+        "p95": 0.112,
+        "max": 0.143,
+        "mean": 0.089
+      },
+      "selector": {
+        "n": 80,
+        "p50": 0.077,
+        "p95": 0.106,
+        "max": 0.125,
+        "mean": 0.078
+      },
+      "total": {
+        "n": 80,
+        "p50": 38.823,
+        "p95": 48.007,
+        "max": 51.204,
+        "mean": 39.834
+      },
+      "detector_preprocess": {
+        "n": 80,
+        "p50": 1.268,
+        "p95": 2.393,
+        "max": 6.233,
+        "mean": 1.416
+      },
+      "detector_inference": {
+        "n": 80,
+        "p50": 35.749,
+        "p95": 44.897,
+        "max": 48.364,
+        "mean": 36.911
+      },
+      "detector_postprocess": {
+        "n": 80,
+        "p50": 1.231,
+        "p95": 1.498,
+        "max": 2.099,
+        "mean": 1.261
+      }
+    },
+    "peak_memory_kb": 154240
+  },
+  "tracking": {
+    "track_ids": [
+      "trk-0001"
+    ],
+    "tracks_created": 1,
+    "max_simultaneous_tracks": 1,
+    "track_lost_events": 0,
+    "track_reacquired_events": 0,
+    "track_expired_events": 0,
+    "detections_per_frame": {
+      "mean": 1.0,
+      "max": 1
+    },
+    "valid_detections_per_frame": {
+      "mean": 1.0,
+      "max": 1
+    },
+    "raw_detections_per_frame": {
+      "mean": 1.0,
+      "max": 1
+    },
+    "target_ids": [
+      "trk-0001"
+    ],
+    "target_switches": 0,
+    "selected_frames": 79,
+    "held_frames": 4,
+    "abstained_frames": 1,
+    "loss_events": 0,
+    "recovery_events": 1,
+    "selection_counts": {
+      "abstained": 1,
+      "selected": 79,
+      "held": 4
+    }
+  },
+  "annotated_frames": 2,
+  "exported_frames": 0,
+  "accuracy": {
+    "computed": false,
+    "reason": "no ground-truth annotations for these frames; detection precision/recall must not be inferred from synthetic or cache data"
+  },
+  "physical_validation": {
+    "performed": false,
+    "reason": "offline policy: tablet/ADB/scrcpy/game were not used",
+    "pending_scenarios": [
+      "continuous real gameplay at the production capture profile",
+      "two or more fish crossing, with identity switches",
+      "fish entering/leaving the HUD or character occlusion",
+      "camera rotation and zoom changes (geometry transform)",
+      "false positives on bobber, action icon and water highlights",
+      "reachable-zone/range calibration for target selection",
+      "long-run 30+ minutes thermal/memory behaviour"
+    ]
+  },
+  "reproduce": {
+    "command": "/home/cesar/petit-automation/.venv/bin/python p11_replay.py --frames /home/cesar/petit-automation/artifacts/burst/manual2 --source-name manual2 --out artifacts/p11/replay_duplicates --model /home/cesar/petit-automation/research/MaaPetit/resource/model/fish/fish_det.onnx --timestamps mtime --limit 80 --duplicate-every 20 --annotate-every 0",
+    "cache": "detections_cache.json",
+    "trace": "trace.jsonl"
+  }
+}

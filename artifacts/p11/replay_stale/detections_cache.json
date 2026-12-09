@@ -1,0 +1,70 @@
+{
+ "detector": {
+  "detector_id": "fish_det.onnx",
+  "model_path": "/home/cesar/petit-automation/research/MaaPetit/resource/model/fish/fish_det.onnx",
+  "model_sha256": "26b8ccf7e129aa44732e392ccc0022da7f71abd86f7b6d8e07a54cbd19fb628c",
+  "model_bytes": 12706973,
+  "input_shape": [
+   1,
+   3,
+   384,
+   640
+  ],
+  "output_shape": [
+   1,
+   6,
+   5040
+  ],
+  "classes": [
+   "fish",
+   "gold_fish"
+  ],
+  "thresholds": {
+   "fish": 0.28,
+   "gold_fish": 0.35
+  },
+  "nms_iou": 0.45,
+  "preprocessing": "roi-letterbox-114-rgb-nchw-1/255",
+  "postprocessing_version": "p11-postprocess-v1",
+  "model_metadata": {
+   "end2end": "False",
+   "description": "Ultralytics last model trained on F:\\MaaPetit\\.local\\fish_det_v1\\dataset_p7\\dataset.yaml",
+   "channels": "3",
+   "author": "Ultralytics",
+   "docs": "https://docs.ultralytics.com",
+   "head": "Detect",
+   "version": "8.4.228",
+   "batch": "1",
+   "license": "AGPL-3.0 License (https://ultralytics.com/license)",
+   "stride": "32",
+   "task": "detect",
+   "date": "2026-12-07T18:23:42.319393+08:00",
+   "imgsz": "[384, 640]",
+   "names": "{0: 'fish', 1: 'gold_fish'}",
+   "args": "{'data': None, 'batch': 1, 'fraction': 1.0, 'quantize': None, 'nms': None, 'dynamic': False, 'simplify': True, 'opset': 12}"
+  },
+  "source": "onnxruntime-cpu"
+ },
+ "frames": {
+  "manual2:0:m_000": [],
+  "manual2:1:m_001": [],
+  "manual2:2:m_002": [],
+  "manual2:3:m_003": [],
+  "manual2:4:m_004": [],
+  "manual2:5:m_005": [],
+  "manual2:6:m_006": [],
+  "manual2:7:m_007": [],
+  "manual2:8:m_008": [],
+  "manual2:9:m_009": [],
+  "manual2:10:m_010": [],
+  "manual2:11:m_011": [],
+  "manual2:12:m_012": [],
+  "manual2:13:m_013": [],
+  "manual2:14:m_014": [],
+  "manual2:15:m_015": [],
+  "manual2:16:m_016": [],
+  "manual2:17:m_017": [],
+  "manual2:18:m_018": [],
+  "manual2:19:m_019": []
+ }
+}

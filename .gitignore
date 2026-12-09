@@ -19,3 +19,11 @@ artifacts/vision/
 # Referencia externa (AGPL, no redistribuir)
 research/MaaPetit/
 research/repos/
+
+# E04 build/test intermediates (keep only the final jar/apk and SHA256SUMS)
+artifacts/e04/build/*-classes/
+artifacts/e04/build/*-dex/
+artifacts/e04/build/*.idsig
+artifacts/e04/e04_1_classes/
+artifacts/e04/build/*-aligned.apk
+artifacts/e04/build/*-unaligned.apk

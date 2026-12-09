@@ -44,6 +44,9 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, Callable
 
+from .clock_sync import (ClockSample, ClockSync, ClockSyncError,
+                         estimate_clock_sync)
+
 
 class BackendId(StrEnum):
     SCRCPY_REMOTE = "a_scrcpy_remote"
@@ -444,6 +447,10 @@ class LocalAndroidActuator(TouchActuator):
         "delivery": "helper_accepted",
         "android_timing": True,
         "max_in_flight": 1,
+        "clock_sync": "bounded_ping_pong_interval",
+        "expiry_authority": "android_uptime",
+        "expiry_checked_before_down": True,
+        "pending_cancel": True,
     }
 
     def __init__(self, serial: str | None, *, jar: Path | str,
@@ -452,7 +459,15 @@ class LocalAndroidActuator(TouchActuator):
                  startup_timeout_s: float = 10.0,
                  ack_timeout_s: float = 2.0,
                  clock: Callable[[], float] = time.monotonic,
-                 adb: str = "adb") -> None:
+                 adb: str = "adb",
+                 clock_max_uncertainty_ms: float = 300.0,
+                 clock_drift_ppm: float = 500.0,
+                 clock_sync_samples: int = 3,
+                 clock_sync_timeout_s: float = 2.0,
+                 clock_sync_max_age_s: float = 30.0,
+                 max_validity_lead_ms: int = 5000,
+                 spawn: Callable[[GeometryRef], subprocess.Popen] | None = None,
+                 ) -> None:
         self.serial = serial
         self.jar = Path(jar)
         self.remote_jar = remote_jar
@@ -461,6 +476,13 @@ class LocalAndroidActuator(TouchActuator):
         self.ack_timeout_s = float(ack_timeout_s)
         self._clock = clock
         self._adb = adb
+        self.clock_max_uncertainty_ms = float(clock_max_uncertainty_ms)
+        self.clock_drift_ppm = float(clock_drift_ppm)
+        self.clock_sync_samples = max(1, int(clock_sync_samples))
+        self.clock_sync_timeout_s = float(clock_sync_timeout_s)
+        self.clock_sync_max_age_s = float(clock_sync_max_age_s)
+        self.max_validity_lead_ms = int(max_validity_lead_ms)
+        self._spawn = spawn
         self.token = secrets.token_hex(8)
         self._geometry: GeometryRef | None = None
         self._proc: subprocess.Popen | None = None
@@ -469,6 +491,9 @@ class LocalAndroidActuator(TouchActuator):
         self._cond = threading.Condition()
         self._active_id: str | None = None
         self._active_requested_ms = 0
+        self._active_expiry_ms: int | None = None
+        self._active_uncertainty_ms: int | None = None
+        self._active_clock: dict[str, Any] = {}
         self._down_result: ExecutionResult | None = None
         self._up_results: dict[str, ExecutionResult] = {}
         self._rejects: dict[str, str] = {}
@@ -481,6 +506,16 @@ class LocalAndroidActuator(TouchActuator):
         self._wire_next = 1
         self._wire_to_action: dict[str, str] = {}
         self._action_to_wire: dict[str, str] = {}
+        # Clock relation, bound to this helper process/token.  It is never
+        # reused after a restart or across a different token.
+        self._clock_sync: ClockSync | None = None
+        self._clock_sync_at: float | None = None
+        self._ping_next = 1
+        self._ping_t0: dict[str, float] = {}
+        self._pong_samples: list[ClockSample] = []
+        self._protocol: str | None = None
+        self._helper_max_uncertainty_ms: int | None = None
+        self._helper_max_validity_lead_ms: int | None = None
 
     # -- lifecycle --------------------------------------------------------
     def _cmd(self, *args: str) -> list[str]:
@@ -491,23 +526,32 @@ class LocalAndroidActuator(TouchActuator):
         return cmd
 
     def open(self) -> None:
-        if not self.jar.exists():
-            raise ActuatorError("missing_helper_jar", detail=str(self.jar))
-        if shutil.which(self._adb) is None:
-            raise ActuatorError("adb_not_found", detail=self._adb)
-        subprocess.run(self._cmd("push", str(self.jar), self.remote_jar),
-                       check=True, capture_output=True, timeout=30)
-        if self._geometry is None:
-            geom = self._device_geometry()
+        if self._spawn is not None:
+            # Offline/test seam: no adb and no device.  The caller supplies
+            # geometry; the helper contract is otherwise identical.
+            geom = self._geometry or GeometryRef(
+                1024, 640, "offline:1024x640", "offline")
         else:
-            geom = self._geometry
-        cmd = self._cmd("shell", f"CLASSPATH={self.remote_jar}",
-                        "app_process", "/", "petit.e04.E04Touch",
-                        self.token, str(geom.width), str(geom.height),
-                        str(self.max_pulse_ms))
-        self._proc = subprocess.Popen(
-            cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, text=True, bufsize=1)
+            if not self.jar.exists():
+                raise ActuatorError("missing_helper_jar", detail=str(self.jar))
+            if shutil.which(self._adb) is None:
+                raise ActuatorError("adb_not_found", detail=self._adb)
+            subprocess.run(self._cmd("push", str(self.jar), self.remote_jar),
+                           check=True, capture_output=True, timeout=30)
+            geom = self._geometry if self._geometry is not None else self._device_geometry()
+        if self._spawn is not None:
+            proc = self._spawn(geom)
+        else:
+            cmd = self._cmd("shell", f"CLASSPATH={self.remote_jar}",
+                            "app_process", "/", "petit.e04.E04Touch",
+                            self.token, str(geom.width), str(geom.height),
+                            str(self.max_pulse_ms),
+                            str(int(self.clock_max_uncertainty_ms)),
+                            str(int(self.max_validity_lead_ms)))
+            proc = subprocess.Popen(
+                cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True, bufsize=1)
+        self._proc = proc
         self._reader = threading.Thread(target=self._read_loop,
                                         name="e04-local-reader", daemon=True)
         self._reader.start()
@@ -517,20 +561,42 @@ class LocalAndroidActuator(TouchActuator):
             raise ActuatorError("helper_start_timeout",
                                 detail="no READY from E04Touch")
         parts = line.split()
-        if len(parts) < 7 or parts[1] != "READY":
+        if len(parts) < 11 or parts[1] != "READY":
             self._kill()
-            raise ActuatorError("helper_bad_ready", detail=line[:200])
+            raise ActuatorError(
+                "helper_protocol_mismatch",
+                detail="E04.1 requires protocol v2 READY: " + line[:200])
         if parts[2] != self.token:
             self._kill()
             raise ActuatorError("helper_token_mismatch")
+        if parts[8] != "2":
+            self._kill()
+            raise ActuatorError("helper_protocol_mismatch",
+                                detail=f"helper protocol {parts[8]!r}, need v2")
+        self._protocol = parts[8]
         self._pid = int(parts[6]) if parts[6].isdigit() else None
-        self._sdk = int(parts[7]) if len(parts) > 7 and parts[7].isdigit() else None
-        self._ready = True
+        self._sdk = int(parts[7]) if parts[7].isdigit() else None
+        self._helper_max_uncertainty_ms = (
+            int(parts[9]) if parts[9].isdigit() else None)
+        self._helper_max_validity_lead_ms = (
+            int(parts[10]) if parts[10].isdigit() else None)
         self._geometry = GeometryRef(int(parts[3]), int(parts[4]),
                                      geom.geometry_id, geom.session_id,
                                      geom.epoch_id)
         # Protocol lines are queued; drain the READY-only stream.
         self._reader_thread_dispatch()
+        self._ready = True
+        try:
+            self._sync_clock()
+        except ClockSyncError as exc:
+            self._ready = False
+            self._kill()
+            raise ActuatorError("clock_sync_failed", detail=str(exc)) from exc
+        if self._clock_sync is None:
+            self._ready = False
+            self._kill()
+            raise ActuatorError("clock_sync_failed",
+                                detail="no bounded clock relation")
 
     def _device_geometry(self) -> GeometryRef:
         out = subprocess.run(self._cmd("shell", "wm", "size"),
@@ -560,12 +626,15 @@ class LocalAndroidActuator(TouchActuator):
         for line in proc.stdout:
             line = line.rstrip("\r\n")
             if line:
-                # Dispatch as well as queue: the queue is only used to wait
-                # for READY during open(); after that the reader must keep the
-                # condition variables updated or DOWN/UP acks are lost.
-                self._lines.put(line)
+                # The queue is only used to wait for READY during open().
+                # Once the helper is ready, dispatch directly so a long
+                # session cannot accumulate every ACK in an unused queue.
+                if not self._ready:
+                    self._lines.put(line)
                 self._dispatch(line)
-        self._eof = True
+        with self._cond:
+            self._eof = True
+            self._cond.notify_all()
         self._lines.put(None)
 
     def _reader_thread_dispatch(self) -> None:
@@ -579,12 +648,175 @@ class LocalAndroidActuator(TouchActuator):
                 continue
             self._dispatch(line)
 
+    def _sync_clock(self) -> ClockSync:
+        """Estimate a bounded host->Android offset with PING/PONG.
+
+        Three exchanges are written back-to-back.  The intersection of their
+        individual bounds is conservative even when the path is asymmetric.
+        No touch command is sent by this method.
+        """
+        pings: list[str] = []
+        with self._cond:
+            self._pong_samples = []
+            self._ping_t0.clear()
+        for _ in range(self.clock_sync_samples):
+            with self._cond:
+                ping_id = str(self._ping_next)
+                self._ping_next += 1
+                t0 = self._clock()
+                self._ping_t0[ping_id] = t0
+            if not self._send(f"PING {self.token} {ping_id}"):
+                raise ClockSyncError("clock_ping_send_failed")
+            pings.append(ping_id)
+        deadline = self._clock() + self.clock_sync_timeout_s
+        with self._cond:
+            while len(self._pong_samples) < len(pings):
+                remaining = deadline - self._clock()
+                if remaining <= 0:
+                    break
+                self._cond.wait(min(0.05, remaining))
+            samples = list(self._pong_samples)
+        if len(samples) < len(pings):
+            raise ClockSyncError(
+                "clock_pong_timeout",
+                detail=f"{len(samples)}/{len(pings)} PONG received")
+        sync = estimate_clock_sync(
+            samples, drift_ppm=self.clock_drift_ppm,
+            max_uncertainty_ms=self.clock_max_uncertainty_ms)
+        helper_limit = self._helper_max_uncertainty_ms
+        if helper_limit is not None and sync.uncertainty_ms > helper_limit:
+            raise ClockSyncError(
+                "clock_helper_limit_exceeded",
+                detail=f"{sync.uncertainty_ms}ms > helper {helper_limit}ms")
+        with self._cond:
+            self._clock_sync = sync
+            self._clock_sync_at = self._clock()
+        return sync
+
+    def _ensure_clock_sync(self, now: float) -> ClockSync:
+        with self._cond:
+            sync = self._clock_sync
+            synced_at = self._clock_sync_at
+        if (sync is not None and synced_at is not None
+                and now - synced_at <= self.clock_sync_max_age_s):
+            return sync
+        if not self._ready:
+            raise ClockSyncError("clock_helper_not_ready")
+        return self._sync_clock()
+
+    def clock_status(self) -> dict:
+        with self._cond:
+            sync = self._clock_sync
+            at = self._clock_sync_at
+        if sync is None:
+            return {"valid": False, "reason": "not_synchronised"}
+        now = self._clock()
+        return {
+            "valid": (at is not None
+                      and now - at <= self.clock_sync_max_age_s),
+            "age_s": None if at is None else round(now - at, 6),
+            "max_age_s": self.clock_sync_max_age_s,
+            "uncertainty_ms": sync.uncertainty_ms,
+            "rtt_min_ms": round(sync.rtt_min_s * 1000.0, 3),
+            "drift_ppm": sync.drift_ppm,
+            "samples": len(sync.samples),
+            "theta_lower_s": round(sync.theta_lower_s, 9),
+            "theta_upper_s": round(sync.theta_upper_s, 9),
+        }
+
+    def _expiry_for_deadline(self, now: float, deadline_mono: float
+                             ) -> tuple[int, int, ClockSync, int]:
+        """Return (android_expiry_ms, uncertainty_ms, sync, now_hi_ms).
+
+        Raises ``ClockSyncError`` when the relation cannot accredit the
+        command.  The returned expiry is conservative: if Android has not
+        passed it, the host deadline has not passed either.
+        """
+        sync = self._ensure_clock_sync(now)
+        now_lo_ms, now_hi_ms = sync.android_now_bounds_ms(now)
+        expiry = sync.android_deadline_ms(deadline_mono)
+        uncertainty = sync.uncertainty_ms_at(now)
+        if uncertainty > int(self.clock_max_uncertainty_ms):
+            raise ClockSyncError(
+                "clock_uncertainty_too_large",
+                detail=f"{uncertainty}ms > {int(self.clock_max_uncertainty_ms)}ms")
+        # Even the latest plausible Android "now" must still be strictly
+        # before the conservative deadline.  Otherwise the command may
+        # already be expired before it is even written.
+        if expiry <= now_hi_ms + 1:
+            raise ClockSyncError(
+                "deadline_within_clock_uncertainty",
+                detail=f"expiry={expiry}ms now_hi={now_hi_ms}ms")
+        # The helper rejects deadlines beyond its bounded lead.  Check with
+        # the *earliest* plausible Android now so the host never sends a
+        # command the device would have to refuse.
+        if expiry - now_lo_ms > self.max_validity_lead_ms:
+            raise ClockSyncError(
+                "validity_lead_too_long",
+                detail=f"lead={expiry - now_lo_ms}ms > "
+                       f"{self.max_validity_lead_ms}ms")
+        return expiry, uncertainty, sync, now_hi_ms
+
     def _dispatch(self, line: str) -> None:
         if not line.startswith("E04 "):
             return
         parts = line.split()
         kind = parts[1] if len(parts) > 1 else ""
-        if kind == "DOWN":
+        if kind == "PONG":
+            # E04 PONG <android_uptime_ms> <active> <ping_id>
+            if len(parts) < 5:
+                return
+            try:
+                android_ms = int(parts[2])
+                ping_id = parts[4]
+            except (IndexError, ValueError):
+                return
+            with self._cond:
+                t0 = self._ping_t0.pop(ping_id, None)
+                if t0 is not None:
+                    try:
+                        sample = ClockSample(
+                            ping_id=ping_id, host_sent_mono=t0,
+                            host_recv_mono=self._clock(),
+                            android_uptime_ms=android_ms)
+                    except ClockSyncError as exc:
+                        # A malformed PONG must not kill the reader thread.
+                        self._fault = f"clock_sample:{exc}"
+                    else:
+                        self._pong_samples.append(sample)
+                    self._cond.notify_all()
+        elif kind == "CANCELLED":
+            # A pending pulse was removed before it could create contact.
+            # The host must not wait for an UP in that case.
+            try:
+                aid = self._action_from_id(parts[2])
+            except (IndexError, ValueError):
+                return
+            detail = parts[3] if len(parts) > 3 else "pending"
+            with self._cond:
+                self._up_results[aid] = ExecutionResult(
+                    aid, self.backend, "up", ExecutionStatus.CANCELLED,
+                    self._clock(), self._clock(), reason="cancelled_pending",
+                    detail=f"helper cancelled pending pulse ({detail})",
+                    delivery="helper_accepted",
+                    contact_state=ContactState.UP,
+                    requested_ms=self._active_requested_ms,
+                    extra={"helper_reason": detail, "contact_created": False})
+                if self._down_result is None:
+                    # A begin_hold() caller must stop waiting: no contact was
+                    # created, so no DOWN ack will ever arrive.
+                    self._down_result = ExecutionResult(
+                        aid, self.backend, "down", ExecutionStatus.CANCELLED,
+                        self._clock(), self._clock(),
+                        reason="cancelled_pending",
+                        detail="cancelled before DOWN",
+                        contact_state=ContactState.UP,
+                        extra={"helper_reason": detail,
+                               "contact_created": False})
+                if self._active_id == aid:
+                    self._active_id = None
+                self._cond.notify_all()
+        elif kind == "DOWN":
             try:
                 aid = self._action_from_id(parts[2])
                 down_ms = int(parts[3])
@@ -599,14 +831,15 @@ class LocalAndroidActuator(TouchActuator):
                         aid, self.backend, "down", ExecutionStatus.ACCEPTED,
                         self._clock(), self._clock(), delivery="helper_accepted",
                         contact_state=ContactState.DOWN,
-                        android_down_ms=down_ms, requested_ms=req)
+                        android_down_ms=down_ms, requested_ms=req,
+                        extra=dict(self._active_clock))
                 else:
                     self._down_result = ExecutionResult(
                         aid, self.backend, "down", ExecutionStatus.REJECTED,
                         self._clock(), self._clock(),
                         detail="InputManager refused DOWN",
                         contact_state=ContactState.UP, android_down_ms=down_ms,
-                        requested_ms=req)
+                        requested_ms=req, extra=dict(self._active_clock))
                 self._cond.notify_all()
         elif kind == "UP":
             try:
@@ -698,6 +931,23 @@ class LocalAndroidActuator(TouchActuator):
                                    ExecutionStatus.EXPIRED, now, now,
                                    reason=reason, detail="deadline passed",
                                    contact_state=ContactState.UP)
+        try:
+            expiry_ms, uncertainty_ms, sync, now_hi_ms = (
+                self._expiry_for_deadline(now, deadline_mono))
+        except ClockSyncError as exc:
+            return ExecutionResult(
+                action_id, self.backend, "down", ExecutionStatus.EXPIRED,
+                now, self._clock(), reason=reason,
+                detail=f"clock cannot accredit pulse: {exc}",
+                contact_state=ContactState.UP,
+                extra={"clock": exc.reason, "clock_detail": exc.detail,
+                       "clock_status": self.clock_status()})
+        clock_extra = {
+            "clock_expiry_android_ms": expiry_ms,
+            "clock_uncertainty_ms": uncertainty_ms,
+            "clock_now_hi_ms": now_hi_ms,
+            "clock_sync": sync.as_dict(),
+        }
         with self._cond:
             if self._active_id is not None:
                 return ExecutionResult(action_id, self.backend, "down",
@@ -714,18 +964,23 @@ class LocalAndroidActuator(TouchActuator):
                                            contact_state=ContactState.UP)
             self._active_id = action_id
             self._active_requested_ms = int(duration_ms)
+            self._active_expiry_ms = expiry_ms
+            self._active_uncertainty_ms = uncertainty_ms
+            self._active_clock = clock_extra
             self._down_result = None
             self._android_down_ms = None
         wire_id = self._new_wire_id(action_id)
         if not self._send(f"PULSE {self.token} {wire_id} {int(round(x))} "
-                          f"{int(round(y))} {int(duration_ms)}"):
+                          f"{int(round(y))} {int(duration_ms)} {expiry_ms} "
+                          f"{uncertainty_ms}"):
             with self._cond:
                 self._active_id = None
             return ExecutionResult(action_id, self.backend, "down",
                                    ExecutionStatus.TRANSPORT_ERROR, now,
                                    self._clock(), reason=reason,
                                    detail="cannot write helper stdin",
-                                   contact_state=ContactState.UNKNOWN)
+                                   contact_state=ContactState.UNKNOWN,
+                                   extra=clock_extra)
         deadline = self._clock() + self.ack_timeout_s
         with self._cond:
             while self._down_result is None and action_id not in self._rejects:
@@ -740,12 +995,20 @@ class LocalAndroidActuator(TouchActuator):
         with self._cond:
             self._active_id = None
         if reject:
+            if reject.startswith("BUSY"):
+                status = ExecutionStatus.BUSY
+            elif ("expired" in reject or "clock_unverified" in reject
+                  or "clock_uncertain" in reject):
+                # The helper refused to touch the screen because it could not
+                # accredit the command's validity.  No contact was created.
+                status = ExecutionStatus.EXPIRED
+            else:
+                status = ExecutionStatus.REJECTED
             return ExecutionResult(action_id, self.backend, "down",
-                                   ExecutionStatus.BUSY
-                                   if reject.startswith("BUSY")
-                                   else ExecutionStatus.REJECTED,
-                                   now, self._clock(), reason=reason,
-                                   detail=reject, contact_state=ContactState.UP)
+                                   status, now, self._clock(),
+                                   reason=reason, detail=reject,
+                                   contact_state=ContactState.UP,
+                                   extra=dict(clock_extra))
         return ExecutionResult(action_id, self.backend, "down",
                                ExecutionStatus.TIMEOUT, now, self._clock(),
                                reason=reason, detail="no DOWN ack",
@@ -871,6 +1134,8 @@ class LocalAndroidActuator(TouchActuator):
                     "fault": self._fault, "eof": self._eof,
                     "ready": self._ready, "pid": self._pid, "sdk": self._sdk,
                     "active": self._active_id,
+                    "protocol": self._protocol,
+                    "clock": self.clock_status(),
                     "geometry": None if self._geometry is None else self._geometry.as_dict(),
                     "capacity": dict(self.capabilities)}
 

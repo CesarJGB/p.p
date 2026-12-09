@@ -11,7 +11,7 @@ scrcpy ni Petit Planet.** No se declara ningún comportamiento físico del juego
 | SHA final de la rama | el commit que contiene este informe; se verifica con `git rev-parse p12/orientacion-autonoma-camara` y contra el remoto |
 | P11.1 | 12/12 comprobaciones |
 | Regresión P11 | 21/21 comprobaciones |
-| P12 | 27/27 comprobaciones |
+| P12 | 28/28 comprobaciones |
 | Movimiento controlado | 21/21 casos válidos; error máximo 0,000528 |
 | Tablet / juego | **no usados** |
 
@@ -138,7 +138,7 @@ Estados: `WAITING_TARGET`, `TARGET_ACQUIRED`, `EVALUATING`,
 
 ### 6.1 Semántica
 
-- `scripts/p12_verify.py`: **27/27**. Cubre movimiento conocido, estático, sin
+- `scripts/p12_verify.py`: **28/28**. Cubre movimiento conocido, estático, sin
   textura, pez excluido, rotación/escala, HUD, compensación, identidad,
   velocidad suprimida, intervalo de movimiento, propuesta acotada,
   convergencia, confirmación de alineación, no-progreso, respuesta opuesta,

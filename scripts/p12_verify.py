@@ -536,6 +536,27 @@ def test_controller_loss_recovery() -> None:
            "reason": d2.reason})
 
 
+def test_controller_recovery_reconfirms_alignment() -> None:
+    h = PerceptionHarness()
+    pos = (0.505, 0.565)
+    r = h.prime(pos, t=1000.0)
+    ctrl = OrientationController()
+    ctrl.update(r, now_mono=1000.1, world_state="free_confirmed")
+    r2 = h.frame(pos, t=1000.2)
+    aligned = ctrl.update(r2, now_mono=1000.2, world_state="free_confirmed")
+    missing = h.frame(pos, t=1000.3, dets=False)
+    rec = ctrl.update(missing, now_mono=1000.3, world_state="free_confirmed")
+    back = h.frame(pos, t=1000.4)
+    after = ctrl.update(back, now_mono=1000.4, world_state="free_confirmed")
+    check("p12_recovery_reconfirms_alignment",
+          aligned.state is OrientationState.ALIGNED
+          and rec.state is OrientationState.RECOVERING
+          and after.state is not OrientationState.ALIGNED
+          and after.action is OrientationAction.HOLD,
+          {"aligned": aligned.state.value, "loss": rec.state.value,
+           "after": after.state.value, "action": after.action.value})
+
+
 def test_controller_identity_change_resets() -> None:
     h = PerceptionHarness()
     r = h.prime((0.62, 0.55))
@@ -599,6 +620,7 @@ def main() -> int:
                test_controller_timeout_and_stop,
                test_controller_world_state_blocks,
                test_controller_loss_recovery,
+               test_controller_recovery_reconfirms_alignment,
                test_controller_identity_change_resets,
                test_p14_handoff_not_aligned):
         fn()

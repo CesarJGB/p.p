@@ -556,6 +556,10 @@ class OrientationController:
                                   requires_new=True)
         if self._recovering_since is None:
             self._recovering_since = now
+            # A gap invalidates the previous alignment evidence: after
+            # reacquisition the controller must confirm freshness again.
+            self._aligned = False
+            self._within_count = 0
             self._set_state(OrientationState.RECOVERING, reason, now)
             return self._decision(OrientationAction.WAIT_OBSERVATION,
                                   f"recovering:{reason}", now,

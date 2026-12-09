@@ -13,7 +13,7 @@ publicados tienen el UID enmascarado; los pesos ONNX no se redistribuyen.
 | `motion_real_cast3/` | 45 frames del burst de lanzamiento; 43/44 válidas. |
 | `motion_sweep.json` / `.md` | Barrido de 21 traslaciones conocidas sobre un frame real; error máximo 0,000528. |
 | `vectors/` | Vectores portables de tracking, selección, movimiento, error visual, decisiones y transiciones; `manifest.json` con `policy_digest`. |
-| `p12_verify_report.json` | 27/27 comprobaciones semánticas; no es precisión real. |
+| `p12_verify_report.json` | 28/28 comprobaciones semánticas; no es precisión real. |
 | `validation_report.md` | Informe integrado P11.1 + P12, métricas, límites y contrato P14. |
 
 ## Cómo leer los escenarios

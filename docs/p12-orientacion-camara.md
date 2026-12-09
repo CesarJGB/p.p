@@ -377,7 +377,7 @@ captura.
 
 Todo es offline: sin tablet, ADB, scrcpy ni Petit Planet.
 
-### 8.1 Semántica (`scripts/p12_verify.py`, 27/27)
+### 8.1 Semántica (`scripts/p12_verify.py`, 28/28)
 
 Cubre: traslación conocida, estático, falta de textura, exclusión de pez,
 abstención ante rotación/escala, exclusión de HUD, compensación de paneo,

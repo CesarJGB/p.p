@@ -233,6 +233,16 @@
       }
     },
     {
+      "check": "p12_recovery_reconfirms_alignment",
+      "ok": true,
+      "detail": {
+        "aligned": "aligned",
+        "loss": "recovering",
+        "after": "evaluating",
+        "action": "hold"
+      }
+    },
+    {
       "check": "p12_identity_change_restarts_episode",
       "ok": true,
       "detail": {
@@ -285,8 +295,8 @@
       ]
     }
   ],
-  "passed": 27,
+  "passed": 28,
   "failed": 0,
   "verdict": "PASS",
-  "timestamp": "2026-12-09T14:06:12-0600"
+  "timestamp": "2026-12-09T14:07:01-0600"
 }

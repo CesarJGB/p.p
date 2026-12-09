@@ -8,8 +8,8 @@ comportamiento físico del juego.
 | --- | --- |
 | SHA inicial obligatorio | `ed505efd08f231cd239da54606d0cb7c4528adb3` |
 | Rama | `p14-1/apuntado-autonomo-anzuelo` |
-| SHA de implementación | `PENDING_IMPLEMENTATION_SHA` |
-| SHA final de la rama | `PENDING_FINAL_SHA` |
+| SHA de implementación | `0fe9678412f11081d49ea872d622a98cd8a1638a` |
+| SHA final de la rama | el commit de documentación que contiene este informe; se verifica con `git rev-parse p14-1/apuntado-autonomo-anzuelo` y contra el remoto |
 | P12.1 F01/F02 | 17/17 |
 | Regresión P12 | 28/28 |
 | P14.1 | 26/26 |

@@ -7,6 +7,7 @@ scrcpy ni Petit Planet.** No se declara ningún comportamiento físico del juego
 | --- | --- |
 | SHA inicial obligatorio | `ed505efd08f231cd239da54606d0cb7c4528adb3` |
 | Rama | `p14-1/apuntado-autonomo-anzuelo` |
+| SHA de implementación | `0fe9678412f11081d49ea872d622a98cd8a1638a` |
 | P12.1 (F01/F02) | 17/17 comprobaciones |
 | Regresión P12 | 28/28 comprobaciones |
 | Movimiento controlado | 21/21 casos válidos; error máximo 0,000528 |

@@ -230,8 +230,11 @@ def test_identity_authority_recheck() -> None:
                dets=[(_bbox(0.51, 0.50), 0.85, "fish")], now=1000.1)
     check("f02_identity_change_during_inference_blocks_action",
           r.frame_status == FrameStatus.IDENTITY_CHANGED
-          and r.actionable is False,
-          {"status": r.frame_status.value, "calls": calls["n"]})
+          and r.actionable is False
+          and r.target is None
+          and r.selection_status == SelectionStatus.ABSTAINED,
+          {"status": r.frame_status.value, "calls": calls["n"],
+           "selection": r.selection_status.value})
 
 
 def test_actionable_at_consumption() -> None:

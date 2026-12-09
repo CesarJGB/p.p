@@ -17,7 +17,7 @@
       "check": "f01_age_uses_current_instant",
       "ok": true,
       "detail": {
-        "age": 0.8000659115612052,
+        "age": 0.8000543426721833,
         "expected": 0.8
       }
     },
@@ -67,10 +67,10 @@
         "status": "stale",
         "age": {
           "observation_mono": 1000.1,
-          "processing_mono": 1001.350627,
+          "processing_mono": 1001.350654,
           "age_before_inference_s": 0.1,
-          "age_after_inference_s": 1.250627,
-          "inference_ms": 1150.3637,
+          "age_after_inference_s": 1.250654,
+          "inference_ms": 1150.3876,
           "expired_during_inference": true,
           "identity_rechecked": false,
           "post_status": "stale",
@@ -102,7 +102,8 @@
       "ok": true,
       "detail": {
         "status": "identity_changed",
-        "calls": 3
+        "calls": 3,
+        "selection": "abstained"
       }
     },
     {
@@ -118,5 +119,5 @@
   "passed": 12,
   "failed": 0,
   "verdict": "PASS",
-  "timestamp": "2026-12-09T14:05:17-0600"
+  "timestamp": "2026-12-09T14:07:45-0600"
 }

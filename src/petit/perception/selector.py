@@ -292,7 +292,8 @@ class FishSelector:
                                      track_list, now, identity))
         if frame_status in (FrameStatus.INVALID_TIME,
                             FrameStatus.INVALID_GEOMETRY,
-                            FrameStatus.STREAM_NOT_LIVE):
+                            FrameStatus.STREAM_NOT_LIVE,
+                            FrameStatus.IDENTITY_CHANGED):
             return self._abstain(f"frame_{frame_status.value}",
                                  candidates=())
 

@@ -23,6 +23,11 @@ No se crea una segunda implementación de la política. Si se porta, debe ser un
 **puerto del mismo contrato** validado con los vectores de
 `artifacts/p12/vectors/`.
 
+`petit.orientation.controller` y `types` no importan OpenCV: el paquete carga
+`motion` de forma diferida, así que un consumidor stdlib (Kotlin/C++ o una
+prueba de contrato) no paga por OpenCV. La estimación de movimiento sí lo
+importa cuando se usa.
+
 ## 2. Vectores de referencia portables
 
 Generados por [`scripts/p12_vectors.py`](../scripts/p12_vectors.py):

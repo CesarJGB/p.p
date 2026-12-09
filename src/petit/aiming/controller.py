@@ -152,6 +152,12 @@ class AimController:
         self._stop_reason: str | None = None
         self._fault_reason: str | None = None
         self._started_mono: float | None = None
+        #: Session-level budget: target switches may reset local progress but
+        #: must not reset the whole aiming budget (otherwise switching targets
+        #: could hide repeated failures indefinitely).
+        self._session_started_mono: float | None = None
+        self._total_attempts = 0
+        self._total_corrections = 0
         self._target_id: str | None = None
         self._identity_key: tuple[str, str, str] | None = None
         self._attempts = 0
@@ -201,6 +207,9 @@ class AimController:
         self._stop_reason = None
         self._fault_reason = None
         self._started_mono = None
+        self._session_started_mono = None
+        self._total_attempts = 0
+        self._total_corrections = 0
         self._target_id = None
         self._identity_key = None
         self._attempts = 0
@@ -345,6 +354,8 @@ class AimController:
         if self._target_id is None:
             self._target_id = target.target_id
             self._started_mono = now
+            if self._session_started_mono is None:
+                self._session_started_mono = now
             self._set_state(AimState.TARGET_ACQUISITION,
                             "target_acquired", now)
         elif target.target_id != self._target_id:
@@ -357,6 +368,8 @@ class AimController:
             self._aligned = False
             self._pending = None
             self._proposed = None
+            # The new target gets its own local progress window, but the
+            # session time/attempts/corrections budgets are preserved.
             self._started_mono = now
             self._set_state(AimState.TARGET_ACQUISITION,
                             "target_switched", now)
@@ -444,12 +457,13 @@ class AimController:
         self._within_count = 0
 
         # -- bounded abandonment -----------------------------------------
-        if self._started_mono is not None and (
-                now - self._started_mono > self.config.time_budget_s):
+        session_ref = self._session_started_mono or self._started_mono
+        if session_ref is not None and (
+                now - session_ref > self.config.time_budget_s):
             return self.abstain(now_mono=now, reason="time_budget_exhausted")
-        if self._attempts >= self.config.max_attempts:
+        if self._total_attempts >= self.config.max_attempts:
             return self.abstain(now_mono=now, reason="max_attempts")
-        if self._corrections >= self.config.max_corrections:
+        if self._total_corrections >= self.config.max_corrections:
             return self.abstain(now_mono=now, reason="max_corrections")
         if self._opposite >= self.config.opposite_patience:
             return self.abstain(now_mono=now,
@@ -560,6 +574,8 @@ class AimController:
             owner=TouchOwner.AIM)
         self._attempts += 1
         self._corrections += 1
+        self._total_attempts += 1
+        self._total_corrections += 1
         self._pending = command
         self._pending_error_mag = vector_norm(command.error_before_norm)
         self._pending_required_shift = (
@@ -1011,9 +1027,10 @@ class AimController:
                   launch_readiness: LaunchReadiness | None = None,
                   notes: tuple[str, ...] = ()) -> AimDecision:
         remaining = None
-        if self._started_mono is not None:
+        session_ref = self._session_started_mono or self._started_mono
+        if session_ref is not None:
             remaining = max(0.0, self.config.time_budget_s
-                            - (now - self._started_mono))
+                            - (now - session_ref))
         target = self._last_perception.target if (
             self._last_perception is not None) else None
         frame = relation.frame if relation is not None else (
@@ -1033,8 +1050,8 @@ class AimController:
             attempt_index=self._attempts,
             max_attempts=self.config.max_attempts,
             budget_remaining_s=remaining,
-            deadline_mono=(self._started_mono + self.config.time_budget_s
-                           if self._started_mono is not None else None),
+            deadline_mono=(session_ref + self.config.time_budget_s
+                           if session_ref is not None else None),
             gain_estimate=(self._gain[0], self._gain[1]),
             gain_evidence=self._gain_evidence,
             corrections_applied=self._corrections,
@@ -1147,7 +1164,10 @@ class AimController:
             diagnostics={
                 "state": self.state.value,
                 "attempts": self._attempts,
+                "total_attempts": self._total_attempts,
                 "corrections": self._corrections,
+                "total_corrections": self._total_corrections,
+                "session_started_mono": self._session_started_mono,
                 "gain_estimate": [round(v, 4) for v in self._gain],
                 "gain_evidence": self._gain_evidence,
                 "timeline": (None if self._timeline is None

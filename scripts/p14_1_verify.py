@@ -556,6 +556,44 @@ def test_controller_cancel_during_trajectory() -> None:
            else ctrl._timeline.phase})
 
 
+def test_controller_target_switch_preserves_session_budget() -> None:
+    plant = VirtualAimPlant(PlantConfig(gain_x=0.25, gain_y=0.25),
+                            fish_position=(0.58, 0.46),
+                            reticle_position=(0.66, 0.49))
+    ctrl = AimController(AimConfig(time_budget_s=12.0))
+    t = 1000.0
+    identity = _identity("switch", 1, t)
+    perception, reticle = plant.observation(identity, now_mono=t)
+    decision = ctrl.update(now_mono=t, perception=perception,
+                           handoff=_handoff(t, identity, plant.fish_position),
+                           reticle=reticle, world_state="aiming")
+    if decision.proposes_touch:
+        execution = plant.execute(decision.correction.trajectory,
+                                  now_mono=t)
+        ctrl.note_action_sent(decision.correction.command_id,
+                              now_mono=t, execution=execution)
+    session_start = ctrl._session_started_mono
+    total_before = ctrl._total_attempts
+    identity2 = _identity("switch2", 2, t + 0.12)
+    plant.step(t + 0.12)
+    perception2, reticle2 = plant.observation(identity2, now_mono=t + 0.12)
+    switched = replace(perception2,
+                       target=replace(perception2.target,
+                                      target_id="trk-other"))
+    handoff2 = replace(_handoff(t + 0.12, identity2, plant.fish_position),
+                       target_id="trk-other")
+    ctrl.update(now_mono=t + 0.12, perception=switched,
+                handoff=handoff2, reticle=reticle2, world_state="aiming")
+    check("p141_target_switch_preserves_session_budget",
+          session_start is not None
+          and ctrl._session_started_mono == session_start
+          and ctrl._total_attempts == total_before
+          and ctrl._target_id == "trk-other",
+          {"session_start": session_start,
+           "total_attempts": ctrl._total_attempts,
+           "target": ctrl._target_id})
+
+
 def test_controller_p14_2_handoff() -> None:
     result = run_aim(PlantConfig(gain_x=0.25, gain_y=0.25))
     hand = result["controller"].handoff(now_mono=result["t"])
@@ -716,6 +754,7 @@ def main() -> int:
         test_controller_duplicate_frames_not_consumed,
         test_controller_geometry_change_resets,
         test_controller_cancel_during_trajectory,
+        test_controller_target_switch_preserves_session_budget,
         test_controller_p14_2_handoff,
         test_joystick_modes_and_bounds,
         test_trajectory_from_error_opposes_error,

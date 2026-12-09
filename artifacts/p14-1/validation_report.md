@@ -12,7 +12,7 @@ comportamiento físico del juego.
 | SHA final de la rama | el commit de documentación que contiene este informe; se verifica con `git rev-parse p14-1/apuntado-autonomo-anzuelo` y contra el remoto |
 | P12.1 F01/F02 | 17/17 |
 | Regresión P12 | 28/28 |
-| P14.1 | 26/26 |
+| P14.1 | 27/27 |
 | Actuador Android | 19/19 |
 | Vectores | 5 JSON + imágenes + manifiesto |
 | Tablet / juego | **no usados** |
@@ -129,6 +129,7 @@ Escenarios de planta virtual:
 | Pez en movimiento | converge o se abstiene |
 | Duplicados | no se consumen |
 | Cambio de geometría | reinicia identidad |
+| Cambio de objetivo | presupuesto de sesión preservado |
 | Cancelación | STOP limpia pendiente |
 | Coordinación | un propietario; P12→P14.1 verificado |
 

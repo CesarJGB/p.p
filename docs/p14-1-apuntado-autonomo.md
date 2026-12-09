@@ -188,6 +188,7 @@ Implementa:
 - máximo de intentos, correcciones y tiempo;
 - paso mínimo/máximo por eje y vector;
 - ganancia firmada adaptativa ligera (sin PID/MPC);
+- presupuesto de sesión que no se reinicia al cambiar de objetivo;
 - detección de ausencia de progreso, respuesta contraria y oscilación;
 - pérdida/recuperación de objetivo y retículo;
 - abstención ante incertidumbre;
@@ -252,7 +253,7 @@ implementar la liberación, el lanzamiento y la confirmación de aterrizaje.
 
 | Comprobación | Resultado |
 | --- | --- |
-| P14.1 semántica | 26/26 |
+| P14.1 semántica | 27/27 |
 | Planta lineal | converge, 4 correcciones |
 | Ganancia desconocida 0,45/0,20 | adapta y converge |
 | No lineal / acoplamiento / retardo | converge dentro del presupuesto |

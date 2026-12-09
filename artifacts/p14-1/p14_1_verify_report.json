@@ -269,6 +269,15 @@
       }
     },
     {
+      "check": "p141_target_switch_preserves_session_budget",
+      "ok": true,
+      "detail": {
+        "session_start": 1000.0,
+        "total_attempts": 1,
+        "target": "trk-other"
+      }
+    },
+    {
       "check": "p141_p14_2_handoff_visual_only",
       "ok": true,
       "detail": {
@@ -348,9 +357,9 @@
       }
     }
   ],
-  "passed": 26,
+  "passed": 27,
   "failed": 0,
   "verdict": "PASS",
-  "elapsed_s": 9.206,
-  "timestamp": "2026-12-09T15:00:59-0600"
+  "elapsed_s": 9.19,
+  "timestamp": "2026-12-09T15:03:20-0600"
 }

@@ -7,7 +7,7 @@ redistribuyen.
 | Archivo/directorio | Contenido |
 | --- | --- |
 | `validation_report.md` | Informe integrado P12.1 + P14.1 |
-| `p14_1_verify_report.json` | 26 comprobaciones semánticas de P14.1 |
+| `p14_1_verify_report.json` | 27 comprobaciones semánticas de P14.1 |
 | `replay/controlled/` | Anillo sintético sobre frame real + planta virtual; 14 cuadros, 4 correcciones, `ALIGNED_ESTIMATED`; traza, resumen, frames y contact sheet |
 | `replay/recorded/` | Frames reales sin retículo; 0 detecciones y abstención, sin alineación fabricada |
 | `vectors/` | Vectores portables de retículo, relación, controlador, joystick y protocolo; imágenes y manifiesto |

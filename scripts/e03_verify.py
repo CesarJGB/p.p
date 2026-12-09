@@ -30,10 +30,11 @@ from petit.observable import (E07_POSITIVE_ACCREDITED, ActionDeclaration,  # noq
                               ActionGate, ActionKind, ActionStatus,
                               AttemptLedger, AttemptOutcome, FrameRef,
                               Observation, ObservableWorld, ResultEvidence,
-                              VisualSignals, WorldConfig, WorldState,
-                              classify_result)
+                              VisualSignals, WorldConfig, WorldSnapshot,
+                              WorldState, classify_result)
 from petit.recording import RunRecorder  # noqa: E402
 from petit.semiauto import SemiAutoFisher, snapshot_is_opaque  # noqa: E402
+from petit.video import FramePacket, PTS_VERIFIED  # noqa: E402
 from petit.state_vision import StateVision  # noqa: E402
 
 INITIAL_SHA = "f26ea480305f45e566251536bee36ce2a190269b"
@@ -480,6 +481,88 @@ def test_stop_release(tmp: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
+# 5b. Real _reel control flow: minigame end -> release -> transition
+# ---------------------------------------------------------------------------
+class ReelClient(SpyClient):
+    max_fps = 12
+    bitrate = 900_000
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.session_id = "s1"
+        self.seq = 0
+        self.grabber = type("G", (), {"geometry": type("Gm", (), {
+            "geometry_id": "g1"})()})()
+
+    def frame_packet(self):
+        self.seq += 1
+        now = time.monotonic()
+        return FramePacket(
+            img=make_frame(64, 96, seed=self.seq), seq=self.seq,
+            pts_us=self.seq * 1000, recv_mono=now, decode_mono=now,
+            publish_mono=now, consume_mono=now, width=96, height=64,
+            session_id="s1", geometry_id="g1", geometry_generation=1,
+            epoch_id="e1", session_epoch=1, packet_seq=self.seq,
+            decode_index=self.seq, pts_identity=PTS_VERIFIED,
+            time_valid=True, actionable=True)
+
+
+def test_reel_transition(tmp: Path) -> None:
+    import petit.semiauto as semiauto_mod
+
+    rec = RunRecorder(tmp / "reel", frames=False)
+    client = ReelClient()
+    fisher = SemiAutoFisher(client, run_dir=tmp / "reel", recorder=rec,
+                            vision=DummyVision(), log=lambda _m: None)
+    fisher.reel_timeout_s = 8.0
+    base = WorldSnapshot(
+        state=WorldState.BITE, actionable=True, reason="confirmed",
+        evidence=("bite_glow",), frame_id="g1:1", seq=1, session_id="s1",
+        geometry_id="g1", epoch_id="e1", confirmed_frames=1, age_s=0.02)
+    fisher._last_world = base
+    calls = {"n": 0}
+
+    def fake_observe(pkt, **_kwargs):
+        calls["n"] += 1
+        frame_id = getattr(pkt, "frame_id", f"g1:{getattr(pkt, 'seq', 0)}")
+        if calls["n"] >= 120:
+            return WorldSnapshot(
+                state=WorldState.TRANSITION, actionable=False,
+                reason="pending_confirmation",
+                evidence=("hud_free:0.45",), frame_id=frame_id,
+                seq=pkt.seq, session_id="s1", geometry_id="g1",
+                epoch_id="e1", confirmed_frames=1, age_s=0.0)
+        return WorldSnapshot(
+            state=WorldState.REELING, actionable=True, reason="confirmed",
+            evidence=("reel_button",), frame_id=frame_id, seq=pkt.seq,
+            session_id="s1", geometry_id="g1", epoch_id="e1",
+            confirmed_frames=1, age_s=0.0)
+
+    fisher._observe = fake_observe
+    old_heartbeat = semiauto_mod.HEARTBEAT_HOLD_S
+    semiauto_mod.HEARTBEAT_HOLD_S = 10.0
+    try:
+        result = fisher._reel()
+    finally:
+        semiauto_mod.HEARTBEAT_HOLD_S = old_heartbeat
+        rec.close(final_summary={"attempts": []}, timeout_s=5.0)
+    events = [json.loads(line) for line in
+              (tmp / "reel" / "events.jsonl").read_text().splitlines()
+              if line.strip()]
+    ups = [e for e in events if e.get("event") == "touch"
+           and (e.get("data") or {}).get("action") == "up"]
+    check("reel_minigame_end_releases_and_transitions",
+          result.outcome == "minigame_ended"
+          and client.hold_ends >= 1
+          and fisher.world.snapshot.state == WorldState.TRANSITION,
+          {"outcome": result.outcome, "hold_ends": client.hold_ends,
+           "world": fisher.world.snapshot.state.value})
+    check("reel_end_up_is_sent",
+          bool(ups)
+          and ups[-1]["data"].get("release_confirmation") == "sent")
+
+
+# ---------------------------------------------------------------------------
 # 6. Static contracts in the live code
 # ---------------------------------------------------------------------------
 def test_static_contracts() -> None:
@@ -592,6 +675,7 @@ def test_replays(tmp: Path) -> dict:
               and payload["report"]["counts"]["open"] == 0)
         check(f"replay_{name}", ok, {"expected": expected, "got": outcome})
         results[name] = payload["report"]
+    results["live_auto_03"] = report
     return results
 
 
@@ -610,6 +694,7 @@ def main() -> int:
         test_classification_and_ledger()
         physical = test_real_frame_signals()
         test_stop_release(tmp)
+        test_reel_transition(tmp)
         test_static_contracts()
         replays = test_replays(tmp)
     finally:

@@ -510,6 +510,7 @@ class ResponseAdmission:
 
     admitted: bool
     reason: str
+    command_id: str | None = None
     frame_id: str | None = None
     frame_seq: int | None = None
     decode_mono: float | None = None
@@ -522,6 +523,7 @@ class ResponseAdmission:
         return {
             "admitted": self.admitted,
             "reason": self.reason,
+            "command_id": self.command_id,
             "frame_id": self.frame_id,
             "frame_seq": self.frame_seq,
             "decode_mono": _r(self.decode_mono),

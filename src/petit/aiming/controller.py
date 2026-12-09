@@ -675,7 +675,8 @@ class AimController:
         assert timeline is not None
         frame = relation.frame
         finished = timeline.finished_mono
-        base = dict(frame_id=(frame.frame_id if frame is not None else None),
+        base = dict(command_id=timeline.command_id,
+                    frame_id=(frame.frame_id if frame is not None else None),
                     frame_seq=(frame.seq if frame is not None else None),
                     decode_mono=(frame.decode_mono if frame is not None
                                  else None),

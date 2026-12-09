@@ -678,7 +678,8 @@ class OrientationController:
         timeline = self._timeline
         assert timeline is not None
         finished = timeline.finished_mono
-        base = dict(frame_id=frame.frame_id, frame_seq=frame.seq,
+        base = dict(command_id=timeline.command_id,
+                    frame_id=frame.frame_id, frame_seq=frame.seq,
                     decode_mono=frame.decode_mono, finished_mono=finished)
 
         def reject(reason: str, evidence: str = "unknown",

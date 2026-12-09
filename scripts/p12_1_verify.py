@@ -176,6 +176,7 @@ def test_accredited_post_action_observation_learns_gain() -> None:
     check("p121_accredited_observation_is_consumed",
           adm is not None and adm["admitted"]
           and adm["reason"] == "capture_after_finish"
+          and adm["command_id"] == rig.cmd.command_id
           and rig.ctrl._pending is None
           and rig.ctrl.gain_evidence > 0
           and rig.ctrl.gain_estimate[0] < 0,

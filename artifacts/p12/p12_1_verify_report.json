@@ -31,6 +31,7 @@
         "admission": {
           "admitted": false,
           "reason": "capture_time_unverified",
+          "command_id": "cam-0001",
           "frame_id": "f3",
           "frame_seq": 3,
           "decode_mono": 1000.51,
@@ -51,6 +52,7 @@
         "admission": {
           "admitted": false,
           "reason": "captured_during_or_before_action",
+          "command_id": "cam-0001",
           "frame_id": "f3",
           "frame_seq": 3,
           "decode_mono": 1000.51,
@@ -69,6 +71,7 @@
         "admission": {
           "admitted": false,
           "reason": "decode_before_finish_margin",
+          "command_id": "cam-0001",
           "frame_id": "f3",
           "frame_seq": 3,
           "decode_mono": 1000.415,
@@ -86,6 +89,7 @@
         "admission": {
           "admitted": true,
           "reason": "capture_after_finish",
+          "command_id": "cam-0001",
           "frame_id": "f3",
           "frame_seq": 3,
           "decode_mono": 1000.51,
@@ -108,6 +112,7 @@
         "admission": {
           "admitted": true,
           "reason": "bounded_capture_after_finish",
+          "command_id": "cam-0001",
           "frame_id": "f3",
           "frame_seq": 3,
           "decode_mono": 1000.61,
@@ -214,5 +219,5 @@
   "passed": 17,
   "failed": 0,
   "verdict": "PASS",
-  "timestamp": "2026-12-09T14:56:52-0600"
+  "timestamp": "2026-12-09T15:01:04-0600"
 }

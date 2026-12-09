@@ -558,6 +558,14 @@ class SemiAutoFisher:
             self._abort = True
             self._aborts += 1
             return False
+        except OSError as exc:
+            self.rec.log("capture_invalid", state=self._phase.value,
+                         data={"action": "down", "reason": reason,
+                               "error": f"transport: {exc}"})
+            self.log(f"ERROR: transporte táctil: {exc}.")
+            self._abort = True
+            self._aborts += 1
+            return False
         self._down = True
         self._down_at = self._clock()
         self._down_xy = (x, y)
@@ -590,14 +598,29 @@ class SemiAutoFisher:
         scheduled = (self._clock() if scheduled_up_mono is None
                      else float(scheduled_up_mono))
         x, y = self._down_xy or self._btn_xy()
+        release_status = "sent"
+        release_error = None
         try:
             self.client.hold_end(x, y)
         except CaptureUnavailable as exc:
+            release_status = "failed"
+            release_error = f"{exc.reason}"
             self.rec.log("capture_invalid", state=self._phase.value,
                          data={"action": "up", "reason": reason,
-                               "error": str(exc), "release": "uncertain"})
-            self.log(f"ERROR: no se pudo confirmar la liberación ({exc.reason}).")
+                               "error": str(exc), "release": "not_sent"})
+            self.log(f"ERROR: no se pudo enviar la liberación ({exc.reason}).")
             self._abort = True
+            self._aborts += 1
+        except OSError as exc:
+            # A broken control socket is not a confirmed release either.
+            release_status = "failed"
+            release_error = f"transport: {exc}"
+            self.rec.log("capture_invalid", state=self._phase.value,
+                         data={"action": "up", "reason": reason,
+                               "error": release_error, "release": "not_sent"})
+            self.log(f"ERROR: transporte de liberación: {exc}.")
+            self._abort = True
+            self._aborts += 1
         sent = self._clock()
         self._down = False
         self._touch_events += 1
@@ -610,8 +633,9 @@ class SemiAutoFisher:
                            "scheduled_to_sent_ms": round(
                                max(0.0, sent - scheduled) * 1000.0, 3),
                            "seq": self._last_seq,
-                           "release_confirmation": "sent",
+                           "release_confirmation": release_status,
                            "release_confirmed": False,
+                           "release_error": release_error,
                            "frame_age_rel_ms": self._age_rel_ms()})
 
     def _age_rel_ms(self) -> float | None:

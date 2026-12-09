@@ -454,6 +454,30 @@ def test_stop_release(tmp: Path) -> None:
           fisher.ledger.counts()["terminals"] == 1
           and fisher.ledger.counts()["open"] == 0)
 
+    # A failed transport must not be reported as a sent release.
+    class FailClient(SpyClient):
+        def hold_end(self, x, y):
+            raise OSError("control socket closed")
+
+    rec2 = RunRecorder(tmp / "release_fail", frames=False)
+    fail = SemiAutoFisher(FailClient(), run_dir=tmp / "release_fail",
+                          recorder=rec2, vision=DummyVision(),
+                          log=lambda _m: None)
+    fail._down = True
+    fail._down_at = time.monotonic() - 0.3
+    fail._down_xy = (5.0, 6.0)
+    fail._release(reason="stop")
+    rec2.close(final_summary={"attempts": []}, timeout_s=5.0)
+    fail_events = [json.loads(line) for line in
+                   (tmp / "release_fail" / "events.jsonl").read_text().splitlines()
+                   if line.strip()]
+    fail_up = [e for e in fail_events if e.get("event") == "touch"
+               and (e.get("data") or {}).get("action") == "up"]
+    check("release_transport_failure_not_sent",
+          bool(fail_up)
+          and fail_up[0]["data"].get("release_confirmation") == "failed"
+          and fail_up[0]["data"].get("release_confirmed") is False)
+
 
 # ---------------------------------------------------------------------------
 # 6. Static contracts in the live code

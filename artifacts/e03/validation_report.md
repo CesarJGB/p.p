@@ -19,7 +19,7 @@
 | E01 físico (smoke de captura) | PASS: 7/7 comprobaciones; 93 frames observados, 113 decodificados, PTS verificado 113/113. |
 | E01 físico (guard) | PASS: 13/13; frames vencidos bloqueados, EOF invalida el último cuadro, recuperación con sesión nueva, limpieza por `scid`. |
 | E02 físico A/B | PASS: 15/15; `--no-record` deja 0 trabajo de imagen; producto no bloqueado; UP antes del vaciado. |
-| E03 contrato/replay | PASS: 84/84 checks; `live_auto_03` → `indeterminate`, 1 terminal, 0 capturas. |
+| E03 contrato/replay | PASS: 85/85 checks; `live_auto_03` → `indeterminate`, 1 terminal, 0 capturas. |
 | E03 físico de estados | PASS: 8/8 transiciones reales; hoja de contactos y timeline. |
 | E03 vivo | Parcial: `no_bite` y STOP cierran un terminal; recobrado completo no ejercitado (ver §6). |
 | Regresiones | E00 PASS; E01 54/54; E02 48/48. |
@@ -129,13 +129,13 @@ Informe: [`ab_report.json`](../artifacts/e02/physical_ab/ab_report.json).
 PYTHONPATH=src .venv/bin/python scripts/e03_verify.py
 ```
 
-**84/84 checks, 0 fallos.** Informe:
+**85/85 checks, 0 fallos.** Informe:
 [`e03_report.json`](../artifacts/e03/e03_report.json).
 
 Categorías cubiertas: persistencia/duplicados, HUD falso libre, prioridad de
 recobrado, overlays, contradicciones, frame vencido, pérdida de vídeo,
 expiración, cambio de sesión/geometría/época, acciones en estados opacos,
-release enviado vs confirmado, seis clases terminales, ledger de terminal único,
+release enviado vs confirmado (incluido fallo de transporte), seis clases terminales, ledger de terminal único,
 STOP con contacto, señales sobre frames reales, contratos estáticos y replay.
 
 ### 5.2 `live_auto_03`

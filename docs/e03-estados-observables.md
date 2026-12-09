@@ -166,7 +166,7 @@ Reglas conservadoras:
 
 ### 7.1 Verificador dirigido
 
-[`scripts/e03_verify.py`](../scripts/e03_verify.py): **84/84 checks**, 0 fallos.
+[`scripts/e03_verify.py`](../scripts/e03_verify.py): **85/85 checks**, 0 fallos.
 Cubre:
 
 - persistencia con cuadros únicos y bloqueo de transición por duplicado;
@@ -176,7 +176,7 @@ Cubre:
 - expiración, cambio de sesión/geometría/época, frame viejo, duplicado;
 - acciones autónomas denegadas en `UNKNOWN`/`TRANSITION`/`BLOCKED` y release/stop
   permitidos;
-- release “sent” ≠ “confirmed”;
+- release “sent” ≠ “confirmed”, y un fallo de transporte se registra como `failed`, no como enviado;
 - las seis clases de resultado y el ledger de terminal único;
 - señales reales sobre los 8 frames físicos;
 - STOP con contacto activo: UP enviado y un terminal;
@@ -235,7 +235,7 @@ El operador observó una captura real durante este intento. E03 la conserva como
 | E00 | PASS (26/26, informe previo) |
 | E01 | 54/54 PASS offline |
 | E02 | 48/48 PASS offline |
-| E03 | 84/84 PASS |
+| E03 | 85/85 PASS |
 
 ## 8. Criterios de aceptación
 

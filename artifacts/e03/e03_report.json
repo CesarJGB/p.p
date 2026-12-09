@@ -556,6 +556,11 @@
     },
     {
       "detail": null,
+      "id": "release_transport_failure_not_sent",
+      "pass": true
+    },
+    {
+      "detail": null,
       "id": "no_catch_from_idle_hud",
       "pass": true
     },
@@ -667,7 +672,7 @@
     }
   ],
   "e07_positive_accredited": false,
-  "generated_at": "2026-12-08T18:30:01-0600",
+  "generated_at": "2026-12-08T18:33:37-0600",
   "initial_sha": "f26ea480305f45e566251536bee36ce2a190269b",
   "physical_frames": {
     "001_free_idle.png": {
@@ -1315,9 +1320,9 @@
   },
   "schema": "petit.e03.verification.v1",
   "summary": {
-    "checks": 84,
+    "checks": 85,
     "failed": 0,
     "ok": true,
-    "passed": 84
+    "passed": 85
   }
 }

@@ -166,7 +166,7 @@ Reglas conservadoras:
 
 ### 7.1 Verificador dirigido
 
-[`scripts/e03_verify.py`](../scripts/e03_verify.py): **85/85 checks**, 0 fallos.
+[`scripts/e03_verify.py`](../scripts/e03_verify.py): **87/87 checks**, 0 fallos.
 Cubre:
 
 - persistencia con cuadros únicos y bloqueo de transición por duplicado;
@@ -180,6 +180,8 @@ Cubre:
 - las seis clases de resultado y el ledger de terminal único;
 - señales reales sobre los 8 frames físicos;
 - STOP con contacto activo: UP enviado y un terminal;
+- transición real de `_reel`: al desaparecer el minijuego libera, entra en
+  `TRANSITION` y registra el UP como enviado, sin captura;
 - contratos estáticos del código vivo;
 - replay de `live_auto_03` y de trazas sintéticas para `no_bite`, `cancelled`,
   `stopped`, `error` y positivo no acreditado.
@@ -235,7 +237,7 @@ El operador observó una captura real durante este intento. E03 la conserva como
 | E00 | PASS (26/26, informe previo) |
 | E01 | 54/54 PASS offline |
 | E02 | 48/48 PASS offline |
-| E03 | 85/85 PASS |
+| E03 | 87/87 PASS |
 
 ## 8. Criterios de aceptación
 
